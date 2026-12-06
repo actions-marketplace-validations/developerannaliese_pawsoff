@@ -1,0 +1,54 @@
+# PawsOff policy: which files AI coding tools may change.
+# ai_read: block   AI tools may not open, search or print these files
+# ai_read: redact  AI tools see the file with personal and confidential data blanked
+# ai_edit: allow | warn | review | block
+#   warn    AI may edit; the edit is logged and flagged
+#   review  AI may edit only after a human approves it in the session,
+#           and the pull request needs human approvals
+#   block   AI may never edit; a human must make the change
+# The most restrictive matching rule wins.
+version: 1
+
+rules:
+  # Hidden: AI tools may not read these at all (and so can't edit them).
+  - path: "**/.env*"
+    ai_read: block
+    reason: "Secrets never go through AI tools"
+  - path: "secrets/**"
+    ai_read: block
+
+  # Redacted: AI tools see these with personal data blanked out ([EMAIL_1], [TFN_1]).
+  - path: "customer-data/**"
+    ai_read: redact
+
+  - path: "payments/**"
+    ai_edit: review
+    reviewers: 2
+    team: "@payments-team"
+    reason: "Payments code needs two human approvals"
+  - path: ".github/workflows/**"
+    ai_edit: block
+    reason: "CI and deployment pipelines are changed by humans only"
+  - path: "infra/**"
+    ai_edit: review
+    reviewers: 1
+  - path: "**/migrations/**"
+    ai_edit: warn
+
+# Redaction runs on this machine for every file an AI tool reads.
+# Detects emails, Australian phone numbers, TFNs, ABNs, Medicare and card numbers,
+# BSBs and account numbers, addresses, dates of birth, names and secrets.
+redact:
+  enabled: true
+  # mode: fake                         # realistic stand-ins (Olivia Walker, 0491 570 006) instead of [NAME_1]
+  # types: [secret, card, medicare, tfn, abn, bank, email, phone, address, dob, name]
+  # shell_output: true                 # also redact the output of every shell command
+  # local_model: "ollama:llama3.2"     # extra detection by a model running on this machine
+  # allow_emails: ["yourcompany.com.au"]
+
+# Words that identify AI tools in commit trailers and bot accounts.
+# Leave out to use the built-in list.
+# ai_authors: ["claude", "copilot", "cursor", "codex", "devin"]
+
+# Only count approvals given on the latest commit (default true).
+# require_fresh_approvals: true
