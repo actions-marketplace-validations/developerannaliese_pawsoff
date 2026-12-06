@@ -110,35 +110,54 @@ footer a:hover { color: var(--fg); }
 
 /* mobile: 375px and similar small screens */
 @media (max-width: 640px) {
-  .hero { padding: 48px 20px 40px; }
-  .hero h1 { font-size: 32px; }
-  .hero p { font-size: 16px; }
+  .hero { padding: 40px 16px 32px; }
+  .hero h1 { font-size: 28px; letter-spacing: -0.03em; }
+  .hero p { font-size: 15px; }
   .hero .cta { flex-direction: column; align-items: stretch; }
-  .btn { text-align: center; }
+  .btn { text-align: center; padding: 14px 24px; }
 
-  nav { padding: 16px 20px; gap: 8px; }
-  nav .links { gap: 16px; font-size: 13px; }
+  nav { padding: 14px 16px; gap: 8px; }
+  nav .name { font-size: 16px; }
+  nav .links { gap: 14px; font-size: 13px; }
 
-  .install { padding: 0 20px 40px; }
-  .install pre { font-size: 13px; padding: 14px 16px; white-space: pre-wrap; word-break: break-all; }
+  .install { padding: 0 16px 32px; }
+  .install pre { font-size: 12px; padding: 12px 14px; white-space: pre-wrap; word-break: break-all; }
 
-  .demo { padding: 0 20px 60px; }
-  .demo-col pre { font-size: 12px; }
+  .demo { padding: 0 16px 48px; }
+  .demo-col { padding: 14px; }
+  .demo-col pre { font-size: 11px; line-height: 1.6; }
 
-  .features { padding: 0 20px 60px; }
-  .features h2 { font-size: 26px; margin-bottom: 24px; }
+  .features { padding: 0 16px 48px; }
+  .features h2 { font-size: 24px; margin-bottom: 20px; }
+  .card { padding: 20px; }
 
-  .tiers { padding: 0 20px 60px; }
-  .tiers h2 { font-size: 26px; margin-bottom: 24px; }
+  .tiers { padding: 0 16px 48px; }
+  .tiers h2 { font-size: 24px; margin-bottom: 20px; }
+  .tier { padding: 20px; }
 
-  .how { padding: 0 20px 60px; }
-  .how h2 { font-size: 26px; margin-bottom: 24px; }
+  .how { padding: 0 16px 48px; }
+  .how h2 { font-size: 24px; margin-bottom: 20px; }
+  .step { gap: 14px; }
+  .step .num { width: 32px; height: 32px; font-size: 14px; }
+  .step h3 { font-size: 16px; }
 
-  .policy { padding: 0 20px 60px; }
-  .policy h2 { font-size: 26px; }
-  .policy pre { font-size: 12px; padding: 16px; white-space: pre-wrap; word-break: break-all; }
+  .policy { padding: 0 16px 48px; }
+  .policy h2 { font-size: 24px; }
+  .policy pre { font-size: 11px; padding: 14px; white-space: pre-wrap; word-break: break-all; }
 
-  footer { padding: 32px 20px; flex-direction: column; text-align: center; }
+  .roadmap { padding: 0 16px 48px; }
+  .roadmap h2 { font-size: 24px; margin-bottom: 20px; }
+  .tl-content h3 { font-size: 15px; }
+
+  footer { padding: 28px 16px; flex-direction: column; text-align: center; }
+}
+
+/* extra small phones (320px) */
+@media (max-width: 374px) {
+  .hero h1 { font-size: 24px; }
+  .hero p { font-size: 14px; }
+  .demo-col pre { font-size: 10px; }
+  .install pre { font-size: 11px; }
 }
 </style>
 </head>
@@ -219,7 +238,7 @@ pawsoff run claude             <code># runs Claude Code through the local agent<
     </div>
     <div class="card">
       <h3>Local AI (optional)</h3>
-      <p>Add <code>local_model: "ollama:llama3.2"</code> to catch names and addresses that patterns miss. Runs on your laptop &mdash; text never leaves the machine.</p>
+      <p>Add <code>local_model: "ollama:pawsoff-detect"</code> to catch names and addresses that patterns miss. Runs on your laptop &mdash; text never leaves the machine.</p>
     </div>
   </div>
 </section>
@@ -305,7 +324,7 @@ rules:
 redact:
   enabled: true
   mode: fake                      # or "placeholder" for [NAME_1] style
-  # local_model: "ollama:llama3.2"  # optional local AI for extra detection</pre>
+  # local_model: "ollama:pawsoff-detect"  # optional local AI for extra detection</pre>
 </section>
 
 <section class="roadmap">
