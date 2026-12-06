@@ -1,0 +1,15 @@
+node_modules/
+.DS_Store
+*.log
+*.tgz
+.env
+.env.*
+.pawsoff/
+.claude/
+test/stress.test.js
+
+# Large local-only files
+model/pawsoff-detect.gguf
+model/training-data.jsonl
+model/generate_hard_examples.py
+package-lock.json

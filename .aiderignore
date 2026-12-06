@@ -1,0 +1,4 @@
+# >>> pawsoff: managed block, edit .pawsoff.yml instead >>>
+**/.env*
+secrets/**
+# <<< pawsoff <<<

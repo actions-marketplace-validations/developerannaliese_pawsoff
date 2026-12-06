@@ -1,0 +1,37 @@
+{
+  "name": "pawsoff",
+  "version": "0.1.0",
+  "description": "Keep AI coding tools away from your sensitive data. One policy file controls what AI can read and edit. Personal data is redacted on your machine before any AI sees it.",
+  "bin": { "pawsoff": "bin/pawsoff.js" },
+  "main": "lib/policy.js",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "sync-extension": "node scripts/sync-extension.js"
+  },
+  "engines": { "node": ">=22.5.0" },
+  "author": "Annie Jones",
+  "license": "MIT",
+  "keywords": [
+    "ai", "security", "privacy", "redaction", "pii", "claude", "codex",
+    "copilot", "cursor", "guard", "policy", "audit", "compliance"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/developerannaliese/pawsoff.git"
+  },
+  "homepage": "https://pawsoff.mdkt.dev",
+  "bugs": {
+    "url": "https://github.com/developerannaliese/pawsoff/issues"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "hooks/",
+    ".claude-plugin/",
+    "action.yml",
+    "examples/",
+    "LICENSE",
+    "README.md",
+    "PRIVACY.md"
+  ]
+}
