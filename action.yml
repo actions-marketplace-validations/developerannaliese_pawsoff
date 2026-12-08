@@ -1,4 +1,4 @@
-name: PawsOff
+name: PawsOff PR Check
 description: Checks pull requests for AI-written changes to protected files and confirms the human approvals your policy requires.
 branding:
   icon: shield
