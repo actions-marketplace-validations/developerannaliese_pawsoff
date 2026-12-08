@@ -25,6 +25,7 @@ jobs:
             echo "::error::package.json version ($PKG_VERSION) does not match release tag ($TAG)"
             exit 1
           fi
+      - run: sudo apt-get install -y poppler-utils
       - name: Run tests before publishing
         run: node --test test/pawsoff.test.js
       - name: Publish
