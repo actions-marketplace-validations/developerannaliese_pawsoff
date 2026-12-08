@@ -1,5 +1,10 @@
 # PawsOff
 
+[![CI](https://github.com/developerannaliese/pawsoff/actions/workflows/ci.yml/badge.svg)](https://github.com/developerannaliese/pawsoff/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/pawsoff)](https://www.npmjs.com/package/pawsoff)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Node 22.5+](https://img.shields.io/badge/node-22.5%2B-brightgreen)](https://nodejs.org)
+
 Keep AI coding tools away from your sensitive data.
 
 One policy file controls what AI tools can read and edit. Personal data is replaced with realistic fakes on your machine before any AI sees it. Everything stays local — no server, no account, no telemetry.

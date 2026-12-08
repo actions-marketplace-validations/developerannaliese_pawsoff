@@ -1,0 +1,10 @@
+# Security-sensitive files require owner review
+lib/policy.js @developerannaliese
+lib/redact.js @developerannaliese
+lib/gateway.js @developerannaliese
+lib/hook.js @developerannaliese
+lib/store.js @developerannaliese
+lib/ledger.js @developerannaliese
+lib/pr-check.js @developerannaliese
+action.yml @developerannaliese
+.github/workflows/ @developerannaliese
