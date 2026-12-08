@@ -5,7 +5,8 @@
   "bin": { "pawsoff": "bin/pawsoff.js" },
   "main": "lib/policy.js",
   "scripts": {
-    "test": "node --test test/*.test.js",
+    "test": "node --test test/pawsoff.test.js",
+    "version": "node -e \"const f='CHANGELOG.md';const c=require('fs').readFileSync(f,'utf8');if(!c.includes(process.env.npm_package_version)){console.error('Add a CHANGELOG entry for v'+process.env.npm_package_version+' before releasing.');process.exit(1)}\" && git add CHANGELOG.md",
     "sync-extension": "node scripts/sync-extension.js"
   },
   "engines": { "node": ">=22.5.0" },
