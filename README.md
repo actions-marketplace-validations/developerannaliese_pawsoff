@@ -172,8 +172,8 @@ All tools get file-hiding via `pawsoff sync`. The PR check catches AI changes re
 
 - **Everything is local.** `~/.pawsoff/pawsoff.db` (SQLite). Real values encrypted with AES-256-GCM.
 - **No telemetry, no account, no PawsOff server.** The only network connections are the ones your AI tools already make — with fakes in place of real data.
-- **Privacy test** in the test suite fails if any unexpected network call is added to the codebase.
-- **71 tests** covering policy enforcement, redaction round-trips, gateway streaming, hook fail-closed behavior, checksum validation, and privacy guarantees.
+- **Zero dependencies.** Only Node.js built-in modules. No supply chain risk.
+- **Fail-closed.** If any component crashes, the action is blocked — not allowed.
 
 See [PRIVACY.md](PRIVACY.md).
 

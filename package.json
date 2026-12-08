@@ -10,7 +10,7 @@
     "sync-extension": "node scripts/sync-extension.js"
   },
   "engines": { "node": ">=22.5.0" },
-  "author": "Annie Jones",
+  "author": "PawsOff",
   "license": "MIT",
   "keywords": [
     "ai", "security", "privacy", "redaction", "pii", "claude", "codex",
