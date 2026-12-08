@@ -28,10 +28,16 @@
     "lib/",
     "hooks/",
     ".claude-plugin/",
+    "vscode-extension/",
+    "chrome-extension/",
+    "model/",
+    "site/",
     "action.yml",
     "examples/",
     "LICENSE",
     "README.md",
-    "PRIVACY.md"
+    "PRIVACY.md",
+    "SECURITY.md",
+    "CHANGELOG.md"
   ]
 }

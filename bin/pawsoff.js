@@ -503,6 +503,12 @@ async function main() {
   }
 
   if (cmd === 'gateway' || cmd === 'run') {
+    if (args.includes('--help') || args.includes('-h')) {
+      console.log(cmd === 'run'
+        ? `${c.bold('Usage:')} pawsoff run <command...>\n\nStart the local redacting proxy and run an AI tool through it.\nAll API traffic from the tool is scrubbed before it leaves your machine.\n\nExamples:\n  pawsoff run claude\n  pawsoff run codex\n  pawsoff run aider`
+        : `${c.bold('Usage:')} pawsoff gateway [--port 4480] [--upstream URL]\n\nRun the local redacting proxy on its own.\nPoint your AI tool at it with ANTHROPIC_BASE_URL or OPENAI_BASE_URL.`);
+      return;
+    }
     const dir = process.cwd();
 
     // Auto-init: if no .pawsoff.yml exists, create one with safe defaults
