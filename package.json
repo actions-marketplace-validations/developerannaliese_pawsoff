@@ -1,20 +1,35 @@
 {
   "name": "pawsoff",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Keep AI coding tools away from your sensitive data. One policy file controls what AI can read and edit. Personal data is redacted on your machine before any AI sees it.",
-  "bin": { "pawsoff": "bin/pawsoff.js" },
+  "bin": {
+    "pawsoff": "bin/pawsoff.js"
+  },
   "main": "lib/policy.js",
   "scripts": {
     "test": "node --test test/pawsoff.test.js",
     "version": "node -e \"const f='CHANGELOG.md';const c=require('fs').readFileSync(f,'utf8');if(!c.includes(process.env.npm_package_version)){console.error('Add a CHANGELOG entry for v'+process.env.npm_package_version+' before releasing.');process.exit(1)}\" && git add CHANGELOG.md",
     "sync-extension": "node scripts/sync-extension.js"
   },
-  "engines": { "node": ">=22.5.0" },
+  "engines": {
+    "node": ">=22.5.0"
+  },
   "author": "PawsOff",
   "license": "MIT",
   "keywords": [
-    "ai", "security", "privacy", "redaction", "pii", "claude", "codex",
-    "copilot", "cursor", "guard", "policy", "audit", "compliance"
+    "ai",
+    "security",
+    "privacy",
+    "redaction",
+    "pii",
+    "claude",
+    "codex",
+    "copilot",
+    "cursor",
+    "guard",
+    "policy",
+    "audit",
+    "compliance"
   ],
   "repository": {
     "type": "git",
