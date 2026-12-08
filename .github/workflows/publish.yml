@@ -29,6 +29,6 @@ jobs:
       - name: Run tests before publishing
         run: node --test test/pawsoff.test.js
       - name: Publish
-        run: npm publish --access public --provenance
+        run: npm stage publish --access public --provenance && npm stage approve pawsoff@$(node -p 'require("./package.json").version')
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
