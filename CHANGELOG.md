@@ -4,6 +4,25 @@ All notable changes to PawsOff will be documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.1.1] — 2026-12-09
+
+### Fixed
+- `pawsoff run --help` and `pawsoff gateway --help` no longer crash
+- Stress test data uses valid checksums (TFN, credit card)
+
+### Changed
+- Published as GitHub Action on the Marketplace ("PawsOff PR Check")
+- PawsOff PR check added to own CI pipeline
+- Publish workflow verifies version tag matches package.json and runs tests before publishing
+- VS Code extension, Chrome extension, and model directory included in npm package
+
+### Added
+- SECURITY.md, CONTRIBUTING.md, CODE_OF_CONDUCT.md, CODEOWNERS, CHANGELOG.md
+- README badges (CI, npm, license, Node version)
+- Branch protection on main (PR reviews + CI required)
+- GitHub Discussions enabled
+- Version script enforces CHANGELOG entry before release
+
 ## [0.1.0] — 2026-11-22
 
 ### Added
