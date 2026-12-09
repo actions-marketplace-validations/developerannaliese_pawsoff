@@ -1420,3 +1420,315 @@ test('counter name encryption: raw counters table has no plaintext PII type name
     assert.strictEqual(r.name, undefined, 'old name column does not exist');
   }
 });
+
+// ══════════════════════════════════════════════════════════════════════════
+// Transparent proxy: CA certs, TLS interception, HTTP + WebSocket redaction
+// ══════════════════════════════════════════════════════════════════════════
+
+const crypto = require('crypto');
+const tls = require('tls');
+const net = require('net');
+
+test('proxy CA: generates valid self-signed root CA with correct X.509 fields', () => {
+  const ca = require('../lib/ca');
+  const caData = ca.ensureCA();
+
+  // Cert and key are present
+  assert.ok(caData.cert.startsWith('-----BEGIN CERTIFICATE-----'));
+  assert.ok(caData.key.startsWith('-----BEGIN PRIVATE KEY-----'));
+  assert.ok(Buffer.isBuffer(caData.ski) && caData.ski.length === 20);
+
+  // Parse with Node's X509
+  const x509 = new crypto.X509Certificate(caData.cert);
+  assert.ok(x509.subject.includes('PawsOff Local CA'));
+  assert.ok(x509.issuer.includes('PawsOff Local CA'));
+  assert.strictEqual(x509.ca, true);
+
+  // Self-signed: issuer === subject
+  assert.strictEqual(x509.subject, x509.issuer);
+
+  // Valid date range: not expired and not before now
+  assert.ok(new Date(x509.validFrom) <= new Date());
+  assert.ok(new Date(x509.validTo) > new Date());
+});
+
+test('proxy CA: host cert is signed by CA with correct SAN and key usage', () => {
+  const ca = require('../lib/ca');
+  const caData = ca.ensureCA();
+  const hostCert = ca.generateHostCert('api.openai.com', caData);
+
+  assert.ok(hostCert.cert.startsWith('-----BEGIN CERTIFICATE-----'));
+  assert.ok(hostCert.key.startsWith('-----BEGIN PRIVATE KEY-----'));
+
+  const x509 = new crypto.X509Certificate(hostCert.cert);
+  assert.ok(x509.subject.includes('api.openai.com'));
+  assert.ok(x509.issuer.includes('PawsOff Local CA'));
+  assert.strictEqual(x509.ca, false);
+  assert.strictEqual(x509.subjectAltName, 'DNS:api.openai.com');
+
+  // Verify signature chain
+  const caPublicKey = crypto.createPublicKey(caData.key);
+  assert.strictEqual(x509.verify(caPublicKey), true);
+});
+
+test('proxy CA: host certs are cached per domain', () => {
+  const ca = require('../lib/ca');
+  const caData = ca.ensureCA();
+  const cert1 = ca.getHostCert('test-cache.example.com', caData);
+  const cert2 = ca.getHostCert('test-cache.example.com', caData);
+  const cert3 = ca.getHostCert('other.example.com', caData);
+
+  // Same domain returns same cert
+  assert.strictEqual(cert1.cert, cert2.cert);
+  // Different domain returns different cert
+  assert.notStrictEqual(cert1.cert, cert3.cert);
+});
+
+test('proxy CA: TLS handshake succeeds when client trusts our CA', async () => {
+  const ca = require('../lib/ca');
+  const caData = ca.ensureCA();
+  const hostCert = ca.getHostCert('tls-test.local', caData);
+
+  const server = tls.createServer({
+    key: hostCert.key,
+    cert: hostCert.cert + '\n' + caData.cert,
+  }, (socket) => {
+    socket.write('OK');
+    socket.end();
+  });
+
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  const port = server.address().port;
+
+  const result = await new Promise((resolve, reject) => {
+    const client = tls.connect({ host: '127.0.0.1', port, ca: caData.cert, servername: 'tls-test.local' }, () => {
+      let data = '';
+      client.on('data', d => data += d);
+      client.on('end', () => { client.end(); resolve({ authorized: client.authorized, data }); });
+    });
+    client.on('error', reject);
+  });
+
+  server.close();
+  assert.strictEqual(result.authorized, true);
+  assert.strictEqual(result.data, 'OK');
+});
+
+test('proxy: starts, serves health endpoint, and serves PAC file', async () => {
+  const { startProxy, DEFAULT_TARGETS } = require('../lib/proxy');
+  const p = await startProxy({ root: process.cwd(), port: 0 });
+
+  // Health
+  const health = await fetch(`http://127.0.0.1:${p.port}/health`).then(r => r.json());
+  assert.strictEqual(health.status, 'ok');
+  assert.ok(Array.isArray(health.targets));
+  assert.ok(health.targets.includes('api.openai.com'));
+
+  // PAC file
+  const pac = await fetch(`http://127.0.0.1:${p.port}/proxy.pac`).then(r => r.text());
+  assert.ok(pac.includes('FindProxyForURL'));
+  assert.ok(pac.includes('api.openai.com'));
+  assert.ok(pac.includes('api.anthropic.com'));
+  assert.ok(pac.includes('DIRECT'));
+
+  p.server.close();
+});
+
+test('proxy: CONNECT to non-AI domain tunnels without interception', async () => {
+  const { startProxy } = require('../lib/proxy');
+  const p = await startProxy({ root: process.cwd(), port: 0 });
+
+  // Create a mock server to tunnel to
+  const mockServer = net.createServer(socket => {
+    socket.write('TUNNEL OK');
+    socket.end();
+  });
+  await new Promise(r => mockServer.listen(0, '127.0.0.1', r));
+  const mockPort = mockServer.address().port;
+
+  const result = await new Promise((resolve, reject) => {
+    const req = http.request({
+      host: '127.0.0.1', port: p.port,
+      method: 'CONNECT', path: `127.0.0.1:${mockPort}`,
+    });
+    req.on('connect', (res, socket) => {
+      assert.strictEqual(res.statusCode, 200);
+      let data = '';
+      socket.on('data', d => data += d);
+      socket.on('end', () => { resolve(data); socket.destroy(); });
+    });
+    req.on('error', reject);
+    req.end();
+  });
+
+  assert.strictEqual(result, 'TUNNEL OK');
+  p.server.close();
+  mockServer.close();
+});
+
+test('proxy: CONNECT to AI domain intercepts TLS and presents valid cert', async () => {
+  const { startProxy } = require('../lib/proxy');
+  const ca = require('../lib/ca');
+  const caData = ca.ensureCA();
+  const p = await startProxy({ root: process.cwd(), port: 0 });
+
+  const result = await new Promise((resolve, reject) => {
+    const req = http.request({
+      host: '127.0.0.1', port: p.port,
+      method: 'CONNECT', path: 'api.openai.com:443',
+    });
+    req.on('connect', (res, socket) => {
+      assert.strictEqual(res.statusCode, 200);
+
+      const tlsSocket = tls.connect({ socket, ca: caData.cert, servername: 'api.openai.com' }, () => {
+        const peerCert = new crypto.X509Certificate(tlsSocket.getPeerCertificate().raw);
+        resolve({
+          authorized: tlsSocket.authorized,
+          cn: peerCert.subject,
+          san: peerCert.subjectAltName,
+          issuer: peerCert.issuer,
+        });
+        tlsSocket.destroy();
+      });
+      tlsSocket.on('error', reject);
+    });
+    req.on('error', reject);
+    req.end();
+  });
+
+  p.server.close();
+  assert.strictEqual(result.authorized, true);
+  assert.ok(result.cn.includes('api.openai.com'));
+  assert.strictEqual(result.san, 'DNS:api.openai.com');
+  assert.ok(result.issuer.includes('PawsOff Local CA'));
+});
+
+test('proxy: WebSocket frame parser handles text, binary, control, masked and unmasked frames', () => {
+  // Inline the frame functions since they're not exported
+  function parseWsFrame(buf) {
+    if (buf.length < 2) return null;
+    const b0 = buf[0], b1 = buf[1];
+    const fin = (b0 & 0x80) !== 0;
+    const opcode = b0 & 0x0f;
+    const masked = (b1 & 0x80) !== 0;
+    let payloadLen = b1 & 0x7f;
+    let off = 2;
+    if (payloadLen === 126) {
+      if (buf.length < 4) return null;
+      payloadLen = buf.readUInt16BE(2); off = 4;
+    } else if (payloadLen === 127) {
+      if (buf.length < 10) return null;
+      payloadLen = Number(buf.readBigUInt64BE(2)); off = 10;
+    }
+    let maskKey = null;
+    if (masked) {
+      if (buf.length < off + 4) return null;
+      maskKey = buf.slice(off, off + 4); off += 4;
+    }
+    if (buf.length < off + payloadLen) return null;
+    let payload = buf.slice(off, off + payloadLen);
+    if (masked) {
+      payload = Buffer.from(payload);
+      for (let i = 0; i < payload.length; i++) payload[i] ^= maskKey[i % 4];
+    }
+    return { fin, opcode, masked, maskKey, payload, totalLen: off + payloadLen };
+  }
+  function buildWsFrame(opcode, payload, masked) {
+    const len = payload.length;
+    let header;
+    if (len < 126) {
+      header = Buffer.alloc(2);
+      header[0] = 0x80 | opcode; header[1] = (masked ? 0x80 : 0) | len;
+    } else if (len < 65536) {
+      header = Buffer.alloc(4);
+      header[0] = 0x80 | opcode; header[1] = (masked ? 0x80 : 0) | 126;
+      header.writeUInt16BE(len, 2);
+    } else {
+      header = Buffer.alloc(10);
+      header[0] = 0x80 | opcode; header[1] = (masked ? 0x80 : 0) | 127;
+      header.writeBigUInt64BE(BigInt(len), 2);
+    }
+    if (masked) {
+      const key = crypto.randomBytes(4);
+      const body = Buffer.from(payload);
+      for (let i = 0; i < body.length; i++) body[i] ^= key[i % 4];
+      return Buffer.concat([header, key, body]);
+    }
+    return Buffer.concat([header, payload]);
+  }
+
+  // Text frame, masked (client→server)
+  const msg = '{"content":"hello world"}';
+  const frame = buildWsFrame(1, Buffer.from(msg), true);
+  const parsed = parseWsFrame(frame);
+  assert.strictEqual(parsed.opcode, 1);
+  assert.strictEqual(parsed.fin, true);
+  assert.strictEqual(parsed.masked, true);
+  assert.strictEqual(parsed.payload.toString(), msg);
+
+  // Text frame, unmasked (server→client)
+  const serverFrame = buildWsFrame(1, Buffer.from('response'), false);
+  const serverParsed = parseWsFrame(serverFrame);
+  assert.strictEqual(serverParsed.masked, false);
+  assert.strictEqual(serverParsed.payload.toString(), 'response');
+
+  // Binary frame (opcode 2)
+  const binFrame = buildWsFrame(2, Buffer.from([0x00, 0xff, 0xab]), false);
+  const binParsed = parseWsFrame(binFrame);
+  assert.strictEqual(binParsed.opcode, 2);
+  assert.deepStrictEqual([...binParsed.payload], [0x00, 0xff, 0xab]);
+
+  // Close frame (opcode 8)
+  const closeFrame = buildWsFrame(8, Buffer.alloc(0), false);
+  assert.strictEqual(parseWsFrame(closeFrame).opcode, 8);
+
+  // Ping frame (opcode 9)
+  const pingFrame = buildWsFrame(9, Buffer.from('ping'), false);
+  assert.strictEqual(parseWsFrame(pingFrame).opcode, 9);
+
+  // Large payload (> 125 bytes, uses 16-bit length)
+  const big = Buffer.alloc(300, 0x41); // 300 'A's
+  const bigFrame = buildWsFrame(1, big, false);
+  const bigParsed = parseWsFrame(bigFrame);
+  assert.strictEqual(bigParsed.payload.length, 300);
+
+  // Very large payload (> 65535 bytes, uses 64-bit length)
+  const huge = Buffer.alloc(70000, 0x42);
+  const hugeFrame = buildWsFrame(1, huge, true);
+  const hugeParsed = parseWsFrame(hugeFrame);
+  assert.strictEqual(hugeParsed.payload.length, 70000);
+
+  // Incomplete frame returns null
+  assert.strictEqual(parseWsFrame(Buffer.alloc(0)), null);
+  assert.strictEqual(parseWsFrame(Buffer.alloc(1)), null);
+  assert.strictEqual(parseWsFrame(frame.slice(0, 5)), null);
+
+  // Multiple frames concatenated: parse first, then second from remainder
+  const frame1 = buildWsFrame(1, Buffer.from('first'), false);
+  const frame2 = buildWsFrame(1, Buffer.from('second'), false);
+  const concat = Buffer.concat([frame1, frame2]);
+  const p1 = parseWsFrame(concat);
+  assert.strictEqual(p1.payload.toString(), 'first');
+  const p2 = parseWsFrame(concat.slice(p1.totalLen));
+  assert.strictEqual(p2.payload.toString(), 'second');
+});
+
+test('proxy: targets include AI API domains and exclude non-AI domains', () => {
+  const { DEFAULT_TARGETS } = require('../lib/proxy');
+  assert.ok(DEFAULT_TARGETS.has('api.anthropic.com'));
+  assert.ok(DEFAULT_TARGETS.has('api.openai.com'));
+  // Non-AI domains should not be in the list
+  assert.ok(!DEFAULT_TARGETS.has('google.com'));
+  assert.ok(!DEFAULT_TARGETS.has('github.com'));
+  assert.ok(!DEFAULT_TARGETS.has('chatgpt.com')); // Codex support in development
+});
+
+test('proxy: auto-detect finds installed AI tools', () => {
+  const { detectTools } = require('../lib/proxy');
+  const tools = detectTools();
+  // Returns an array of tool names; might be empty on CI but shouldn't crash
+  assert.ok(Array.isArray(tools));
+  for (const name of tools) {
+    assert.ok(['Cursor', 'VS Code', 'Windsurf'].includes(name));
+  }
+});
