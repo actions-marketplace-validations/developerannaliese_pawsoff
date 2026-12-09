@@ -108,7 +108,17 @@ The model also detects prompt injection attempts, confidential figures, and cust
 pawsoff run claude       # or: pawsoff run codex, pawsoff run aider
 ```
 
-All API traffic goes through `127.0.0.1`. Outgoing messages are scrubbed. Replies have real values restored before the tool acts on them. Supports Anthropic and OpenAI API formats, including streaming.
+All API traffic goes through `127.0.0.1`. Real data is replaced before it leaves your machine. When the AI responds with placeholders, PawsOff swaps the real values back locally — so your files stay correct, but the AI provider's servers never see your data.
+
+**See the proof.** Run `pawsoff popup` to watch redactions happen live. Or enable `PAWSOFF_GATEWAY_DUMP` to see exactly what left your machine — every request logged, real values replaced:
+
+```
+What was sent to the API:
+─────────────────────────
+id,full_name,email,phone,plan
+1,[NAME_1],[EMAIL_1],[PHONE_1],gold
+2,[NAME_2],[EMAIL_2],[PHONE_2],silver
+```
 
 ### 2. Claude Code hooks (optional extra layer)
 
@@ -116,7 +126,7 @@ All API traffic goes through `127.0.0.1`. Outgoing messages are scrubbed. Replie
 pawsoff init --claude
 ```
 
-Installs pre/post hooks that intercept every file read and edit. If the hook crashes, it blocks the action (fail-closed). Hooks are a second layer — the proxy is the primary protection.
+Installs pre/post hooks that intercept every file read and edit — Claude Code never sees the real data at all. If the hook crashes, it blocks the action (fail-closed). Hooks are a second layer on top of the proxy.
 
 ### 3. Pull request check
 
