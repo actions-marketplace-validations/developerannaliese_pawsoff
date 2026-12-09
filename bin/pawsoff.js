@@ -6,7 +6,7 @@ const NODE_MIN = [22, 5];
 const [nodeMaj, nodeMin] = process.versions.node.split('.').map(Number);
 const NODE_OK = nodeMaj > NODE_MIN[0] || (nodeMaj === NODE_MIN[0] && nodeMin >= NODE_MIN[1]);
 // Warn on startup for user-facing commands; the hook and redact-stream still work on older Node.
-const USER_COMMANDS = new Set(['init', 'scan', 'redact', 'check', 'rules', 'sync', 'gateway', 'run', 'popup', 'ui', 'sessions', 'clear', 'verify-log', 'pr-check', 'rotate-key']);
+const USER_COMMANDS = new Set(['init', 'scan', 'redact', 'check', 'rules', 'sync', 'gateway', 'proxy', 'run', 'popup', 'ui', 'sessions', 'clear', 'verify-log', 'pr-check', 'rotate-key']);
 if (!NODE_OK && USER_COMMANDS.has((process.argv[2] || '').replace(/^-+/, ''))) {
   process.stderr.write(
     `Note: PawsOff works best with Node.js ${NODE_MIN.join('.')}+ (you have ${process.versions.node}).\n` +
@@ -54,7 +54,7 @@ function levenshtein(a, b) {
   return d[m][n];
 }
 
-const COMMANDS = ['init', 'check', 'rules', 'scan', 'redact', 'confirm', 'sync', 'hook', 'gateway', 'run', 'popup', 'sessions', 'clear', 'pr-check', 'verify-log', 'rotate-key', 'help', 'version'];
+const COMMANDS = ['init', 'check', 'rules', 'scan', 'redact', 'confirm', 'sync', 'hook', 'gateway', 'proxy', 'run', 'popup', 'sessions', 'clear', 'pr-check', 'verify-log', 'rotate-key', 'help', 'version'];
 
 const SAMPLE_POLICY = `# PawsOff policy: which files AI coding tools may change.
 # ai_read: block   AI tools may not open, search or print these files
@@ -124,6 +124,9 @@ function usage() {
   ${c.cyan('pawsoff sync')}                   Copy hidden-file rules to all AI tools' ignore settings
   ${c.cyan('pawsoff run')} <command...>       Start the agent and run an AI tool through it
   ${c.cyan('pawsoff gateway')} [--port 4480]  Run the local redacting proxy on its own
+  ${c.cyan('pawsoff proxy')} [--port 4490]    ${c.bold('Pro')} Transparent TLS proxy for Cursor, Copilot, Windsurf
+  ${c.cyan('pawsoff proxy trust')}            Install the PawsOff CA certificate (one-time)
+  ${c.cyan('pawsoff proxy untrust')}          Remove the PawsOff CA certificate
   ${c.cyan('pawsoff popup')}                  Live companion — activity, replacements, policy, settings
   ${c.cyan('pawsoff pr-check')} [options]     Check a pull request (in GitHub Actions)
   ${c.cyan('pawsoff verify-log')}             Confirm the edit log hasn't been tampered with
@@ -550,13 +553,120 @@ async function main() {
     console.error(`PawsOff agent on ${base}: redacting (${mode}) before anything leaves this machine.`);
     const toolEnv = { ...process.env, ANTHROPIC_BASE_URL: base };
     // Tools that speak the OpenAI Chat Completions API need OPENAI_BASE_URL instead.
+    // Codex CLI also reads API_BASE_URL; set both to be sure.
     const OPENAI_TOOLS = new Set(['codex', 'aider']);
-    if (OPENAI_TOOLS.has(command[0])) toolEnv.OPENAI_BASE_URL = base;
+    if (OPENAI_TOOLS.has(command[0])) {
+      toolEnv.OPENAI_BASE_URL = base;
+      toolEnv.API_BASE_URL = base;
+    }
     const child = require('child_process').spawn(command[0], command.slice(1), { stdio: 'inherit', env: toolEnv });
     child.on('exit', (code) => {
       g.server.close();
       process.exit(code === null ? 1 : code);
     });
+    return new Promise(() => {});
+  }
+
+  if (cmd === 'proxy') {
+    const sub = args[0];
+
+    if (sub === '--help' || sub === '-h') {
+      console.log(`${c.bold('Usage:')}
+  ${c.cyan('pawsoff proxy')} [--port 4490]    Start the transparent TLS-intercepting proxy
+  ${c.cyan('pawsoff proxy trust')}            Install PawsOff CA cert in the system keychain
+  ${c.cyan('pawsoff proxy untrust')}          Remove PawsOff CA cert from the system keychain
+
+${c.bold('What it does:')}
+  Intercepts HTTPS traffic from AI coding tools (Cursor, Copilot, Windsurf) to
+  their API endpoints. PII is redacted before it leaves your machine; real values
+  are restored in the response. Non-AI traffic is tunnelled through untouched.
+
+${c.bold('Setup (one-time):')}
+  1. ${c.cyan('pawsoff proxy trust')}     Install the CA cert (needs admin password)
+  2. Configure your tool to use the proxy:
+     ${c.dim('Cursor:  Settings → Proxy → https://127.0.0.1:4490')}
+     ${c.dim('VS Code: settings.json → "http.proxy": "http://127.0.0.1:4490"')}
+     ${c.dim('Shell:   export https_proxy=http://127.0.0.1:4490')}
+
+${c.bold('Options:')}
+  --port N      Listen on port N (default: 4490)
+  --trace       Log every intercepted request to stderr`);
+      return;
+    }
+
+    if (sub === 'trust') {
+      const ca = require('../lib/ca');
+      const caData = ca.ensureCA();
+      console.log(`CA certificate: ${c.dim(caData.certPath)}`);
+      console.log('Installing in system keychain (you may be prompted for your password)...');
+      const result = ca.trustCA();
+      if (result.ok) console.log(ok('CA certificate trusted. AI tools will accept PawsOff\'s interception.'));
+      else {
+        console.log(no(`Could not install CA cert: ${result.error}`));
+        if (result.hint) console.log(c.dim(result.hint));
+        process.exitCode = 1;
+      }
+      return;
+    }
+
+    if (sub === 'untrust') {
+      const ca = require('../lib/ca');
+      console.log('Removing PawsOff CA cert from system keychain...');
+      const result = ca.untrustCA();
+      if (result.ok) console.log(ok('CA certificate removed. AI tools will no longer accept interception.'));
+      else {
+        console.log(no(`Could not remove CA cert: ${result.error}`));
+        if (result.hint) console.log(c.dim(result.hint));
+        process.exitCode = 1;
+      }
+      return;
+    }
+
+    // ── Start the transparent proxy ──
+    const dir = process.cwd();
+    const policyFile = path.join(dir, '.pawsoff.yml');
+    if (!fs.existsSync(policyFile)) {
+      console.error(c.dim('No .pawsoff.yml found — creating one with safe defaults...'));
+      fs.writeFileSync(policyFile, SAMPLE_POLICY);
+      console.error(ok('Created .pawsoff.yml'));
+    }
+
+    if (args.includes('--trace')) process.env.PAWSOFF_PROXY_TRACE = '1';
+
+    const { startProxy, configureTools, revertTools, detectTools, DEFAULT_TARGETS } = require('../lib/proxy');
+    const proxyPort = Number(argValue(args, '--port') || 4490);
+
+    const p = await startProxy({ root: dir, port: proxyPort });
+    const base = `http://127.0.0.1:${p.port}`;
+
+    console.log(`${c.bold('PawsOff transparent proxy')} running on ${c.cyan(base)} (this machine only)`);
+    console.log(`Intercepting: ${c.bold(p.targets.join(', '))}`);
+    console.log(`CA cert: ${c.dim(p.caPath)} ${p.trusted ? c.green('(trusted)') : c.yellow('(not trusted — run: pawsoff proxy trust)')}`);
+    console.log(`Redaction: ${p.policy.redact.enabled ? 'on' : 'off'}, ${p.policy.redact.mode === 'fake' ? 'realistic fakes' : 'placeholders'}.`);
+
+    // ── Auto-configure detected AI tools ──
+    const detected = detectTools();
+    let previousSettings = [];
+    if (detected.length && !args.includes('--no-auto')) {
+      const result = configureTools(p.port);
+      previousSettings = result.previous;
+      if (result.configured.length) {
+        console.log(`\n${ok(`Auto-configured proxy for: ${c.bold(result.configured.map(t => t.name).join(', '))}`)}`);
+        console.log(c.dim('  (settings will be reverted when the proxy stops)'));
+      }
+    } else if (!detected.length) {
+      console.log(c.dim('\nNo supported AI tools detected (Cursor, VS Code, Windsurf).'));
+      console.log(`  ${c.dim('Shell:')}   export https_proxy=${base}`);
+    }
+
+    // Revert tool settings on shutdown
+    process.on('exit', () => {
+      if (previousSettings.length) {
+        try { revertTools(previousSettings); } catch (e) {}
+      }
+    });
+
+    console.log(`\nWatch it work: ${c.cyan('pawsoff popup')}    Press Ctrl+C to stop.`);
     return new Promise(() => {});
   }
 
