@@ -233,8 +233,8 @@ pawsoff run claude             <code># runs Claude Code through the local agent<
       <p>When AI writes [EMAIL_1] into an edit, PawsOff swaps the real value back on your machine. The AI never sees the real data, but your files stay correct.</p>
     </div>
     <div class="card">
-      <h3>Local gateway</h3>
-      <p><code>pawsoff run claude</code> proxies all API traffic. Your prompts, file contents, and command output are scrubbed before they leave. Replies are restored before Claude acts on them.</p>
+      <h3>Local gateway &amp; TLS proxy</h3>
+      <p><code>pawsoff run claude</code> proxies API traffic through a local gateway. <code>pawsoff proxy</code> intercepts Cursor, Copilot, and Windsurf via TLS. Either way, PII is scrubbed before it leaves your machine.</p>
     </div>
     <div class="card">
       <h3>PR check</h3>
@@ -273,7 +273,7 @@ pawsoff run claude             <code># runs Claude Code through the local agent<
       <p class="tier-label">For developers using multiple AI tools</p>
       <ul>
         <li>Everything in Free</li>
-        <li>Transparent proxy &mdash; protects Cursor, Copilot, Windsurf, ChatGPT</li>
+        <li>Transparent TLS proxy &mdash; protects Cursor, Copilot, Windsurf (available now)</li>
         <li>Next-gen local models (Llama 4 Scout, Gemma 3, Phi-4)</li>
         <li>Menu bar app (macOS &amp; Windows)</li>
         <li>Custom redaction patterns</li>
@@ -301,7 +301,7 @@ pawsoff run claude             <code># runs Claude Code through the local agent<
       <span class="num">2</span>
       <div>
         <h3>PawsOff intercepts every AI tool</h3>
-        <p>Hooks intercept tool calls from Claude Code, Codex CLI, and Aider before they read or edit files. A transparent network proxy (coming soon) will intercept all AI tools &mdash; Cursor, Copilot, Windsurf, ChatGPT &mdash; at the network level, no hook support needed.</p>
+        <p>Hooks intercept tool calls from Claude Code, Codex CLI, and Aider before they read or edit files. The transparent TLS proxy (<code>pawsoff proxy</code>) intercepts Cursor, Copilot, and Windsurf at the network level &mdash; no hook support needed. Auto-configures your tools on start, reverts on stop.</p>
       </div>
     </div>
     <div class="step">
@@ -359,11 +359,18 @@ redact:
         <p>Optional local model (Ollama) catches names, addresses, and confidential terms the patterns miss. Everything stays on your machine.</p>
       </div>
     </div>
+    <div class="tl-item done">
+      <div class="tl-marker"></div>
+      <div class="tl-content">
+        <h3>Transparent TLS proxy &mdash; available now</h3>
+        <p><code>pawsoff proxy</code> intercepts Cursor, Copilot, and Windsurf at the network level. Auto-configures tool settings, reverts on stop. No hooks needed. Codex CLI support in development.</p>
+      </div>
+    </div>
     <div class="tl-item active">
       <div class="tl-marker"></div>
       <div class="tl-content">
         <h3>Building &mdash; PawsOff Pro</h3>
-        <p>Transparent proxy that intercepts all AI tools at the network level &mdash; Cursor, Copilot, Windsurf, ChatGPT. Next-gen local models for better detection. Native menu bar app for macOS and Windows. No hooks needed.</p>
+        <p>Fail-closed hooks (<code>onFailure: "block"</code>). Next-gen local models for better detection. Native menu bar app for macOS and Windows. Codex CLI full interception.</p>
       </div>
     </div>
     <div class="tl-item">
