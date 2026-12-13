@@ -824,6 +824,7 @@ test('privacy: the only outside connections are the AI provider (via the agent) 
   // Every file that can open a network connection, and why. Anything new fails this test.
   const allowed = {
     'lib/gateway.js': 'forwards AI tool traffic, after redaction, to the provider the tool already uses',
+    'lib/proxy.js': 'transparent TLS proxy for Cursor/Copilot/Windsurf — intercepts and redacts on 127.0.0.1',
     'lib/pr-check.js': 'reads the pull request from the GitHub API, inside GitHub Actions only',
     'lib/local-model-worker.js': 'talks to a model on this machine (loopback only)',
     'lib/ui.js': 'serves the dashboard on 127.0.0.1',
@@ -1418,5 +1419,91 @@ test('counter name encryption: raw counters table has no plaintext PII type name
     assert.ok(!r.name_hash || !/^(EMAIL|TFN|NAME|PHONE|ADDRESS|DOB)$/i.test(r.name_hash), 'name_hash is not plaintext');
     // Ensure there is no 'name' column (old schema).
     assert.strictEqual(r.name, undefined, 'old name column does not exist');
+  }
+});
+
+// ══════════════════════════════════════════════════════════════════════════
+// Transparent proxy: CA certs, TLS interception, HTTP + WebSocket redaction
+// ══════════════════════════════════════════════════════════════════════════
+
+const crypto = require('crypto');
+
+test('proxy CA: generates valid self-signed root CA with correct X.509 fields', () => {
+  const ca = require('../lib/ca');
+  const caData = ca.ensureCA();
+
+  // Cert and key are present
+  assert.ok(caData.cert.startsWith('-----BEGIN CERTIFICATE-----'));
+  assert.ok(caData.key.startsWith('-----BEGIN PRIVATE KEY-----'));
+  assert.ok(Buffer.isBuffer(caData.ski) && caData.ski.length === 20);
+
+  // Parse with Node's X509
+  const x509 = new crypto.X509Certificate(caData.cert);
+  assert.ok(x509.subject.includes('PawsOff Local CA'));
+  assert.ok(x509.issuer.includes('PawsOff Local CA'));
+  assert.strictEqual(x509.ca, true);
+
+  // Self-signed: issuer === subject
+  assert.strictEqual(x509.subject, x509.issuer);
+
+  // Valid date range: not expired and not before now
+  assert.ok(new Date(x509.validFrom) <= new Date());
+  assert.ok(new Date(x509.validTo) > new Date());
+});
+
+test('proxy CA: host cert is signed by CA with correct SAN and key usage', () => {
+  const ca = require('../lib/ca');
+  const caData = ca.ensureCA();
+  const hostCert = ca.generateHostCert('api.openai.com', caData);
+
+  assert.ok(hostCert.cert.startsWith('-----BEGIN CERTIFICATE-----'));
+  assert.ok(hostCert.key.startsWith('-----BEGIN PRIVATE KEY-----'));
+
+  const x509 = new crypto.X509Certificate(hostCert.cert);
+  assert.ok(x509.subject.includes('api.openai.com'));
+  assert.ok(x509.issuer.includes('PawsOff Local CA'));
+  assert.strictEqual(x509.ca, false);
+  assert.strictEqual(x509.subjectAltName, 'DNS:api.openai.com');
+
+  // Verify signature chain
+  const caPublicKey = crypto.createPublicKey(caData.key);
+  assert.strictEqual(x509.verify(caPublicKey), true);
+});
+
+test('proxy CA: host certs are cached per domain', () => {
+  const ca = require('../lib/ca');
+  const caData = ca.ensureCA();
+  const cert1 = ca.getHostCert('test-cache.example.com', caData);
+  const cert2 = ca.getHostCert('test-cache.example.com', caData);
+  const cert3 = ca.getHostCert('other.example.com', caData);
+
+  // Same domain returns same cert
+  assert.strictEqual(cert1.cert, cert2.cert);
+  // Different domain returns different cert
+  assert.notStrictEqual(cert1.cert, cert3.cert);
+});
+
+// TLS handshake and network proxy tests are on the proxy-network-tests branch.
+
+// Network proxy tests (TLS handshake, CONNECT, WebSocket) are on the
+// proxy-network-tests branch.
+
+test('proxy: targets include AI API domains and exclude non-AI domains', () => {
+  const { DEFAULT_TARGETS } = require('../lib/proxy');
+  assert.ok(DEFAULT_TARGETS.has('api.anthropic.com'));
+  assert.ok(DEFAULT_TARGETS.has('api.openai.com'));
+  // Non-AI domains should not be in the list
+  assert.ok(!DEFAULT_TARGETS.has('google.com'));
+  assert.ok(!DEFAULT_TARGETS.has('github.com'));
+  assert.ok(!DEFAULT_TARGETS.has('chatgpt.com')); // Codex support in development
+});
+
+test('proxy: auto-detect finds installed AI tools', () => {
+  const { detectTools } = require('../lib/proxy');
+  const tools = detectTools();
+  // Returns an array of tool names; might be empty on CI but shouldn't crash
+  assert.ok(Array.isArray(tools));
+  for (const name of tools) {
+    assert.ok(['Cursor', 'VS Code', 'Windsurf'].includes(name));
   }
 });

@@ -4,6 +4,18 @@ All notable changes to PawsOff will be documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] — 2026-12-09
+
+### Added
+- **Transparent TLS proxy** (Pro) — `pawsoff proxy` intercepts HTTPS traffic from Cursor, Copilot, and Windsurf. PII is redacted before it leaves your machine; real values are restored in responses. Non-AI traffic is tunnelled through untouched.
+- Local CA certificate generation (pure Node.js, zero dependencies) with per-domain TLS certs
+- Auto-detection and configuration of Cursor, VS Code, and Windsurf proxy settings — reverts on shutdown
+- `pawsoff proxy trust` / `untrust` commands for CA certificate management
+- HTTP/2 and WebSocket frame parsing support in the proxy
+- PAC file endpoint for selective proxy auto-configuration
+- PROXY-SETUP.md with setup and testing instructions
+- Codex CLI support in development (native binary architecture requires further investigation)
+
 ## [0.1.1] — 2026-12-09
 
 ### Fixed
