@@ -165,7 +165,7 @@ function installClaudeHooks(dir) {
     const list = (settings.hooks[event] = settings.hooks[event] || []);
     // Remove any existing pawsoff hooks (may have stale nvm paths) and re-add.
     const filtered = list.filter((m) => !(m.hooks || []).some((h) => String(h.command || '').includes('pawsoff')));
-    filtered.push({ matcher, hooks: [{ type: 'command', command }] });
+    filtered.push({ matcher, hooks: [{ type: 'command', command, onFailure: 'block' }] });
     settings.hooks[event] = filtered;
   };
   add('PreToolUse', 'Edit|Write|MultiEdit|NotebookEdit|Bash|Read|NotebookRead|Grep|Glob|LS');
