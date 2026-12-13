@@ -108,7 +108,17 @@ The model also detects prompt injection attempts, confidential figures, and cust
 pawsoff run claude       # or: pawsoff run codex, pawsoff run aider
 ```
 
-All API traffic goes through `127.0.0.1`. Outgoing messages are scrubbed. Replies have real values restored before the tool acts on them. Supports Anthropic and OpenAI API formats, including streaming.
+All API traffic goes through `127.0.0.1`. Real data is replaced before it leaves your machine. When the AI responds with placeholders, PawsOff swaps the real values back locally — so your files stay correct, but the AI provider's servers never see your data.
+
+**See the proof.** Run `pawsoff popup` to watch redactions happen live. Or enable `PAWSOFF_GATEWAY_DUMP` to see exactly what left your machine — every request logged, real values replaced:
+
+```
+What was sent to the API:
+─────────────────────────
+id,full_name,email,phone,plan
+1,[NAME_1],[EMAIL_1],[PHONE_1],gold
+2,[NAME_2],[EMAIL_2],[PHONE_2],silver
+```
 
 ### 2. Claude Code hooks (optional extra layer)
 
@@ -116,7 +126,7 @@ All API traffic goes through `127.0.0.1`. Outgoing messages are scrubbed. Replie
 pawsoff init --claude
 ```
 
-Installs pre/post hooks that intercept every file read and edit. If the hook crashes, it blocks the action (fail-closed). Hooks are a second layer — the proxy is the primary protection.
+Installs pre/post hooks that intercept every file read and edit — Claude Code never sees the real data at all. If the hook crashes, it blocks the action (fail-closed). Hooks are a second layer on top of the proxy.
 
 ### 3. Pull request check
 
@@ -146,7 +156,9 @@ Detects AI-written changes (commit trailers, bot accounts, edit log), fails the 
 | `pawsoff check <path>` | Show what an AI edit to each path needs |
 | `pawsoff rules` | List rules in force |
 | `pawsoff sync` | Copy hidden-file rules to all AI tools |
-| `pawsoff gateway` | Run the proxy on its own (port 4480) |
+| `pawsoff proxy` | **Pro** Transparent TLS proxy for Cursor, Copilot, Windsurf |
+| `pawsoff proxy trust` | Install the PawsOff CA certificate (one-time) |
+| `pawsoff gateway` | Run the HTTP proxy on its own (port 4480) |
 | `pawsoff popup` | Live companion — activity, replacements, policy, settings |
 | `pawsoff sessions` | List recent AI sessions |
 | `pawsoff clear` | Clean up local data (`--session`, `--vault`, `--all`) |
@@ -156,17 +168,19 @@ Detects AI-written changes (commit trailers, bot accounts, edit log), fails the 
 
 ## AI tool support
 
-| Tool | File hiding | Hooks | Gateway |
-|------|-----------|-------|---------|
-| Claude Code | ✓ | ✓ | `pawsoff run claude` |
-| Codex CLI | ✓ | — | `pawsoff run codex` |
-| Aider | ✓ | — | `pawsoff run aider` |
-| Cursor | ✓ | — | — |
-| Windsurf | ✓ | — | — |
-| Gemini Code Assist | ✓ | — | — |
-| Copilot | ✓ | — | — |
+| Tool | File hiding | Hooks | Gateway | TLS Proxy |
+|------|-----------|-------|---------|-----------|
+| Claude Code | ✓ | ✓ | `pawsoff run claude` | — |
+| Cursor | ✓ | — | — | ✓ `pawsoff proxy` |
+| Copilot (VS Code) | ✓ | — | — | ✓ `pawsoff proxy` |
+| Windsurf | ✓ | — | — | ✓ `pawsoff proxy` |
+| Aider | ✓ | — | `pawsoff run aider` | — |
+| Codex CLI | ✓ | — | partial | in development |
+| Gemini Code Assist | ✓ | — | — | — |
 
 All tools get file-hiding via `pawsoff sync`. The PR check catches AI changes regardless of which tool made them.
+
+**Codex CLI note:** Codex ships as a native macOS binary with a managed background daemon that uses HTTP/2 to `chatgpt.com`. Its conversation traffic bypasses standard HTTP proxy settings. PawsOff can intercept Codex's metadata and analytics, and `pawsoff run codex` routes standard API calls through the gateway, but full conversation interception requires a safe approach to native binary traffic that we're actively developing. File hiding works today.
 
 ## Privacy
 
@@ -176,6 +190,14 @@ All tools get file-hiding via `pawsoff sync`. The PR check catches AI changes re
 - **Fail-closed.** If any component crashes, the action is blocked — not allowed.
 
 See [PRIVACY.md](PRIVACY.md).
+
+## Roadmap
+
+- **Codex CLI full interception** — Codex uses a native Rust binary with a managed daemon that communicates over HTTP/2 to chatgpt.com. Standard proxy approaches can't intercept this safely (without risking the user's internet). We're exploring a macOS network extension that can intercept native binary traffic without modifying system settings. File hiding and partial gateway support work today.
+- **Tauri menu bar app** — one-click proxy management, live redaction dashboard, CA trust setup
+- **Custom redaction patterns** — user-defined regex patterns in `.pawsoff.yml`
+- **Team dashboard** — centralized policy management and audit log aggregation
+- **Licensing** — Pro tier activation for transparent proxy features
 
 ## License
 
