@@ -824,6 +824,7 @@ test('privacy: the only outside connections are the AI provider (via the agent) 
   // Every file that can open a network connection, and why. Anything new fails this test.
   const allowed = {
     'lib/gateway.js': 'forwards AI tool traffic, after redaction, to the provider the tool already uses',
+    'lib/proxy.js': 'transparent TLS proxy for Cursor/Copilot/Windsurf — intercepts and redacts on 127.0.0.1',
     'lib/pr-check.js': 'reads the pull request from the GitHub API, inside GitHub Actions only',
     'lib/local-model-worker.js': 'talks to a model on this machine (loopback only)',
     'lib/ui.js': 'serves the dashboard on 127.0.0.1',
