@@ -1215,8 +1215,8 @@ test('7. License Gating', async (t) => {
     assert.ok(checkFeature('free', 'redaction'));
   });
 
-  await t.test('checkFeature: free tier does NOT have transparent-proxy', () => {
-    assert.ok(!checkFeature('free', 'transparent-proxy'));
+  await t.test('checkFeature: free tier has transparent-proxy', () => {
+    assert.ok(checkFeature('free', 'transparent-proxy'));
   });
 
   await t.test('checkFeature: free tier has local-model', () => {
@@ -1272,11 +1272,11 @@ test('7. License Gating', async (t) => {
   await t.test('requireFeature: throws LICENSE_REQUIRED for missing features', () => {
     // loadLicense will return free since no license file exists in TEST_HOME
     try {
-      requireFeature('transparent-proxy');
+      requireFeature('rbac');
       assert.fail('Should have thrown');
     } catch (e) {
       assert.strictEqual(e.code, 'LICENSE_REQUIRED');
-      assert.strictEqual(e.feature, 'transparent-proxy');
+      assert.strictEqual(e.feature, 'rbac');
     }
   });
 

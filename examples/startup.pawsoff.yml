@@ -1,0 +1,26 @@
+# PawsOff policy for startups / general use
+# Balanced protection for fast-moving teams.
+
+version: 1
+
+rules:
+  - path: "**/.env*"
+    ai_read: block
+    reason: "Environment files contain secrets"
+  - path: "**/secrets/**"
+    ai_read: block
+  - path: "**/customer-data/**"
+    ai_read: redact
+  - path: "**/payments/**"
+    ai_edit: review
+    reviewers: 1
+  - path: ".github/workflows/**"
+    ai_edit: block
+    reason: "CI/CD changed by humans only"
+  - path: "**/migrations/**"
+    ai_edit: warn
+
+redact:
+  enabled: true
+  mode: fake
+  local_model: "ollama:pawsoff-detect"
