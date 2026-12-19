@@ -1,0 +1,35 @@
+PawsOff Sample PII Test File
+=============================
+
+This file contains fake PII across multiple jurisdictions for testing.
+
+--- Australian ---
+Customer: Sarah Johnson
+TFN: 123 456 782
+ABN: 51 824 753 556
+Medicare: 2123 45670 1
+BSB: 062-000 / Account: 12345678
+Phone: 0412 345 678
+Address: 42 Wallaby Way, Sydney NSW 2000
+DOB: 1990-03-15
+
+--- United States ---
+Social Security Number: 123-45-6789
+Passport number: X12345678
+
+--- United Kingdom ---
+National Insurance: AB 12 34 56 C
+NHS Number: 943 476 5919
+
+--- European ---
+IBAN: GB29 NWBK 6016 1331 9268 19
+IBAN: DE89 3704 0044 0532 0130 00
+
+--- Secrets ---
+API_KEY=sk-ant-api03-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+GITHUB_TOKEN=ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+password = "supersecretvalue123"
+
+--- Contact ---
+Email: sarah.johnson@example.com
+Email: john.doe@acme.com.au
