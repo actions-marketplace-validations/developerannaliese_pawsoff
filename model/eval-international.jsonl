@@ -1,0 +1,50 @@
+{"prompt": "New hire paperwork: SSN 111-22-3333 for Person Alpha.", "completion": "{\"items\":[{\"type\":\"SSN\",\"text\":\"111-22-3333\"},{\"type\":\"NAME\",\"text\":\"Person Alpha\"}]}"}
+{"prompt": "Tax return filed with social security number 222-33-4444.", "completion": "{\"items\":[{\"type\":\"SSN\",\"text\":\"222-33-4444\"}]}"}
+{"prompt": "const record = { ssn: '333-44-5555', dept: 'Sales' };", "completion": "{\"items\":[{\"type\":\"SSN\",\"text\":\"333-44-5555\"}]}"}
+{"prompt": "Background check: SSN 444-55-6666 verified against federal database.", "completion": "{\"items\":[{\"type\":\"SSN\",\"text\":\"444-55-6666\"}]}"}
+{"prompt": "W-4 form: Employee social security number 555-66-7777, withholding: married filing jointly.", "completion": "{\"items\":[{\"type\":\"SSN\",\"text\":\"555-66-7777\"}]}"}
+{"prompt": "National Insurance: AB 11 22 33 C for UK payroll processing.", "completion": "{\"items\":[{\"type\":\"NINO\",\"text\":\"AB 11 22 33 C\"}]}"}
+{"prompt": "HMRC letter: Your NINO is CD 44 55 66 A. Please quote this on all correspondence.", "completion": "{\"items\":[{\"type\":\"NINO\",\"text\":\"CD 44 55 66 A\"}]}"}
+{"prompt": "P60 for Person Beta: NI Number EF 77 88 99 B, total pay 52,000 GBP.", "completion": "{\"items\":[{\"type\":\"NAME\",\"text\":\"Person Beta\"},{\"type\":\"NINO\",\"text\":\"EF 77 88 99 B\"},{\"type\":\"FINANCIAL\",\"text\":\"total pay 52,000 GBP\"}]}"}
+{"prompt": "INSERT INTO uk_staff (nino) VALUES ('GH112233D');", "completion": "{\"items\":[{\"type\":\"NINO\",\"text\":\"GH112233D\"}]}"}
+{"prompt": "Patient registration: NHS number 111 222 3333.", "completion": "{\"items\":[{\"type\":\"NHS_NUMBER\",\"text\":\"111 222 3333\"}]}"}
+{"prompt": "Referral letter for NHS 222 333 4444: suspected coeliac disease, duodenal biopsy recommended.", "completion": "{\"items\":[{\"type\":\"NHS_NUMBER\",\"text\":\"222 333 4444\"},{\"type\":\"MEDICAL\",\"text\":\"suspected coeliac disease\"},{\"type\":\"MEDICAL\",\"text\":\"duodenal biopsy\"}]}"}
+{"prompt": "Prescription for NHS number 333 444 5555: amoxicillin 500mg TDS for 7 days.", "completion": "{\"items\":[{\"type\":\"NHS_NUMBER\",\"text\":\"333 444 5555\"},{\"type\":\"MEDICAL\",\"text\":\"amoxicillin 500mg TDS for 7 days\"}]}"}
+{"prompt": "const patient = { nhs: '444 555 6666', ward: 'C3' };", "completion": "{\"items\":[{\"type\":\"NHS_NUMBER\",\"text\":\"444 555 6666\"}]}"}
+{"prompt": "Wire 20,000 GBP to IBAN: GB29 NWBK 6016 1331 9268 19.", "completion": "{\"items\":[{\"type\":\"IBAN\",\"text\":\"GB29 NWBK 6016 1331 9268 19\"},{\"type\":\"FINANCIAL\",\"text\":\"20,000 GBP\"}]}"}
+{"prompt": "Vendor payment to IBAN DE89 3704 0044 0532 0130 00, amount 7,500 EUR.", "completion": "{\"items\":[{\"type\":\"IBAN\",\"text\":\"DE89 3704 0044 0532 0130 00\"},{\"type\":\"FINANCIAL\",\"text\":\"7,500 EUR\"}]}"}
+{"prompt": "Remit to IBAN FR76 1234 5678 9012 3456 7890 164 within 30 days.", "completion": "{\"items\":[{\"type\":\"IBAN\",\"text\":\"FR76 1234 5678 9012 3456 7890 164\"}]}"}
+{"prompt": "Salary account IBAN: ES91 2100 0418 4502 0005 1332. Monthly net: 2,800 EUR.", "completion": "{\"items\":[{\"type\":\"IBAN\",\"text\":\"ES91 2100 0418 4502 0005 1332\"},{\"type\":\"FINANCIAL\",\"text\":\"Monthly net: 2,800 EUR\"}]}"}
+{"prompt": "const bankInfo = { iban: 'GB82 WEST 1234 5698 7654 32', bic: 'WESTGB2L' };", "completion": "{\"items\":[{\"type\":\"IBAN\",\"text\":\"GB82 WEST 1234 5698 7654 32\"}]}"}
+{"prompt": "Visa application for Person Gamma, US passport number 112233445.", "completion": "{\"items\":[{\"type\":\"NAME\",\"text\":\"Person Gamma\"},{\"type\":\"PASSPORT\",\"text\":\"112233445\"}]}"}
+{"prompt": "Hotel booking: guest passport no 223344556, room 215, 3 nights.", "completion": "{\"items\":[{\"type\":\"PASSPORT\",\"text\":\"223344556\"}]}"}
+{"prompt": "Travel itinerary for passport number 334455667, departing SFO to CDG.", "completion": "{\"items\":[{\"type\":\"PASSPORT\",\"text\":\"334455667\"}]}"}
+{"prompt": "Order number: 555-66-7777X. Delivery by Friday.", "completion": "{\"items\":[]}"}
+{"prompt": "Product SKU: 123-45-6789. Available in sizes S, M, L.", "completion": "{\"items\":[]}"}
+{"prompt": "Tracking ID: 234-56-7890Z. In transit.", "completion": "{\"items\":[]}"}
+{"prompt": "Reference code: 345-67-8901-REV2. Final version.", "completion": "{\"items\":[]}"}
+{"prompt": "GB999999 is a test registration number, not a NINO.", "completion": "{\"items\":[]}"}
+{"prompt": "Serial: AB 99 88 77 66 — printed on the chassis plate.", "completion": "{\"items\":[]}"}
+{"prompt": "Internal record ID: 123 456 7890. Use for case management only.", "completion": "{\"items\":[]}"}
+{"prompt": "Confirmation number: 445566778. Show at reception desk.", "completion": "{\"items\":[]}"}
+{"prompt": "GB00 XXXX 0000 0000 0000 00 is a placeholder IBAN in the documentation.", "completion": "{\"items\":[]}"}
+{"prompt": "Build version 1.234.567.890 deployed to production cluster.", "completion": "{\"items\":[]}"}
+{"prompt": "assert validate_ssn('000-00-0000') == False  # all zeros invalid\nassert validate_ssn('666-12-3456') == False  # area 666 invalid", "completion": "{\"items\":[]}"}
+{"prompt": "NINO format: 2 letters + 6 digits + 1 letter. BG, GB, NK, KN, TN, NT, ZZ prefixes are invalid.", "completion": "{\"items\":[]}"}
+{"prompt": "npm run test -- --filter=iban-validation", "completion": "{\"items\":[]}"}
+{"prompt": "Multi-PII record:\n  Person Delta\n  SSN: 666-12-3456\n  NINO: JK 22 33 44 A\n  NHS: 555 666 7777\n  IBAN: DE44 5001 0517 5407 3249 31\n  Passport: 445566778", "completion": "{\"items\":[{\"type\":\"NAME\",\"text\":\"Person Delta\"},{\"type\":\"NINO\",\"text\":\"JK 22 33 44 A\"},{\"type\":\"NHS_NUMBER\",\"text\":\"555 666 7777\"},{\"type\":\"IBAN\",\"text\":\"DE44 5001 0517 5407 3249 31\"},{\"type\":\"PASSPORT\",\"text\":\"445566778\"}]}"}
+{"prompt": "Cross-border medical:\n  Person Epsilon, NHS 666 777 8888\n  Diagnosis: Type 1 diabetes, insulin pump therapy\n  Reimbursement IBAN: FR76 3000 6000 0112 3456 7890 189", "completion": "{\"items\":[{\"type\":\"NAME\",\"text\":\"Person Epsilon\"},{\"type\":\"NHS_NUMBER\",\"text\":\"666 777 8888\"},{\"type\":\"MEDICAL\",\"text\":\"Type 1 diabetes\"},{\"type\":\"MEDICAL\",\"text\":\"insulin pump therapy\"},{\"type\":\"IBAN\",\"text\":\"FR76 3000 6000 0112 3456 7890 189\"}]}"}
+{"prompt": "SELECT * FROM payments WHERE iban = 'GB33 BUKB 2020 1555 5555 55' AND status = 'pending';", "completion": "{\"items\":[{\"type\":\"IBAN\",\"text\":\"GB33 BUKB 2020 1555 5555 55\"}]}"}
+{"prompt": "Employee Person Zeta, SSN 777-88-9999, salary $92,000, department Finance.", "completion": "{\"items\":[{\"type\":\"NAME\",\"text\":\"Person Zeta\"},{\"type\":\"SSN\",\"text\":\"777-88-9999\"},{\"type\":\"FINANCIAL\",\"text\":\"salary $92,000\"}]}"}
+{"prompt": "IRS notice for social security 888-99-0000. Underpayment penalty of $340 assessed.", "completion": "{\"items\":[{\"type\":\"SSN\",\"text\":\"888-99-0000\"},{\"type\":\"FINANCIAL\",\"text\":\"Underpayment penalty of $340\"}]}"}
+{"prompt": "UK pension statement: NINO LM 55 66 77 C, annual pension 18,000 GBP, lump sum option 54,000 GBP.", "completion": "{\"items\":[{\"type\":\"NINO\",\"text\":\"LM 55 66 77 C\"},{\"type\":\"FINANCIAL\",\"text\":\"annual pension 18,000 GBP\"},{\"type\":\"FINANCIAL\",\"text\":\"lump sum option 54,000 GBP\"}]}"}
+{"prompt": "curl -H 'Authorization: Bearer tok_123' https://api.example.com/v1/status", "completion": "{\"items\":[]}"}
+{"prompt": "Kubernetes pod restarted 3 times. OOMKilled at 512Mi memory limit.", "completion": "{\"items\":[]}"}
+{"prompt": "SEPA batch:\n  GB15 MIDL 4005 0712 3456 78 -> 3,000 GBP\n  DE27 1007 0024 0066 6440 04 -> 5,500 EUR\n  ES68 0049 1500 0521 1000 0023 -> 2,100 EUR", "completion": "{\"items\":[{\"type\":\"IBAN\",\"text\":\"GB15 MIDL 4005 0712 3456 78\"},{\"type\":\"IBAN\",\"text\":\"DE27 1007 0024 0066 6440 04\"},{\"type\":\"IBAN\",\"text\":\"ES68 0049 1500 0521 1000 0023\"}]}"}
+{"prompt": "Immigration: Person Eta, passport 556677889, arriving Terminal 5 Heathrow.", "completion": "{\"items\":[{\"type\":\"NAME\",\"text\":\"Person Eta\"},{\"type\":\"PASSPORT\",\"text\":\"556677889\"}]}"}
+{"prompt": "GP notes: NHS 777 888 9999, presenting with migraine with aura, 3 episodes per month. Started on propranolol 40mg BD.", "completion": "{\"items\":[{\"type\":\"NHS_NUMBER\",\"text\":\"777 888 9999\"},{\"type\":\"MEDICAL\",\"text\":\"migraine with aura\"},{\"type\":\"MEDICAL\",\"text\":\"propranolol 40mg BD\"}]}"}
+{"prompt": "Mixed AU/UK:\n  Person Theta — TFN 345 678 904, Medicare 2234 56781 0, BSB 033-321\n  Also has UK NINO NP 88 99 00 D and NHS 888 999 0000\n  IBAN for EU expenses: DE62 3702 0500 0001 2345 67", "completion": "{\"items\":[{\"type\":\"NAME\",\"text\":\"Person Theta\"},{\"type\":\"TFN\",\"text\":\"345 678 904\"},{\"type\":\"MEDICARE\",\"text\":\"2234 56781 0\"},{\"type\":\"BSB\",\"text\":\"033-321\"},{\"type\":\"NINO\",\"text\":\"NP 88 99 00 D\"},{\"type\":\"NHS_NUMBER\",\"text\":\"888 999 0000\"},{\"type\":\"IBAN\",\"text\":\"DE62 3702 0500 0001 2345 67\"}]}"}
+{"prompt": "The compliance framework covers GDPR (EU), Privacy Act (AU), and HIPAA (US). No personal data here.", "completion": "{\"items\":[]}"}
+{"prompt": "GitHub issue #1234: Add support for Italian IBAN format (IT + 2 check + 1 CIN + 10 ABI/CAB + 12 account).", "completion": "{\"items\":[]}"}
+{"prompt": "Person Iota: SSN 999-00-1111, UK passport 667788990, IBAN GB50 BARC 2000 0712 3456 78.", "completion": "{\"items\":[{\"type\":\"NAME\",\"text\":\"Person Iota\"},{\"type\":\"SSN\",\"text\":\"999-00-1111\"},{\"type\":\"PASSPORT\",\"text\":\"667788990\"},{\"type\":\"IBAN\",\"text\":\"GB50 BARC 2000 0712 3456 78\"}]}"}
+{"prompt": "Invoice #9999. Amount due: $1,234.56. Net 30.", "completion": "{\"items\":[]}"}
