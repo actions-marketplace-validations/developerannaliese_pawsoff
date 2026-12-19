@@ -4,6 +4,27 @@ All notable changes to PawsOff will be documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] — 2026-12-19
+
+### Added
+- Dashboard UI overhaul: clean headers with black underlines, alternating grey/white table rows, Montserrat font
+- Colored activity tags: red (blocked), yellow (warned), green (redacted)
+- Interactive demo runner: `pawsoff demo`
+- Animated SVG demo for README and website
+- Native macOS menu bar app with brand paw icon
+- Blog posts: AI tools leaking PII + HIPAA compliance
+- CONTRIBUTING.md with detector authoring guide
+- Example policy configs for healthcare, finance, government, startup
+- SEO: sitemap.xml, robots.txt, Open Graph meta tags
+- 277 training data examples for international PII
+
+### Changed
+- Enterprise section on website marked as "coming soon" with "Register Interest"
+- Enterprise code moved to separate private repository
+- Model tab: Ollama launch opens ollama.com, pull shows terminal command
+- Vault mappings show human-readable labels with "protected" counts
+- All features free — no Pro tier gating
+
 ## [0.3.0] — 2026-12-19
 
 ### Added

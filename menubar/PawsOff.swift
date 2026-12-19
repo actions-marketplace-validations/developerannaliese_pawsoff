@@ -19,10 +19,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         // ── Menu bar icon ──
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         if let button = statusItem.button {
-            if #available(macOS 11.0, *) {
-                button.image = NSImage(systemSymbolName: "pawprint.fill", accessibilityDescription: "PawsOff")
-                button.image?.size = NSSize(width: 16, height: 16)
-                button.image?.isTemplate = true
+            let trayB64 = "iVBORw0KGgoAAAANSUhEUgAAACQAAAAkCAYAAADhAJiYAAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAJKADAAQAAAABAAAAJAAAAAAqDuP8AAAELklEQVRYCe1WzW8bRRSfNzNrO/EXqdKINARV9IDUipZDC4dW/AFcEJUqQFQo2ImTSD2ggsKBSyQ+RImEuFRKiJ3mwAUCCKiKOKEqouUAqkAcOAASrRRTyKfdOKm9OzO8t2adzWI7dm8Iz8HzPn6/N2/evJ0xY53RqUCnAv+zCsC97nd8fKPH1l1PGCiv5KYT17w4qdGN40J2Ddqlwrfz8323PXurM28V6McNja0ftJW4KgR8JsBaTGeKF8ifHi2+IiB0nRv+qYxEr2Uym4/4ea3ILSc0OWlqWKH5hBWKHXWcbaa1g3bzcnrkzrPMmNeMMZbjbDEpIg8po173kvDzPVu9ec8jS42uHxMsPMk4DBjlXIlHY+8US8VFLkLHtar8E5PC6EXG4CQKgoycS0r2FwZ6GJg8D1z2a6dypTiQeHthEjwiQXcNuUsLKC9k1h4Exi8LGR7UusJkKHqiUCrEObAisJ29AAAuDrdxqg1jNBbO7MfUPhEy0muMw6xw/LFkvhBD0EQNGBBqxxCwu6oF/DlLxgZte5MprIZtbzFc/HnD+A0AwXDXTMouXFcvM67fQuevUkZxQh/gXoGFUO6lIyS+g3zDYPhsZrm/3npka5qQMexhY1SNW90160P757ZTmsIqLWlt/4SVGZqb6fmRa5ZSuvw9cJE3qjKNxK/o6Lzh8hkko2ANeLbg3DQhMLBEu/UGHQ3usGxrvTT3/n0T2u46urG69nh2JvklYWZnE9cLq7+fBGUfy84mx7FEP3NueXSqLsp6uwxmpWYMCDvpBxykKhAfgbP1khDhGDYos6woHlvx8qEHkjfJn8vBGs3+sbBwhBrWXVAZ/TE4d4kf9fjlcvGLg/cnb/k5ftnXhn7zjvzi8PpT0oq8SQ2Kx3dVVTbPXbrUv0yIVGr5ALe6H9XMOUQ6Z/I3bW/9MDe3P086jZGR4tNMiDdQ7NVafx2xzLmLFxOrrrPOz54JESeTyXdrnYhns7E/SU+nC/twkVeBm7P4FR6g5qZhsIqG6bzR8AF28YVcLulWMMh3wQ1+WkrIz6WqgAx/KK3uU1qV6a7xu937h4swfVHfGKf8jL9au4ANlKZNHeScOWMEyNCUlN2nHLv0r2QITwmSjzCEJU4wTjO9rYSSydIR/HJOK7XdLKbrq2LgdJWzJ7wGaCshA+ow3iuR6n1Si1FXIIyLRU5dQANjewkxXcbWbRCqntlQkyOn9dFWQqDZDeyRFe+rarYMYVwscprhgr62Esrlem4C5+9xsPDWbUwln4tBLHGCizbTG0dtwCqs3ppSzt13cVFND2v1IcVXDZ8Fkqs2rglD2AZhGprbvoe8SEPDhSeF5KN4jCewU/aRHVNaw79x3ylHz8xnq++bh291vueEvAXGxu70VQy4fydCYP6Yno7/5fk6c6cCnQp0KvBfrMDfQLSnp2TMEN0AAAAASUVORK5CYII="
+            if let data = Data(base64Encoded: trayB64), let img = NSImage(data: data) {
+                img.size = NSSize(width: 18, height: 18)
+                img.isTemplate = true
+                button.image = img
             } else {
                 button.title = "\u{1F43E}"
             }

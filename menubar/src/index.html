@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PawsOff</title>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: transparent; }
+  iframe { border: none; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<!-- Tauri serves this as the frontend shell. The dashboard is rendered by
+     the Node server on port 4400; we load it in a full-window iframe so
+     the Tauri window gets the same UI as the Swift native app. -->
+<iframe id="dash" src="http://127.0.0.1:4400"></iframe>
+<script>
+  // Retry loading if the Node server isn't up yet
+  var frame = document.getElementById('dash');
+  var retries = 0;
+  frame.onerror = function () {
+    if (retries++ < 20) setTimeout(function () { frame.src = 'http://127.0.0.1:4400?t=' + Date.now(); }, 500);
+  };
+  // Also handle the case where the iframe loads but the server returns an error
+  try {
+    frame.onload = function () {
+      try { frame.contentDocument; } catch (e) { /* cross-origin, that's fine — server is up */ }
+    };
+  } catch (e) {}
+</script>
+</body>
+</html>
