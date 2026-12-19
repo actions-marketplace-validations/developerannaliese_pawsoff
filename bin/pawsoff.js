@@ -54,7 +54,7 @@ function levenshtein(a, b) {
   return d[m][n];
 }
 
-const COMMANDS = ['init', 'check', 'rules', 'scan', 'redact', 'confirm', 'sync', 'hook', 'gateway', 'proxy', 'run', 'popup', 'dashboard', 'license', 'activate', 'cloud-sync', 'compliance-schedule', 'sessions', 'clear', 'pr-check', 'verify-log', 'rotate-key', 'help', 'version'];
+const COMMANDS = ['init', 'check', 'rules', 'scan', 'redact', 'confirm', 'sync', 'hook', 'gateway', 'proxy', 'run', 'popup', 'dashboard', 'demo', 'license', 'activate', 'cloud-sync', 'compliance-schedule', 'sessions', 'clear', 'pr-check', 'verify-log', 'rotate-key', 'help', 'version'];
 
 const SAMPLE_POLICY = `# PawsOff policy: which files AI coding tools may change.
 # ai_read: block   AI tools may not open, search or print these files
@@ -789,6 +789,11 @@ ${c.bold('Options:')}
       console.error(c.red('Push failed: ' + e.message));
       process.exitCode = 1;
     }
+    return;
+  }
+
+  if (cmd === 'demo') {
+    require('./demo-runner');
     return;
   }
 

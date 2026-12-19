@@ -1,0 +1,33 @@
+# Terminalizer recording — PII Scan Demo
+# Run: terminalizer record -c examples/demo-recordings/scan-demo.yml
+# Render: terminalizer render scan-demo
+
+config:
+  cols: 100
+  rows: 30
+  repeat: 0
+  quality: 100
+  frameDelay: auto
+  maxIdleTime: 2000
+  frameBox:
+    type: floating
+    title: "PawsOff — PII Scan"
+    style:
+      background: "#09090b"
+  watermark:
+    imagePath: null
+  theme:
+    background: "#09090b"
+    foreground: "#fafafa"
+
+records:
+  - delay: 500
+    content: "$ cat examples/sample-data/test-pii.txt"
+  - delay: 1000
+    content: "\r\nPawsOff Sample PII Test File\r\n=============================\r\n\r\n--- Australian ---\r\nCustomer: Sarah Johnson\r\nTFN: 123 456 782\r\nMedicare: 2123 45670 1\r\nPhone: 0412 345 678\r\n\r\n--- United States ---\r\nSocial Security Number: 123-45-6789\r\n\r\n--- United Kingdom ---\r\nNational Insurance: AB 12 34 56 C\r\nNHS Number: 943 476 5919\r\n\r\n--- European ---\r\nIBAN: GB29 NWBK 6016 1331 9268 19"
+  - delay: 2000
+    content: "\r\n\r\n$ pawsoff scan examples/sample-data/test-pii.txt"
+  - delay: 2000
+    content: "\r\n\r\n  /\\_/\\\r\n ( o.o )  PawsOff v0.3.1\r\n  > ^ <   Keep AI tools away from your data.\r\n\r\nexamples/sample-data/test-pii.txt:\r\n  HIGH (3)\r\n    Line   29  SECRET       s••••••••••••x\r\n    Line   30  SECRET       g••••••••••••x\r\n    Line   31  SECRET       s••••••••••••3\r\n  MEDIUM (5)\r\n    Line    8  TFN          1•••••••••2\r\n    Line    9  ABN          5••••••••••••6\r\n    Line   10  MEDICARE     2••••••••••1\r\n    Line   11  BSB          0•••••0\r\n    Line   11  ACCOUNT      1••••••8\r\n  LOW (11)\r\n    Line    7  NAME         S•••••••••••n\r\n    Line   12  PHONE        0••••••••••8\r\n    Line   17  SSN          1•••••••••9\r\n    Line   21  NINO         A•••••••••••C\r\n    Line   22  NHS_NUMBER   9••••••••••9\r\n    Line   25  IBAN         G••••••••••••9\r\n    Line   26  IBAN         D••••••••••••0\r\n\r\n  \x1b[1m19\x1b[0m confirmed: 1 name, 1 tfn, 1 abn, 1 medicare, 1 bsb, 1 account, 1 phone, 1 ssn, 1 nino, 1 nhs_number, 2 iban, 3 secret, 1 email"
+  - delay: 3000
+    content: "\r\n\r\n$ "

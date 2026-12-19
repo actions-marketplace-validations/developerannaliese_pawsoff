@@ -1,0 +1,342 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 540" width="600" height="540">
+  <defs>
+    <style>
+      text, tspan { font-family: 'SFMono-Regular', 'Menlo', 'Consolas', 'Liberation Mono', 'Courier New', monospace; white-space: pre; }
+      .t  { fill: #fafafa; font-size: 11.5px; }
+      .tb { fill: #fafafa; font-size: 11.5px; font-weight: bold; }
+      .td { fill: #71717a; font-size: 11.5px; }
+      .tg { fill: #28c840; font-size: 11.5px; }
+      .tr { fill: #ef4444; font-size: 11.5px; }
+      .trb{ fill: #ef4444; font-size: 11.5px; font-weight: bold; }
+      .ty { fill: #eab308; font-size: 11.5px; }
+      .tyb{ fill: #eab308; font-size: 11.5px; font-weight: bold; }
+      .tbl{ fill: #3b82f6; font-size: 11.5px; }
+      .tblb{ fill: #3b82f6; font-size: 11.5px; font-weight: bold; }
+      .tc { fill: #60a5fa; font-size: 11px; }
+      .ts { fill: #8a8a8a; font-size: 11.5px; }
+      .prompt { fill: #28c840; font-size: 12px; font-weight: bold; }
+      .cmd { fill: #fafafa; font-size: 12px; }
+    </style>
+    <clipPath id="screen">
+      <rect x="0" y="38" width="600" height="502" />
+    </clipPath>
+  </defs>
+
+  <!-- ================================================================ -->
+  <!-- TERMINAL CHROME                                                  -->
+  <!-- ================================================================ -->
+  <rect width="600" height="540" rx="10" fill="#09090b" stroke="#27272a" stroke-width="1.5"/>
+  <rect width="600" height="38" rx="10" fill="#18181b"/>
+  <rect x="0" y="28" width="600" height="10" fill="#18181b"/>
+  <circle cx="20" cy="19" r="6" fill="#ff5f57"/>
+  <circle cx="40" cy="19" r="6" fill="#febc2e"/>
+  <circle cx="60" cy="19" r="6" fill="#28c840"/>
+  <text x="300" y="24" text-anchor="middle" fill="#71717a" font-family="'SF Pro Text', 'Helvetica Neue', sans-serif" font-size="12">pawsoff &#x2014; zsh &#x2014; 80x24</text>
+  <line x1="0" y1="38" x2="600" y2="38" stroke="#27272a" stroke-width="1"/>
+
+  <!-- Clipped content area -->
+  <g clip-path="url(#screen)">
+
+  <!-- ================================================================ -->
+  <!-- FRAME 1: 0s-2s  Typing "pawsoff scan ..."                       -->
+  <!--   visible: 0% to 13.3% of 15s                                   -->
+  <!-- ================================================================ -->
+  <g opacity="0">
+    <animate attributeName="opacity" dur="15s" repeatCount="indefinite"
+      values="0;1;1;0;0;0;0;0;0;0;0"
+      keyTimes="0;0.003;0.12;0.133;0.3;0.5;0.6;0.7;0.8;0.9;1"/>
+
+    <!-- Prompt -->
+    <text x="16" y="64" class="prompt">$</text>
+
+    <!-- Typing effect: command revealed via clip-rect animation -->
+    <g>
+      <clipPath id="type1">
+        <rect x="28" y="48" height="20" width="0">
+          <animate attributeName="width" dur="15s" repeatCount="indefinite"
+            values="0;0;380;380;380"
+            keyTimes="0;0.003;0.1;0.12;1"/>
+        </rect>
+      </clipPath>
+      <text x="28" y="64" class="cmd" clip-path="url(#type1)">pawsoff scan examples/sample-data/test-pii.txt</text>
+    </g>
+
+    <!-- Blinking cursor that moves right with typing -->
+    <rect y="52" width="7" height="14" rx="1" fill="#fafafa">
+      <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.5;0.5;1" dur="1s" repeatCount="indefinite"/>
+      <animate attributeName="x" dur="15s" repeatCount="indefinite"
+        values="28;28;408;408;408"
+        keyTimes="0;0.003;0.1;0.12;1"/>
+    </rect>
+  </g>
+
+  <!-- ================================================================ -->
+  <!-- FRAME 2: 2s-4s  ASCII art header                                -->
+  <!--   visible: 13.3% to 26.7%                                       -->
+  <!-- ================================================================ -->
+  <g opacity="0">
+    <animate attributeName="opacity" dur="15s" repeatCount="indefinite"
+      values="0;0;1;1;0;0;0;0;0"
+      keyTimes="0;0.13;0.133;0.26;0.267;0.5;0.7;0.9;1"/>
+
+    <text x="16" y="64" class="prompt">$</text>
+    <text x="28" y="64" class="cmd">pawsoff scan examples/sample-data/test-pii.txt</text>
+
+    <!-- ASCII cat logo -->
+    <text x="16" y="94"  class="t">  /\_/\</text>
+    <text x="16" y="110" class="t"> ( o.o )  <tspan class="tb">PawsOff</tspan> <tspan class="td">v0.1.0</tspan></text>
+    <text x="16" y="126" class="t">  &gt; ^ &lt;   Keep AI tools away from your data.</text>
+
+    <!-- Scanning indicator -->
+    <text x="16" y="158" class="td">Scanning examples/sample-data/test-pii.txt ...</text>
+    <!-- Animated dots -->
+    <text x="310" y="158" class="tg">
+      <animate attributeName="opacity" values="0;1;0" keyTimes="0;0.5;1" dur="0.8s" repeatCount="indefinite"/>
+      &#x25CF;
+    </text>
+  </g>
+
+  <!-- ================================================================ -->
+  <!-- FRAME 3: 4s-8s  Scan results (HIGH, MEDIUM, LOW)                -->
+  <!--   visible: 26.7% to 53.3%                                       -->
+  <!-- ================================================================ -->
+  <g opacity="0">
+    <animate attributeName="opacity" dur="15s" repeatCount="indefinite"
+      values="0;0;1;1;0;0;0;0"
+      keyTimes="0;0.263;0.267;0.53;0.533;0.7;0.9;1"/>
+
+    <text x="16" y="58" class="prompt">$</text>
+    <text x="28" y="58" class="cmd">pawsoff scan examples/sample-data/test-pii.txt</text>
+
+    <!-- ASCII cat (compact) -->
+    <text x="16" y="82"  class="t" font-size="10.5">  /\_/\</text>
+    <text x="16" y="95"  class="t" font-size="10.5"> ( o.o )  <tspan font-weight="bold">PawsOff</tspan> <tspan class="td">v0.1.0</tspan></text>
+    <text x="16" y="108" class="t" font-size="10.5">  &gt; ^ &lt;   Keep AI tools away from your data.</text>
+
+    <!-- File path -->
+    <text x="16" y="132" class="tb">examples/sample-data/test-pii.txt:</text>
+
+    <!-- HIGH (3) ===================================================== -->
+    <text x="24" y="154" class="trb">HIGH <tspan class="td" font-weight="normal">(3)</tspan></text>
+
+    <!-- HIGH row 1 -->
+    <text x="40" y="170" class="td" font-size="10.5">Line   29  </text>
+    <text x="122" y="170" class="tr" font-size="10.5">SECRET       </text>
+    <text x="214" y="170" class="td" font-size="10.5">s&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;x</text>
+    <!-- HIGH row 2 -->
+    <text x="40" y="184" class="td" font-size="10.5">Line   30  </text>
+    <text x="122" y="184" class="tr" font-size="10.5">SECRET       </text>
+    <text x="214" y="184" class="td" font-size="10.5">g&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;x</text>
+    <!-- HIGH row 3 -->
+    <text x="40" y="198" class="td" font-size="10.5">Line   31  </text>
+    <text x="122" y="198" class="tr" font-size="10.5">SECRET       </text>
+    <text x="214" y="198" class="td" font-size="10.5">s&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;3</text>
+
+    <!-- Staggered reveal for HIGH -->
+    <g opacity="0">
+      <animate attributeName="opacity" dur="15s" repeatCount="indefinite"
+        values="0;0;1;1;0;0"
+        keyTimes="0;0.287;0.29;0.53;0.533;1"/>
+
+    <!-- MEDIUM (5) =================================================== -->
+    <text x="24" y="222" class="tyb">MEDIUM <tspan class="td" font-weight="normal">(5)</tspan></text>
+    <text x="40" y="238" class="td" font-size="10.5">Line    8  </text>
+    <text x="122" y="238" class="ty" font-size="10.5">TFN          </text>
+    <text x="214" y="238" class="td" font-size="10.5">1&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;2</text>
+
+    <text x="40" y="252" class="td" font-size="10.5">Line    9  </text>
+    <text x="122" y="252" class="ty" font-size="10.5">ABN          </text>
+    <text x="214" y="252" class="td" font-size="10.5">5&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;6</text>
+
+    <text x="40" y="266" class="td" font-size="10.5">Line   10  </text>
+    <text x="122" y="266" class="ty" font-size="10.5">MEDICARE     </text>
+    <text x="214" y="266" class="td" font-size="10.5">2&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;1</text>
+
+    <text x="40" y="280" class="td" font-size="10.5">Line   11  </text>
+    <text x="122" y="280" class="ty" font-size="10.5">BSB          </text>
+    <text x="214" y="280" class="td" font-size="10.5">0&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;0</text>
+
+    <text x="40" y="294" class="td" font-size="10.5">Line   11  </text>
+    <text x="122" y="294" class="ty" font-size="10.5">ACCOUNT      </text>
+    <text x="214" y="294" class="td" font-size="10.5">1&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;8</text>
+    </g>
+
+    <!-- LOW (11) - staggered further ================================= -->
+    <g opacity="0">
+      <animate attributeName="opacity" dur="15s" repeatCount="indefinite"
+        values="0;0;1;1;0;0"
+        keyTimes="0;0.34;0.343;0.53;0.533;1"/>
+
+    <text x="24" y="318" class="tblb">LOW <tspan class="td" font-weight="normal">(11)</tspan></text>
+    <text x="40" y="334" class="td" font-size="10.5">Line    7  </text>
+    <text x="122" y="334" class="tbl" font-size="10.5">NAME         </text>
+    <text x="214" y="334" class="td" font-size="10.5">S&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;n</text>
+
+    <text x="40" y="348" class="td" font-size="10.5">Line   12  </text>
+    <text x="122" y="348" class="tbl" font-size="10.5">PHONE        </text>
+    <text x="214" y="348" class="td" font-size="10.5">0&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;8</text>
+
+    <text x="40" y="362" class="td" font-size="10.5">Line   13  </text>
+    <text x="122" y="362" class="tbl" font-size="10.5">ADDRESS      </text>
+    <text x="214" y="362" class="td" font-size="10.5">4&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;0</text>
+
+    <text x="40" y="376" class="td" font-size="10.5">Line   14  </text>
+    <text x="122" y="376" class="tbl" font-size="10.5">DOB          </text>
+    <text x="214" y="376" class="td" font-size="10.5">1&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;5</text>
+
+    <text x="40" y="390" class="td" font-size="10.5">Line   17  </text>
+    <text x="122" y="390" class="tbl" font-size="10.5">SSN          </text>
+    <text x="214" y="390" class="td" font-size="10.5">1&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;9</text>
+
+    <text x="40" y="404" class="td" font-size="10.5">Line   18  </text>
+    <text x="122" y="404" class="tbl" font-size="10.5">PASSPORT     </text>
+    <text x="214" y="404" class="td" font-size="10.5">X&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;8</text>
+
+    <text x="40" y="418" class="td" font-size="10.5">Line   21  </text>
+    <text x="122" y="418" class="tbl" font-size="10.5">NINO         </text>
+    <text x="214" y="418" class="td" font-size="10.5">A&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;C</text>
+
+    <text x="40" y="432" class="td" font-size="10.5">Line   22  </text>
+    <text x="122" y="432" class="tbl" font-size="10.5">NHS_NUMBER   </text>
+    <text x="214" y="432" class="td" font-size="10.5">9&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;9</text>
+
+    <text x="40" y="446" class="td" font-size="10.5">Line   25  </text>
+    <text x="122" y="446" class="tbl" font-size="10.5">IBAN         </text>
+    <text x="214" y="446" class="td" font-size="10.5">G&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;9</text>
+
+    <text x="40" y="460" class="td" font-size="10.5">Line   26  </text>
+    <text x="122" y="460" class="tbl" font-size="10.5">IBAN         </text>
+    <text x="214" y="460" class="td" font-size="10.5">D&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;0</text>
+
+    <text x="40" y="474" class="td" font-size="10.5">Line   35  </text>
+    <text x="122" y="474" class="tbl" font-size="10.5">EMAIL        </text>
+    <text x="214" y="474" class="td" font-size="10.5">j&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;u</text>
+    </g>
+
+    <!-- Summary line - appears last -->
+    <g opacity="0">
+      <animate attributeName="opacity" dur="15s" repeatCount="indefinite"
+        values="0;0;1;1;0;0"
+        keyTimes="0;0.40;0.403;0.53;0.533;1"/>
+      <text x="24" y="502" class="tb" font-size="11">19 confirmed<tspan class="t" font-weight="normal" font-size="11">: 1 name, 1 tfn, 1 abn, 1 medicare, 1 bsb, 1 account,</tspan></text>
+      <text x="24" y="516" class="t" font-size="11">1 phone, 1 address, 1 dob, 1 ssn, 1 passport, 1 nino,</text>
+      <text x="24" y="530" class="t" font-size="11">1 nhs_number, 2 iban, 3 secret, 1 email</text>
+    </g>
+  </g>
+
+  <!-- ================================================================ -->
+  <!-- FRAME 4: 8s-10s  Summary hold + transition                      -->
+  <!--   visible: 53.3% to 66.7%                                       -->
+  <!-- ================================================================ -->
+  <g opacity="0">
+    <animate attributeName="opacity" dur="15s" repeatCount="indefinite"
+      values="0;0;1;1;0;0;0"
+      keyTimes="0;0.53;0.533;0.653;0.667;0.9;1"/>
+
+    <text x="16" y="58" class="prompt">$</text>
+    <text x="28" y="58" class="cmd">pawsoff scan examples/sample-data/test-pii.txt</text>
+
+    <!-- Show the full summary -->
+    <text x="24" y="88" class="trb">HIGH <tspan class="td" font-weight="normal">(3)</tspan>  <tspan class="tr" font-weight="normal">3 secrets detected</tspan></text>
+    <text x="24" y="108" class="tyb">MEDIUM <tspan class="td" font-weight="normal">(5)</tspan>  <tspan class="ty" font-weight="normal">TFN, ABN, Medicare, BSB, Account</tspan></text>
+    <text x="24" y="128" class="tblb">LOW <tspan class="td" font-weight="normal">(11)</tspan>  <tspan class="tbl" font-weight="normal">Name, Phone, Address, DOB, SSN, ...</tspan></text>
+
+    <!-- Summary box -->
+    <rect x="16" y="150" width="568" height="50" rx="6" fill="#18181b" stroke="#27272a" stroke-width="1"/>
+    <text x="32" y="172" class="tb" font-size="13">19 findings</text>
+    <text x="32" y="190" class="td" font-size="10.5">All will be redacted before any AI tool reads this file.</text>
+
+    <!-- Next step hint -->
+    <text x="16" y="230" class="td">Try it:</text>
+    <text x="16" y="250" class="tg">  $ pawsoff redact --fake test-pii.txt</text>
+  </g>
+
+  <!-- ================================================================ -->
+  <!-- FRAME 5: 10s-12s  Typing the redact command                     -->
+  <!--   visible: 66.7% to 80%                                         -->
+  <!-- ================================================================ -->
+  <g opacity="0">
+    <animate attributeName="opacity" dur="15s" repeatCount="indefinite"
+      values="0;0;1;1;0;0"
+      keyTimes="0;0.66;0.667;0.787;0.8;1"/>
+
+    <text x="16" y="64" class="prompt">$</text>
+
+    <!-- Typing the redact command -->
+    <g>
+      <clipPath id="type2">
+        <rect x="28" y="48" height="20" width="0">
+          <animate attributeName="width" dur="15s" repeatCount="indefinite"
+            values="0;0;440;440;440"
+            keyTimes="0;0.667;0.76;0.787;1"/>
+        </rect>
+      </clipPath>
+      <text x="28" y="64" class="cmd" clip-path="url(#type2)">pawsoff redact --fake examples/sample-data/test-pii.txt</text>
+    </g>
+
+    <!-- Blinking cursor -->
+    <rect y="52" width="7" height="14" rx="1" fill="#fafafa">
+      <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.5;0.5;1" dur="1s" repeatCount="indefinite"/>
+      <animate attributeName="x" dur="15s" repeatCount="indefinite"
+        values="28;28;460;460;460"
+        keyTimes="0;0.667;0.76;0.787;1"/>
+    </rect>
+  </g>
+
+  <!-- ================================================================ -->
+  <!-- FRAME 6: 12s-15s  Redacted output with fake values               -->
+  <!--   visible: 80% to 100%                                          -->
+  <!-- ================================================================ -->
+  <g opacity="0">
+    <animate attributeName="opacity" dur="15s" repeatCount="indefinite"
+      values="0;0;1;1;0.6;0"
+      keyTimes="0;0.793;0.8;0.96;0.98;1"/>
+
+    <text x="16" y="58" class="prompt">$</text>
+    <text x="28" y="58" class="cmd">pawsoff redact --fake examples/sample-data/test-pii.txt</text>
+
+    <!-- ASCII cat -->
+    <text x="16" y="82"  class="t" font-size="10">  /\_/\</text>
+    <text x="16" y="93"  class="t" font-size="10"> ( o.o )  <tspan font-weight="bold">PawsOff</tspan> <tspan class="td">v0.1.0</tspan></text>
+    <text x="16" y="104" class="t" font-size="10">  &gt; ^ &lt;   Keep AI tools away from your data.</text>
+
+    <!-- Redacted file content with fake values highlighted in blue -->
+    <text x="16" y="126" class="t" font-size="10.5">PawsOff Sample PII Test File</text>
+    <text x="16" y="139" class="td" font-size="10.5">=============================</text>
+
+    <text x="16" y="158" class="t" font-size="10.5">--- Australian ---</text>
+    <text x="16" y="172" class="t" font-size="10.5">Customer: <tspan class="tc">Sarah Johnson</tspan></text>
+    <text x="16" y="186" class="t" font-size="10.5">TFN: <tspan class="tc">123 456 782</tspan></text>
+    <text x="16" y="200" class="t" font-size="10.5">ABN: <tspan class="tc">51 824 753 556</tspan></text>
+    <text x="16" y="214" class="t" font-size="10.5">Medicare: <tspan class="tc">2123 45670 1</tspan></text>
+    <text x="16" y="228" class="t" font-size="10.5">BSB: <tspan class="tc">062-000</tspan> / Account: <tspan class="tc">12345678</tspan></text>
+    <text x="16" y="242" class="t" font-size="10.5"><tspan class="tc">Phone</tspan>: <tspan class="tc">0412 345 678</tspan></text>
+    <text x="16" y="256" class="t" font-size="10.5">Address: <tspan class="tc">42 Wallaby Way, Sydney NSW 2000</tspan></text>
+    <text x="16" y="270" class="t" font-size="10.5">DOB: <tspan class="tc">1990-03-15</tspan></text>
+
+    <text x="16" y="290" class="t" font-size="10.5">--- United States ---</text>
+    <text x="16" y="304" class="t" font-size="10.5">Social Security Number: <tspan class="tc">123-45-6789</tspan></text>
+    <text x="16" y="318" class="t" font-size="10.5">Passport number: <tspan class="tc">X00000008</tspan></text>
+
+    <text x="16" y="338" class="t" font-size="10.5">--- United Kingdom ---</text>
+    <text x="16" y="352" class="t" font-size="10.5">National Insurance: <tspan class="tc">AB 12 34 56 C</tspan></text>
+    <text x="16" y="366" class="t" font-size="10.5">NHS Number: <tspan class="tc">943 476 5919</tspan></text>
+
+    <text x="16" y="386" class="t" font-size="10.5">--- European ---</text>
+    <text x="16" y="400" class="t" font-size="10.5">IBAN: <tspan class="tc">GB29 NWBK 6016 1331 9268 19</tspan></text>
+    <text x="16" y="414" class="t" font-size="10.5">IBAN: <tspan class="tc">DE89 3704 0044 0532 0130 00</tspan></text>
+
+    <!-- Secrets stay masked (not revealed) -->
+    <text x="16" y="434" class="t" font-size="10.5">--- Secrets ---</text>
+    <text x="16" y="448" class="td" font-size="10.5">API_KEY=&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;</text>
+    <text x="16" y="462" class="td" font-size="10.5">GITHUB_TOKEN=&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;</text>
+    <text x="16" y="476" class="td" font-size="10.5">password = "&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;"</text>
+
+    <!-- Redaction summary -->
+    <rect x="16" y="492" width="568" height="40" rx="6" fill="#052e16" stroke="#16a34a" stroke-width="1" opacity="0.8"/>
+    <text x="32" y="510" class="tg" font-size="11" font-weight="bold">&#x2713; 23 values redacted</text>
+    <text x="32" y="524" fill="#86efac" font-size="10">Real data never left this machine. AI sees only fakes.</text>
+  </g>
+
+  </g>
+</svg>
