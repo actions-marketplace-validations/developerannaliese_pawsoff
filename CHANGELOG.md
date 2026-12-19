@@ -4,6 +4,12 @@ All notable changes to PawsOff will be documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.2.1] — 2026-12-19
+
+### Added
+- **Dashboard** — `pawsoff dashboard` launches a local web dashboard showing live status, activity, vault, model info, and setup controls
+- Menu bar server with JSON API for real-time PawsOff state
+- Montserrat typography, grey table headers, inline SVG logo, smooth page transitions
 ## [0.2.0] — 2026-12-09
 
 ### Added
