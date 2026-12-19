@@ -1,0 +1,32 @@
+# PawsOff policy for government / public sector
+# Protects classified information, citizen data, and case files.
+
+version: 1
+
+rules:
+  - path: "**/classified/**"
+    ai_read: block
+    reason: "Classified material must not reach AI tools"
+  - path: "**/protected/**"
+    ai_read: block
+  - path: "**/citizen*/**"
+    ai_read: redact
+    ai_edit: block
+    reason: "Citizen PII is protected"
+  - path: "**/case*/**"
+    ai_read: redact
+    ai_edit: review
+    reviewers: 2
+  - path: "**/internal/**"
+    ai_read: redact
+
+  - path: "**/.env*"
+    ai_read: block
+  - path: ".github/workflows/**"
+    ai_edit: block
+
+redact:
+  enabled: true
+  mode: placeholder
+  types: [secret, card, email, phone, address, dob, tfn, abn, medicare, name, ssn, nino, nhs, iban, passport]
+  local_model: "ollama:pawsoff-detect"

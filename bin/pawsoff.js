@@ -606,13 +606,6 @@ ${c.bold('Options:')}
       return;
     }
 
-    // ── License check ──
-    try { require('../lib/enterprise').requireFeature('transparent-proxy'); } catch (e) {
-      console.error(c.red(e.message));
-      process.exitCode = 1;
-      return;
-    }
-
     // ── Start the transparent proxy ──
     const dir = process.cwd();
     const policyFile = path.join(dir, '.pawsoff.yml');
@@ -678,12 +671,6 @@ ${c.bold('Options:')}
 
   if (cmd === 'compliance-schedule') {
     console.log(PAW);
-    const { requireFeature } = require('../lib/enterprise');
-    try { requireFeature('scheduled-compliance'); } catch (e) {
-      console.error(c.red(e.message));
-      process.exitCode = 1;
-      return;
-    }
     const sc = require('../lib/scheduled-compliance');
     if (args[0] === 'configure') {
       const frameworks = (argValue(args, '--frameworks') || 'soc2').split(',');
@@ -775,12 +762,6 @@ ${c.bold('Options:')}
 
   if (cmd === 'cloud-sync') {
     console.log(PAW);
-    const { requireFeature } = require('../lib/enterprise');
-    try { requireFeature('dashboard-cloud-sync'); } catch (e) {
-      console.error(c.red(e.message));
-      process.exitCode = 1;
-      return;
-    }
     const cloudSync = require('../lib/cloud-sync');
     if (args[0] === 'configure') {
       const url = argValue(args, '--url');

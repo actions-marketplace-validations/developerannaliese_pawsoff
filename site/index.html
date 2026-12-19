@@ -57,7 +57,7 @@ nav .links a:hover { color: var(--fg); }
 /* features */
 .features { max-width: 960px; margin: 0 auto; padding: 0 24px 80px; }
 .features h2 { font-size: 32px; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 40px; }
-.grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
 .card { border: 1px solid var(--line); border-radius: 8px; padding: 24px; }
 .card h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
@@ -67,7 +67,7 @@ nav .links a:hover { color: var(--fg); }
 .pricing { max-width: 960px; margin: 0 auto; padding: 0 24px 80px; }
 .pricing h2 { font-size: 32px; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 12px; }
 .pricing .pricing-sub { font-size: 17px; color: var(--muted); margin-bottom: 40px; max-width: 560px; }
-.pricing-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
+.pricing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 @media (max-width: 840px) { .pricing-grid { grid-template-columns: 1fr; max-width: 420px; } }
 .pricing-tier { border: 1px solid var(--line); border-radius: 10px; padding: 32px 28px; display: flex; flex-direction: column; }
 .pricing-tier h3 { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
@@ -268,63 +268,51 @@ pawsoff run claude             <code># runs Claude Code through the local agent<
 
 <section class="pricing" id="pricing">
   <h2>Pricing</h2>
-  <p class="pricing-sub">Start free. Upgrade when you need proxy coverage or enterprise controls.</p>
+  <p class="pricing-sub">Free and open source. Everything runs on your machine.</p>
   <div class="pricing-grid">
-    <div class="pricing-tier">
-      <h3>Free</h3>
-      <p class="price">$0 <span>/ month</span></p>
-      <p class="tier-label">For individual developers</p>
-      <ul>
-        <li>Claude Code hooks (block, warn, review)</li>
-        <li>HTTP redacting gateway</li>
-        <li>File hiding + ignore sync</li>
-        <li>PII redaction (16 types including international)</li>
-        <li>PR compliance checks</li>
-        <li>Audit log + vault</li>
-        <li>Chrome extension</li>
-        <li>Custom patterns</li>
-        <li>Image OCR scanning (Tesseract)</li>
-      </ul>
-      <div class="tier-cta">
-        <a class="btn btn-secondary" href="https://github.com/developerannaliese/pawsoff">Get Started</a>
-      </div>
-    </div>
     <div class="pricing-tier pricing-recommended">
-      <h3>Pro <span class="badge">Recommended</span></h3>
-      <p class="price">$15 <span>/ dev / month</span></p>
-      <p class="tier-label">For teams using multiple AI tools</p>
+      <h3>Free <span class="badge">Open Source</span></h3>
+      <p class="price">$0 <span>forever</span></p>
+      <p class="tier-label">Everything. No limits. No account.</p>
       <ul>
-        <li class="separator">Everything in Free, plus</li>
+        <li>16 PII types across 5 jurisdictions</li>
+        <li>Checksum validation (TFN, ABN, IBAN, NHS, Luhn)</li>
+        <li>Image OCR scanning (Tesseract)</li>
         <li>Transparent TLS proxy (Cursor, Windsurf, Copilot)</li>
-        <li>Local AI model (catches what patterns miss)</li>
-        <li>Realistic fake mode (Jane Smith instead of [NAME_1])</li>
-        <li>Dashboard cloud sync</li>
+        <li>HTTP redacting gateway</li>
+        <li>Claude Code hooks (block, warn, review)</li>
+        <li>Local AI model (Ollama)</li>
+        <li>Realistic fake mode</li>
+        <li>Encrypted vault (AES-256-GCM)</li>
+        <li>Tamper-proof audit log</li>
+        <li>PR compliance checks</li>
+        <li>Dashboard</li>
+        <li>Cloud sync</li>
         <li>Scheduled compliance scans</li>
-        <li>Document extraction (PDF, Word)</li>
-        <li>VS Code extension</li>
+        <li>Chrome + VS Code extensions</li>
       </ul>
       <div class="tier-cta">
-        <a class="btn btn-primary" href="https://github.com/developerannaliese/pawsoff/discussions">Start Trial</a>
+        <a class="btn btn-primary" href="https://github.com/developerannaliese/pawsoff">Get Started</a>
       </div>
     </div>
     <div class="pricing-tier">
       <h3>Enterprise</h3>
       <p class="price">Custom</p>
-      <p class="tier-label">For organizations with compliance needs</p>
+      <p class="tier-label">On-prem controls for regulated industries</p>
       <ul>
-        <li class="separator">Everything in Pro, plus</li>
+        <li class="separator">Everything in Free, plus</li>
         <li>RBAC + teams</li>
         <li>Org-wide policy sync</li>
         <li>Compliance reports (SOC2, HIPAA, GDPR, PCI-DSS, IRAP, FERPA)</li>
         <li>Data classification</li>
-        <li>Policy templates (healthcare, finance, government, legal, education)</li>
+        <li>Policy templates (healthcare, finance, government, legal)</li>
         <li>Fleet management</li>
         <li>SSO</li>
         <li>Audit export</li>
-        <li>Centralized vault</li>
+        <li>Dedicated support</li>
       </ul>
       <div class="tier-cta">
-        <a class="btn btn-secondary" href="mailto:hello@pawsoff.dev">Contact Us</a>
+        <a class="btn btn-secondary" href="mailto:hello@mdkt.dev">Contact Us</a>
       </div>
     </div>
   </div>
