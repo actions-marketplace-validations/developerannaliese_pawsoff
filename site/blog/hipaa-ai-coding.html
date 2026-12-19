@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HIPAA Compliance for Teams Using AI Coding Tools — PawsOff</title>
+<meta name="description" content="AI coding tools transmit source code to remote APIs. For healthcare teams, that code may contain Protected Health Information. Learn how PawsOff enforces HIPAA compliance locally.">
+<meta name="keywords" content="HIPAA AI coding tools, PHI data leak prevention, HIPAA compliance developer tools, healthcare AI code assistant, protected health information AI, HIPAA redaction">
+<meta property="og:title" content="HIPAA Compliance for Teams Using AI Coding Tools">
+<meta property="og:description" content="AI coding tools send your code to remote APIs. If that code contains PHI, you have a HIPAA violation. PawsOff blocks and redacts PHI before it leaves your machine.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://pawsoff.mdkt.dev/blog/hipaa-ai-coding.html">
+<meta property="og:site_name" content="PawsOff">
+<meta property="article:published_time" content="2026-12-15">
+<meta property="article:author" content="PawsOff">
+<link rel="canonical" href="https://pawsoff.mdkt.dev/blog/hipaa-ai-coding.html">
+<style>
+:root { --bg: #fff; --fg: #111; --muted: #777; --line: #e8e8e8; --soft: #f5f5f5; --accent: #6366F1; --accent2: #4F46E5; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #111; --fg: #f0f0f0; --muted: #888; --line: #262626; --soft: #1a1a1a; --accent: #818CF8; --accent2: #A5B4FC; }
+}
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--bg); color: var(--fg); font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); }
+
+/* nav */
+nav { max-width: 960px; margin: 0 auto; padding: 20px 24px; display: flex; align-items: center; gap: 12px; }
+nav svg { width: 24px; height: 24px; }
+nav .name { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+nav .name a { color: var(--fg); text-decoration: none; }
+nav .links { margin-left: auto; display: flex; gap: 24px; font-size: 14px; }
+nav .links a { color: var(--muted); text-decoration: none; }
+nav .links a:hover { color: var(--fg); }
+
+/* article */
+article { max-width: 680px; margin: 0 auto; padding: 60px 24px 80px; }
+article h1 { font-size: 36px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 16px; }
+article .meta { font-size: 14px; color: var(--muted); margin-bottom: 40px; }
+article h2 { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; margin-top: 48px; margin-bottom: 16px; }
+article h3 { font-size: 18px; font-weight: 700; margin-top: 32px; margin-bottom: 12px; }
+article p { margin-bottom: 16px; line-height: 1.7; color: var(--fg); }
+article ul, article ol { margin-bottom: 16px; padding-left: 24px; }
+article li { margin-bottom: 6px; line-height: 1.6; }
+article pre { background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; font: 14px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; overflow-x: auto; margin-bottom: 20px; }
+article code { font: 14px ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--accent); }
+article pre code { color: var(--fg); }
+article blockquote { border-left: 3px solid var(--accent); padding-left: 20px; margin: 24px 0; color: var(--muted); font-style: italic; }
+.back-link { display: inline-block; margin-bottom: 20px; font-size: 14px; color: var(--muted); text-decoration: none; }
+.back-link:hover { color: var(--fg); }
+
+/* footer */
+footer { max-width: 960px; margin: 0 auto; padding: 40px 24px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); flex-wrap: wrap; gap: 12px; }
+footer a { color: var(--muted); text-decoration: none; }
+footer a:hover { color: var(--fg); }
+
+@media (max-width: 640px) {
+  nav { padding: 14px 16px; gap: 8px; }
+  nav .name { font-size: 16px; }
+  nav .links { gap: 14px; font-size: 13px; }
+  article { padding: 32px 16px 48px; }
+  article h1 { font-size: 26px; }
+  article h2 { font-size: 20px; }
+  article pre { font-size: 12px; padding: 12px 14px; }
+  footer { padding: 28px 16px; flex-direction: column; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <svg viewBox="0 0 24 24" fill="none">
+    <ellipse cx="8.5" cy="6" rx="2.2" ry="2.7" fill="var(--fg)"/>
+    <ellipse cx="15.5" cy="6" rx="2.2" ry="2.7" fill="var(--fg)"/>
+    <ellipse cx="5" cy="11.5" rx="1.9" ry="2.4" fill="var(--fg)"/>
+    <ellipse cx="19" cy="11.5" rx="1.9" ry="2.4" fill="var(--fg)"/>
+    <path d="M12 11c-3.5 0-6 2.5-6 5.2 0 2.8 2.2 5.3 6 5.3s6-2.5 6-5.3C18 13.5 15.5 11 12 11Z" fill="var(--fg)"/>
+  </svg>
+  <span class="name"><a href="https://pawsoff.mdkt.dev">PawsOff</a></span>
+  <span class="links">
+    <a href="/blog/">Blog</a>
+    <a href="https://github.com/developerannaliese/pawsoff">GitHub</a>
+    <a href="https://github.com/developerannaliese/pawsoff#quick-start-5-minutes">Docs</a>
+  </span>
+</nav>
+
+<article>
+  <a href="/blog/" class="back-link">&larr; Back to blog</a>
+  <h1>HIPAA Compliance for Teams Using AI Coding Tools</h1>
+  <p class="meta">December 15, 2026</p>
+
+  <h2>What HIPAA requires</h2>
+
+  <p>The HIPAA Security Rule requires covered entities and business associates to implement technical safeguards that protect the confidentiality of electronic Protected Health Information (ePHI). The Privacy Rule restricts the use and disclosure of PHI to the minimum necessary for a given purpose.</p>
+
+  <p>In practice, this means:</p>
+  <ul>
+    <li><strong>Access controls</strong> &mdash; only authorized people and systems may access PHI</li>
+    <li><strong>Transmission security</strong> &mdash; PHI must be encrypted in transit</li>
+    <li><strong>Audit controls</strong> &mdash; you must record who accessed PHI, when, and why</li>
+    <li><strong>Minimum necessary</strong> &mdash; disclosures of PHI must be limited to what is needed</li>
+    <li><strong>Business associate agreements</strong> &mdash; any third party that handles PHI must sign a BAA</li>
+  </ul>
+
+  <p>Violations carry fines ranging from $141 per record (unknowing) to $2,134,831 per violation category per year (willful neglect, uncorrected). The HHS Office for Civil Rights has enforced settlements exceeding $10 million for systematic failures.</p>
+
+  <h2>How AI coding tools violate HIPAA</h2>
+
+  <p>AI coding assistants work by transmitting your source code to a remote API for inference. The AI provider's server processes your code, generates a response, and sends it back. This is a network transmission of your file contents to a third-party system.</p>
+
+  <p>If your codebase contains PHI &mdash; and many healthcare codebases do &mdash; that transmission is a disclosure of PHI to the AI provider. Consider what healthcare codebases commonly contain:</p>
+
+  <ul>
+    <li><strong>Patient test data</strong> with real or realistic names, dates of birth, and medical record numbers</li>
+    <li><strong>Seed scripts</strong> that populate development databases with patient demographics</li>
+    <li><strong>EHR integration code</strong> with sample HL7 or FHIR payloads containing patient identifiers</li>
+    <li><strong>Claims processing files</strong> with diagnosis codes, procedure codes, and insurance IDs</li>
+    <li><strong>Log files</strong> from development environments containing request payloads with patient data</li>
+    <li><strong>Database migration scripts</strong> that reference patient table schemas and sample rows</li>
+  </ul>
+
+  <p>Unless the AI provider has signed a BAA with your organization and you have implemented appropriate safeguards, sending this data to their API is a HIPAA violation. Most AI tool providers do not offer BAAs for their standard coding assistant products.</p>
+
+  <h3>The minimum necessary problem</h3>
+
+  <p>Even if you could get a BAA from every AI provider, HIPAA's minimum necessary standard requires that you limit PHI disclosures to what is strictly needed. An AI coding tool does not need to know a patient's real name to help you write a database query. Sending the real name violates the minimum necessary principle even if other safeguards are in place.</p>
+
+  <h2>How PawsOff fixes this</h2>
+
+  <p>PawsOff intercepts every file read and edit between your AI coding tool and your filesystem. Before any file content reaches the AI provider's API, PawsOff scans it for PHI and replaces it with placeholders or realistic fake data. The process is entirely local &mdash; nothing leaves your machine until it has been scrubbed.</p>
+
+  <h3>Block sensitive paths entirely</h3>
+
+  <p>For directories containing patient records, EHR data, or medical files, PawsOff blocks AI access completely. The AI tool cannot read or edit these files at all. This is the safest option for directories that should never be accessible to any third party.</p>
+
+  <h3>Redact PHI from files the AI needs to read</h3>
+
+  <p>For files the AI tool needs to process &mdash; like claims code or integration modules &mdash; PawsOff redacts PHI before the AI sees the content. Patient names become fictional names, Medicare numbers become fake numbers that fail checksum validation, and email addresses become placeholder tokens. The AI generates useful code without ever seeing real patient data.</p>
+
+  <h3>Require human review for edits</h3>
+
+  <p>PawsOff's review mode requires a specified number of human reviewers to approve any AI-generated edit to sensitive files before it is applied. This provides the human oversight that HIPAA compliance programs require.</p>
+
+  <h3>Tamper-proof audit log</h3>
+
+  <p>Every redaction, block, and review decision is recorded in a hash-chained audit log. Each entry includes a timestamp, the file path, the PII types detected, and the action taken. Run <code>pawsoff verify-log</code> to confirm the log has not been tampered with. This log serves as evidence for HIPAA audits that PHI was continuously protected during AI tool use.</p>
+
+  <h2>Example healthcare policy</h2>
+
+  <p>Here is a <code>.pawsoff.yml</code> policy designed for HIPAA-covered organizations. The full file is available at <a href="https://github.com/developerannaliese/pawsoff/blob/main/examples/healthcare.pawsoff.yml">examples/healthcare.pawsoff.yml</a> in the PawsOff repository.</p>
+
+  <pre><code># .pawsoff.yml — HIPAA healthcare policy
+
+version: 1
+
+rules:
+  # Patient data: AI tools may never read these
+  - path: "**/patient*/**"
+    ai_read: block
+    reason: "PHI must never reach AI tools"
+  - path: "**/medical*/**"
+    ai_read: block
+  - path: "**/ehr/**"
+    ai_read: block
+    reason: "EHR data is HIPAA-protected"
+
+  # Claims and prescriptions: redact before AI sees them
+  - path: "**/claims/**"
+    ai_read: redact
+    ai_edit: review
+    reviewers: 2
+    reason: "Insurance claims contain PHI"
+  - path: "**/prescriptions/**"
+    ai_read: block
+
+  # Environment files and CI
+  - path: "**/.env*"
+    ai_read: block
+  - path: ".github/workflows/**"
+    ai_edit: block
+
+redact:
+  enabled: true
+  mode: fake
+  types: [secret, card, medicare, email, phone, address, dob, name, ssn, nhs]
+  local_model: "ollama:pawsoff-detect"</code></pre>
+
+  <p>Key points about this configuration:</p>
+  <ul>
+    <li><strong>Patient directories are blocked</strong>, not redacted. The AI tool cannot see them at all.</li>
+    <li><strong>Claims files are redacted and require review</strong>. The AI can read scrubbed content but needs two human approvals for any edit.</li>
+    <li><strong>Fake mode</strong> generates realistic stand-ins so AI-written code uses natural data patterns. Medicare numbers are replaced with numbers that fail the checksum, so they cannot correspond to any real patient.</li>
+    <li><strong>Local AI model</strong> is enabled to catch names and addresses that pattern matching alone might miss. The model runs locally via Ollama &mdash; text never leaves the machine.</li>
+    <li><strong>PHI-relevant types are explicitly listed</strong>: SSN, Medicare, NHS, names, dates of birth, emails, phone numbers, addresses, credit cards, and secrets.</li>
+  </ul>
+
+  <h2>Deployment for healthcare teams</h2>
+
+  <ol>
+    <li>Add <code>.pawsoff.yml</code> to your repository root with the healthcare policy above.</li>
+    <li>Run <code>npx pawsoff init</code> to install hooks for Claude Code. For Cursor and Windsurf, run <code>pawsoff proxy start</code> instead.</li>
+    <li>Run <code>pawsoff scan</code> on your codebase to identify existing PHI exposure before enabling AI tools.</li>
+    <li>Add PawsOff's GitHub Action to your CI pipeline to verify that every PR includes a valid audit log entry and human approvals for protected files.</li>
+    <li>Run <code>pawsoff verify-log</code> periodically and retain the output for HIPAA audit documentation.</li>
+  </ol>
+
+  <h2>What PawsOff does not replace</h2>
+
+  <p>PawsOff is a technical safeguard for one specific risk vector: AI coding tools transmitting PHI. It does not replace your organization's HIPAA compliance program, security risk assessment, workforce training, or BAA management. It is one layer in a defense-in-depth approach.</p>
+
+  <p>What it does provide is verifiable, continuous protection against PHI leakage through AI coding tools, with an audit trail that demonstrates compliance to regulators.</p>
+
+  <h2>Get started</h2>
+
+  <ul>
+    <li><a href="https://github.com/developerannaliese/pawsoff">PawsOff on GitHub</a> &mdash; free and open source</li>
+    <li><a href="https://github.com/developerannaliese/pawsoff/blob/main/examples/healthcare.pawsoff.yml">Healthcare policy template</a></li>
+    <li><a href="https://pawsoff.mdkt.dev">pawsoff.mdkt.dev</a></li>
+    <li>Questions about enterprise deployment? Email <a href="mailto:hello@mdkt.dev">hello@mdkt.dev</a></li>
+  </ul>
+</article>
+
+<footer>
+  <span>&copy; 2026 PawsOff</span>
+  <span>
+    <a href="https://pawsoff.mdkt.dev">Home</a> &middot;
+    <a href="https://github.com/developerannaliese/pawsoff">GitHub</a> &middot;
+    <a href="https://github.com/developerannaliese/pawsoff/blob/main/PRIVACY.md">Privacy</a>
+  </span>
+</footer>
+
+</body>
+</html>
