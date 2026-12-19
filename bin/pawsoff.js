@@ -54,7 +54,7 @@ function levenshtein(a, b) {
   return d[m][n];
 }
 
-const COMMANDS = ['init', 'check', 'rules', 'scan', 'redact', 'confirm', 'sync', 'hook', 'gateway', 'proxy', 'run', 'popup', 'sessions', 'clear', 'pr-check', 'verify-log', 'rotate-key', 'help', 'version'];
+const COMMANDS = ['init', 'check', 'rules', 'scan', 'redact', 'confirm', 'sync', 'hook', 'gateway', 'proxy', 'run', 'popup', 'dashboard', 'sessions', 'clear', 'pr-check', 'verify-log', 'rotate-key', 'help', 'version'];
 
 const SAMPLE_POLICY = `# PawsOff policy: which files AI coding tools may change.
 # ai_read: block   AI tools may not open, search or print these files
@@ -113,28 +113,7 @@ redact:
 `;
 
 function usage() {
-  console.log(PAW);
-  console.log(`${c.bold('Usage:')}
-  ${c.cyan('pawsoff init')} [--claude]        Create .pawsoff.yml; auto-detects and configures AI tools
-  ${c.cyan('pawsoff scan')} <file> [...]      Show what personal or confidential data a file contains
-  ${c.cyan('pawsoff redact')} <file> [--fake] Print the file as an AI tool would see it
-  ${c.cyan('pawsoff confirm')} <file>         Review uncertain findings and map them for redaction
-  ${c.cyan('pawsoff check')} <path> [...]     Show what an AI edit to each path needs
-  ${c.cyan('pawsoff rules')}                  List the rules in force
-  ${c.cyan('pawsoff sync')}                   Copy hidden-file rules to all AI tools' ignore settings
-  ${c.cyan('pawsoff run')} <command...>       Start the agent and run an AI tool through it
-  ${c.cyan('pawsoff gateway')} [--port 4480]  Run the local redacting proxy on its own
-  ${c.cyan('pawsoff proxy')} [--port 4490]    ${c.bold('Pro')} Transparent TLS proxy for Cursor, Copilot, Windsurf
-  ${c.cyan('pawsoff proxy trust')}            Install the PawsOff CA certificate (one-time)
-  ${c.cyan('pawsoff proxy untrust')}          Remove the PawsOff CA certificate
-  ${c.cyan('pawsoff popup')}                  Live companion — activity, replacements, policy, settings
-  ${c.cyan('pawsoff pr-check')} [options]     Check a pull request (in GitHub Actions)
-  ${c.cyan('pawsoff verify-log')}             Confirm the edit log hasn't been tampered with
-  ${c.cyan('pawsoff sessions')}               List recent AI sessions
-  ${c.cyan('pawsoff clear')} [options]        Clean up local data
-
-  ${c.dim('More: pawsoff <command> --help    Docs: https://pawsoff.mdkt.dev')}
-`);
+  require('../lib/usage').usage(PAW, c, VERSION);
 }
 
 function readStdin() {
@@ -207,6 +186,7 @@ async function main() {
   }
 
   if (cmd === 'init') {
+    console.log(PAW);
     const dir = process.cwd();
     const file = path.join(dir, '.pawsoff.yml');
 
@@ -274,6 +254,7 @@ async function main() {
   }
 
   if (cmd === 'check' || cmd === 'rules') {
+    console.log(PAW);
     const policy = loadPolicy(process.cwd());
     if (!policy) {
       console.log(`No .pawsoff.yml found. Run ${c.cyan('pawsoff init')} to create one with example rules.`);
@@ -319,6 +300,7 @@ async function main() {
   }
 
   if (cmd === 'scan' || cmd === 'redact' || cmd === 'redact-stream') {
+    if (cmd !== 'redact-stream') console.log(PAW);
     const root = argValue(args, '--root') || process.cwd();
     const policy = loadPolicy(root);
     const types = policy && policy.redact ? policy.redact.types : redact.ALL_TYPES;
@@ -492,6 +474,7 @@ async function main() {
   }
 
   if (cmd === 'sync') {
+    console.log(PAW);
     const policy = loadPolicy(process.cwd());
     if (!policy) {
       console.log(`No .pawsoff.yml found. Run ${c.cyan('pawsoff init')} to create one.`);
@@ -506,6 +489,7 @@ async function main() {
   }
 
   if (cmd === 'gateway' || cmd === 'run') {
+    console.log(PAW);
     if (args.includes('--help') || args.includes('-h')) {
       console.log(cmd === 'run'
         ? `${c.bold('Usage:')} pawsoff run <command...>\n\nStart the local redacting proxy and run an AI tool through it.\nAll API traffic from the tool is scrubbed before it leaves your machine.\n\nExamples:\n  pawsoff run claude\n  pawsoff run codex\n  pawsoff run aider`
@@ -684,6 +668,27 @@ ${c.bold('Options:')}
     return new Promise(() => {});
   }
 
+
+  // ── dashboard: menu bar app ──
+  if (cmd === 'dashboard') {
+    const { createServer } = require('../lib/menubar-server');
+    const dPort = args.includes('--port') ? parseInt(args[args.indexOf('--port') + 1], 10) : 4400;
+    console.log(PAW);
+    console.log(c.bold('PawsOff Dashboard\n'));
+    const server = createServer({ port: dPort, root: process.cwd() });
+    server.on('listening', () => {
+      const url = `http://127.0.0.1:${dPort}`;
+      console.log(`  ${c.green('\u2713')} Dashboard running at ${c.cyan(url)}`);
+      console.log(`  ${c.dim('Press Ctrl+C to stop.\n')}`);
+      if (!args.includes('--no-open')) {
+        try {
+          const opener = process.platform === 'darwin' ? 'open' : process.platform === 'win32' ? 'start' : 'xdg-open';
+          require('child_process').execSync(`${opener} ${url}`, { stdio: 'ignore' });
+        } catch (e) {}
+      }
+    });
+    return new Promise(() => {});
+  }
   if (cmd === 'ui') {
     const { startServer } = require('../lib/ui');
     const port = Number(argValue(args, '--port') || 4477);
@@ -708,6 +713,7 @@ ${c.bold('Options:')}
   }
 
   if (cmd === 'rotate-key') {
+    console.log(PAW);
     const store = require('../lib/store');
     if (!store.available()) {
       console.log('Key rotation needs Node 22.5+ (built-in SQLite).');
@@ -724,6 +730,7 @@ ${c.bold('Options:')}
   }
 
   if (cmd === 'verify-log') {
+    console.log(PAW);
     const policy = loadPolicy(process.cwd());
     const root = policy ? policy.root : process.cwd();
     const entries = ledger.readLedger(root);
@@ -762,6 +769,7 @@ ${c.bold('Options:')}
   }
 
   if (cmd === 'sessions') {
+    console.log(PAW);
     const store = require('../lib/store');
     if (!store.available()) {
       console.log('Sessions need Node 22.5+ (built-in SQLite).');
@@ -829,7 +837,8 @@ ${c.bold('Options:')}
     return;
   }
 
-  // ── Unknown command: suggest the closest match ──
+
+    // ── Unknown command: suggest the closest match ──
   const best = COMMANDS.map((x) => [x, levenshtein(cmd, x)]).sort((a, b) => a[1] - b[1])[0];
   const suggestion = best && best[1] <= 3 ? ` Did you mean ${c.cyan('pawsoff ' + best[0])}?` : '';
   console.error(`${c.red('Unknown command')} "${cmd}".${suggestion}`);

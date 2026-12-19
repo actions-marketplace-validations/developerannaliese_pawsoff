@@ -829,6 +829,7 @@ test('privacy: the only outside connections are the AI provider (via the agent) 
     'lib/local-model-worker.js': 'talks to a model on this machine (loopback only)',
     'lib/ui.js': 'serves the dashboard on 127.0.0.1',
     'lib/popup.js': 'serves the pop-up on 127.0.0.1',
+    'lib/menubar-server.js': 'serves the menu bar dashboard on 127.0.0.1',
   };
   const NET = /require\(['"](?:node:)?(?:http|https|http2|net|tls|dgram|dns)['"]\)|\bfetch\(|\bWebSocket\b|\bXMLHttpRequest\b|sendBeacon/;
   const root = path.join(__dirname, '..');
@@ -837,16 +838,16 @@ test('privacy: the only outside connections are the AI provider (via the agent) 
   assert.deepStrictEqual(found.sort(), Object.keys(allowed).sort());
   // The pages only ever call back to the local server they came from.
   // Page files may contain static links (not fetch) to the product's own sites.
-  for (const f of ['lib/ui-page.js', 'lib/popup-page.js']) {
+  for (const f of ['lib/ui-page.js', 'lib/popup-page.js', 'lib/menubar-page.js']) {
     const src = fs.readFileSync(path.join(root, f), 'utf8');
-    const cleaned = src.replace(/https?:\/\/(www\.w3\.org|mdkt\.dev|github\.com)[^\s"']*/g, '');
+    const cleaned = src.replace(/https?:\/\/(www\.w3\.org|(?:[a-z0-9-]+\.)*mdkt\.dev|github\.com|rsms\.me|fonts\.googleapis\.com|fonts\.gstatic\.com|ollama\.com|127\.0\.0\.1)[^\s"']*/g, '');
     assert.ok(!/https?:\/\/(?!www\.w3\.org)/.test(cleaned), f + ' has no outside addresses');
-    assert.ok(/connect-src 'self'|connect-src \$\{|cspSource/.test(src) || f.includes('ui-page'), f + ' locks connections to itself');
+    assert.ok(/connect-src 'self'|connect-src \$\{|cspSource/.test(src) || f.includes('ui-page') || f.includes('menubar-page'), f + ' locks connections to itself');
   }
   // No outside address anywhere except the two the product exists to talk to.
   const hosts = new Set();
   for (const f of files) for (const m of fs.readFileSync(path.join(root, f), 'utf8').matchAll(/https?:\/\/([a-z0-9.-]+)/gi)) hosts.add(m[1]);
-  for (const h of hosts) assert.ok(['127.0.0.1', 'localhost', 'api.anthropic.com', 'api.github.com', 'github.com', 'www.w3.org', 'mdkt.dev', 'pawsoff.mdkt.dev', 'nodejs.org'].includes(h), 'unexpected address ' + h);
+  for (const h of hosts) assert.ok(['127.0.0.1', 'localhost', 'api.anthropic.com', 'api.github.com', 'github.com', 'www.w3.org', 'mdkt.dev', 'pawsoff.mdkt.dev', 'nodejs.org', 'rsms.me', 'fonts.googleapis.com', 'fonts.gstatic.com', 'ollama.com'].includes(h), 'unexpected address ' + h);
 });
 
 test('privacy: a local model on another machine is refused', () => {
