@@ -1,0 +1,11 @@
+name: "pawsoff"
+url: "https://pawsoff.mdkt.dev"
+repo: "developerannaliese/pawsoff"
+npm: "pawsoff"
+tagline: "Keep AI tools away from your data"
+description: "Keep AI coding tools away from your sensitive data. One policy file controls what AI can read and edit. Personal data is redacted on your machine before any AI sees it."
+keywords: ["ai", "security", "privacy", "redaction", "pii", "claude", "codex"]
+social:
+  twitter: ""
+  linkedin: ""
+  devto: ""
