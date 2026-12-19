@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key>
+    <string>dev.mdkt.pawsoff.proxy</string>
+    <key>CFBundleName</key>
+    <string>PawsOff</string>
+    <key>CFBundleDisplayName</key>
+    <string>PawsOff AI Protection</string>
+    <key>CFBundleVersion</key>
+    <string>0.3.1</string>
+    <key>CFBundleShortVersionString</key>
+    <string>0.3.1</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>12.0</string>
+    <key>LSUIElement</key>
+    <true/>
+    <key>NSSystemExtensionUsageDescription</key>
+    <string>PawsOff needs a system extension to protect your data from AI tools. It intercepts HTTPS traffic to AI APIs and redacts personal information before it leaves your machine.</string>
+    <key>NEProviderClasses</key>
+    <dict>
+        <key>com.apple.networkextension.transparent-proxy</key>
+        <string>$(PRODUCT_MODULE_NAME).ProxyProvider</string>
+    </dict>
+    <key>com.apple.developer.networking.networkextension</key>
+    <array>
+        <string>transparent-proxy-provider</string>
+    </array>
+    <key>NSHumanReadableCopyright</key>
+    <string>mdkt.dev</string>
+</dict>
+</plist>

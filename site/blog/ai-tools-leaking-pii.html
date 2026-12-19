@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your AI Coding Tool Just Sent Your Customer's Data to an API — PawsOff</title>
+<meta name="description" content="AI coding tools send your source code to remote APIs. If that code contains customer emails, phone numbers, or health records, that data just left your machine. Here's what PawsOff detects and how to stop it.">
+<meta name="keywords" content="AI coding tools PII leak, AI code assistant data privacy, PII redaction developer tools, Claude Code data protection, Cursor privacy, Copilot PII, sensitive data AI tools">
+<meta property="og:title" content="Your AI Coding Tool Just Sent Your Customer's Data to an API">
+<meta property="og:description" content="AI coding tools send source code to remote APIs. If that code contains PII, that data just left your machine. PawsOff detects 16 types of personal data and redacts them locally.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://pawsoff.mdkt.dev/blog/ai-tools-leaking-pii.html">
+<meta property="og:site_name" content="PawsOff">
+<meta property="article:published_time" content="2026-12-15">
+<meta property="article:author" content="PawsOff">
+<link rel="canonical" href="https://pawsoff.mdkt.dev/blog/ai-tools-leaking-pii.html">
+<style>
+:root { --bg: #fff; --fg: #111; --muted: #777; --line: #e8e8e8; --soft: #f5f5f5; --accent: #6366F1; --accent2: #4F46E5; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #111; --fg: #f0f0f0; --muted: #888; --line: #262626; --soft: #1a1a1a; --accent: #818CF8; --accent2: #A5B4FC; }
+}
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--bg); color: var(--fg); font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); }
+
+/* nav */
+nav { max-width: 960px; margin: 0 auto; padding: 20px 24px; display: flex; align-items: center; gap: 12px; }
+nav svg { width: 24px; height: 24px; }
+nav .name { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+nav .name a { color: var(--fg); text-decoration: none; }
+nav .links { margin-left: auto; display: flex; gap: 24px; font-size: 14px; }
+nav .links a { color: var(--muted); text-decoration: none; }
+nav .links a:hover { color: var(--fg); }
+
+/* article */
+article { max-width: 680px; margin: 0 auto; padding: 60px 24px 80px; }
+article h1 { font-size: 36px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 16px; }
+article .meta { font-size: 14px; color: var(--muted); margin-bottom: 40px; }
+article h2 { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; margin-top: 48px; margin-bottom: 16px; }
+article h3 { font-size: 18px; font-weight: 700; margin-top: 32px; margin-bottom: 12px; }
+article p { margin-bottom: 16px; line-height: 1.7; color: var(--fg); }
+article ul, article ol { margin-bottom: 16px; padding-left: 24px; }
+article li { margin-bottom: 6px; line-height: 1.6; }
+article pre { background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; font: 14px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; overflow-x: auto; margin-bottom: 20px; }
+article code { font: 14px ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--accent); }
+article pre code { color: var(--fg); }
+article table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 14px; }
+article th, article td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+article th { font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+article td code { font-size: 13px; }
+article blockquote { border-left: 3px solid var(--accent); padding-left: 20px; margin: 24px 0; color: var(--muted); font-style: italic; }
+.back-link { display: inline-block; margin-bottom: 20px; font-size: 14px; color: var(--muted); text-decoration: none; }
+.back-link:hover { color: var(--fg); }
+
+/* footer */
+footer { max-width: 960px; margin: 0 auto; padding: 40px 24px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); flex-wrap: wrap; gap: 12px; }
+footer a { color: var(--muted); text-decoration: none; }
+footer a:hover { color: var(--fg); }
+
+@media (max-width: 640px) {
+  nav { padding: 14px 16px; gap: 8px; }
+  nav .name { font-size: 16px; }
+  nav .links { gap: 14px; font-size: 13px; }
+  article { padding: 32px 16px 48px; }
+  article h1 { font-size: 26px; }
+  article h2 { font-size: 20px; }
+  article pre { font-size: 12px; padding: 12px 14px; }
+  article table { font-size: 12px; }
+  article th, article td { padding: 8px 10px; }
+  footer { padding: 28px 16px; flex-direction: column; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <svg viewBox="0 0 24 24" fill="none">
+    <ellipse cx="8.5" cy="6" rx="2.2" ry="2.7" fill="var(--fg)"/>
+    <ellipse cx="15.5" cy="6" rx="2.2" ry="2.7" fill="var(--fg)"/>
+    <ellipse cx="5" cy="11.5" rx="1.9" ry="2.4" fill="var(--fg)"/>
+    <ellipse cx="19" cy="11.5" rx="1.9" ry="2.4" fill="var(--fg)"/>
+    <path d="M12 11c-3.5 0-6 2.5-6 5.2 0 2.8 2.2 5.3 6 5.3s6-2.5 6-5.3C18 13.5 15.5 11 12 11Z" fill="var(--fg)"/>
+  </svg>
+  <span class="name"><a href="https://pawsoff.mdkt.dev">PawsOff</a></span>
+  <span class="links">
+    <a href="/blog/">Blog</a>
+    <a href="https://github.com/developerannaliese/pawsoff">GitHub</a>
+    <a href="https://github.com/developerannaliese/pawsoff#quick-start-5-minutes">Docs</a>
+  </span>
+</nav>
+
+<article>
+  <a href="/blog/" class="back-link">&larr; Back to blog</a>
+  <h1>Your AI Coding Tool Just Sent Your Customer's Data to an API</h1>
+  <p class="meta">December 15, 2026</p>
+
+  <p>Every time you use an AI coding assistant, your source code leaves your machine. Claude Code, Cursor, GitHub Copilot, Windsurf &mdash; they all send file contents to remote APIs for inference. That is how they work. The question is: what is in those files?</p>
+
+  <p>If you work on any application that handles real users, the answer is almost certainly personal data. Customer email addresses hardcoded in test fixtures. Phone numbers in seed files. Social Security Numbers in CSV exports sitting in your repo. API keys in environment files the AI tool decided to read for context.</p>
+
+  <h2>The problem is structural, not accidental</h2>
+
+  <p>This is not a bug in any particular AI tool. It is how the tools are designed. They need context to generate useful code, so they read your files. The more files they read, the better their suggestions. But "more files" means more chances of sweeping up data that should never leave your machine.</p>
+
+  <p>Consider what a typical codebase contains:</p>
+  <ul>
+    <li><strong>Test fixtures</strong> with realistic (or real) customer data</li>
+    <li><strong>Seed scripts</strong> that populate databases with names, emails, and addresses</li>
+    <li><strong>CSV and JSON exports</strong> from production databases</li>
+    <li><strong>Configuration files</strong> with API keys, database credentials, and tokens</li>
+    <li><strong>Log files</strong> containing request payloads with user information</li>
+    <li><strong>Migration scripts</strong> referencing real column names and sample rows</li>
+  </ul>
+
+  <p>When an AI tool reads these files and sends them to its API, your customer data is now on a third-party server. Depending on your industry, that may violate HIPAA, GDPR, PCI-DSS, SOC 2, or your own privacy policy.</p>
+
+  <h2>What PawsOff detects</h2>
+
+  <p>PawsOff scans every file before an AI tool can read it and redacts personal data locally. It detects 16 types of personal and confidential information across 5 jurisdictions, validated with real checksums &mdash; not just regex.</p>
+
+  <table>
+    <thead>
+      <tr><th>Type</th><th>Examples</th><th>Validation</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>secret</code></td><td>API keys, tokens, passwords</td><td>Pattern + entropy</td></tr>
+      <tr><td><code>card</code></td><td>Credit/debit card numbers</td><td>Luhn checksum</td></tr>
+      <tr><td><code>medicare</code></td><td>Australian Medicare numbers</td><td>Medicare checksum</td></tr>
+      <tr><td><code>tfn</code></td><td>Australian Tax File Numbers</td><td>TFN weighted checksum</td></tr>
+      <tr><td><code>abn</code></td><td>Australian Business Numbers</td><td>ABN mod-89 checksum</td></tr>
+      <tr><td><code>bank</code></td><td>Australian BSB + account numbers</td><td>Format validation</td></tr>
+      <tr><td><code>email</code></td><td>Email addresses</td><td>RFC pattern</td></tr>
+      <tr><td><code>phone</code></td><td>Phone numbers (international)</td><td>Format + length</td></tr>
+      <tr><td><code>address</code></td><td>Street addresses</td><td>Pattern matching</td></tr>
+      <tr><td><code>dob</code></td><td>Dates of birth</td><td>Date validation</td></tr>
+      <tr><td><code>name</code></td><td>Personal names</td><td>Pattern + local AI model</td></tr>
+      <tr><td><code>ssn</code></td><td>US Social Security Numbers</td><td>Format + range</td></tr>
+      <tr><td><code>nino</code></td><td>UK National Insurance Numbers</td><td>Prefix + format</td></tr>
+      <tr><td><code>nhs</code></td><td>UK NHS Numbers</td><td>NHS mod-11 checksum</td></tr>
+      <tr><td><code>iban</code></td><td>International Bank Account Numbers</td><td>IBAN mod-97 checksum</td></tr>
+      <tr><td><code>passport</code></td><td>Passport numbers</td><td>Format validation</td></tr>
+    </tbody>
+  </table>
+
+  <p>Identifiers like TFN, ABN, Medicare, NHS, IBAN, and credit card numbers are validated with their official checksum algorithms. This means PawsOff does not flag random 9-digit numbers as TFNs &mdash; only numbers that actually pass the weighted checksum.</p>
+
+  <h2>What redaction looks like</h2>
+
+  <p>When PawsOff intercepts a file read, the AI tool sees redacted content. In <strong>placeholder mode</strong>, values become tokens like <code> 'PHONE'</code> and <code>0491 570 157</code>. In <strong>fake mode</strong>, they become realistic stand-ins: fictional names, fake phone numbers in reserved ranges, card numbers that fail Luhn.</p>
+
+  <p>The mapping between real values and placeholders lives in an encrypted local vault (AES-256-GCM). When the AI writes a placeholder into an edit, PawsOff swaps the real value back on your machine. The AI never sees the real data, but your files stay correct.</p>
+
+  <h2>Quick start: 3 commands</h2>
+
+  <pre><code># 1. Initialize PawsOff in your project
+npx pawsoff init
+
+# 2. Scan a file to see what PII it contains
+pawsoff scan customers.csv
+
+# 3. Run your AI tool through PawsOff
+pawsoff run claude</code></pre>
+
+  <p>The <code>init</code> command creates a <code>.pawsoff.yml</code> policy file and installs Claude Code hooks. The <code>scan</code> command shows you exactly what PawsOff would redact. The <code>run</code> command starts your AI tool with PawsOff intercepting every file read and edit.</p>
+
+  <p>For tools that do not support hooks (Cursor, Windsurf), use the transparent TLS proxy:</p>
+
+  <pre><code>pawsoff proxy start</code></pre>
+
+  <p>This intercepts API traffic at the network level. No plugin or extension required. PII is scrubbed from requests before they leave your machine.</p>
+
+  <h2>Every decision is logged</h2>
+
+  <p>PawsOff writes a hash-chained audit log of every redaction it performs. Each entry records the file, the PII types found, and the action taken (block, redact, or allow). The log is tamper-evident: <code>pawsoff verify-log</code> confirms the chain is intact. You can hand this to an auditor as evidence of continuous data protection.</p>
+
+  <h2>What to do next</h2>
+
+  <p>If your team uses AI coding tools and your codebase contains any real user data, you have an exposure risk today. PawsOff is free, open source, and runs entirely on your machine. No account, no cloud, no dependencies.</p>
+
+  <ul>
+    <li><a href="https://github.com/developerannaliese/pawsoff">Get started on GitHub</a></li>
+    <li><a href="https://pawsoff.mdkt.dev">Learn more at pawsoff.mdkt.dev</a></li>
+    <li>Questions? Email <a href="mailto:hello@mdkt.dev">hello@mdkt.dev</a></li>
+  </ul>
+</article>
+
+<footer>
+  <span>&copy; 2026 PawsOff</span>
+  <span>
+    <a href="https://pawsoff.mdkt.dev">Home</a> &middot;
+    <a href="https://github.com/developerannaliese/pawsoff">GitHub</a> &middot;
+    <a href="https://github.com/developerannaliese/pawsoff/blob/main/PRIVACY.md">Privacy</a>
+  </span>
+</footer>
+
+</body>
+</html>
