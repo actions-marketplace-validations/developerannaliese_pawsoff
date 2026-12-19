@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PawsOff — AI tools can't touch what you're protecting</title>
-<meta name="description" content="One policy file controls what AI coding tools can read and edit. Personal data is redacted on your machine before any AI sees it. Everything stays local.">
+<meta name="description" content="PawsOff stops AI coding tools from leaking your personal and confidential data. Local PII redaction for Claude, Cursor, Copilot, and Windsurf.">
+<meta property="og:title" content="PawsOff — Keep AI tools away from your data">
+<meta property="og:description" content="Local PII redaction for AI coding tools. Detects 16 types of personal data across 5 jurisdictions. Everything stays on your machine.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pawsoff.mdkt.dev">
 <link rel="canonical" href="https://pawsoff.mdkt.dev">
 <style>
 :root { --bg: #fff; --fg: #111; --muted: #777; --line: #e8e8e8; --soft: #f5f5f5; --accent: #6366F1; --accent2: #4F46E5; }
@@ -59,24 +63,26 @@ nav .links a:hover { color: var(--fg); }
 .card h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
 .card p { font-size: 14px; color: var(--muted); line-height: 1.5; }
 
-/* tiers */
-.tiers { max-width: 960px; margin: 0 auto; padding: 0 24px 80px; }
-.tiers h2 { font-size: 32px; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 40px; }
-.tier-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; max-width: 720px; }
-@media (max-width: 640px) { .tier-grid { grid-template-columns: 1fr; } }
-.tier { border: 1px solid var(--line); border-radius: 8px; padding: 28px; display: flex; flex-direction: column; }
-.tier h3 { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
-.tier .price { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 2px; }
-.tier .price span { font-size: 14px; font-weight: 400; color: var(--muted); }
-.tier .tier-label { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
-.tier ul { list-style: none; padding: 0; flex: 1; }
-.tier ul li { font-size: 14px; color: var(--muted); line-height: 1.6; padding-left: 20px; position: relative; }
-.tier ul li::before { content: "\2713"; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
-.tier .tier-cta { margin-top: 20px; }
-.tier .tier-cta code { font: 13px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--accent); }
-.tier .tier-cta .btn { display: block; text-align: center; }
-.tier-pro { border-color: var(--accent); }
-.tier-pro .badge { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; background: var(--accent); color: #fff; padding: 2px 8px; border-radius: 4px; margin-left: 8px; vertical-align: middle; }
+/* pricing */
+.pricing { max-width: 960px; margin: 0 auto; padding: 0 24px 80px; }
+.pricing h2 { font-size: 32px; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 12px; }
+.pricing .pricing-sub { font-size: 17px; color: var(--muted); margin-bottom: 40px; max-width: 560px; }
+.pricing-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
+@media (max-width: 840px) { .pricing-grid { grid-template-columns: 1fr; max-width: 420px; } }
+.pricing-tier { border: 1px solid var(--line); border-radius: 10px; padding: 32px 28px; display: flex; flex-direction: column; }
+.pricing-tier h3 { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+.pricing-tier .price { font-size: 32px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 2px; }
+.pricing-tier .price span { font-size: 14px; font-weight: 400; color: var(--muted); }
+.pricing-tier .tier-label { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+.pricing-tier ul { list-style: none; padding: 0; flex: 1; }
+.pricing-tier ul li { font-size: 14px; color: var(--muted); line-height: 1.7; padding-left: 22px; position: relative; }
+.pricing-tier ul li::before { content: "\2713"; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
+.pricing-tier ul li.separator { padding-left: 0; margin-top: 8px; margin-bottom: 4px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--fg); opacity: 0.5; }
+.pricing-tier ul li.separator::before { content: none; }
+.pricing-tier .tier-cta { margin-top: 24px; }
+.pricing-tier .tier-cta .btn { display: block; text-align: center; }
+.pricing-recommended { border-color: var(--fg); border-width: 2px; position: relative; }
+.pricing-recommended .badge { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; background: var(--fg); color: var(--bg); padding: 3px 10px; border-radius: 4px; margin-left: 8px; vertical-align: middle; }
 
 /* how */
 .how { max-width: 960px; margin: 0 auto; padding: 0 24px 80px; }
@@ -134,10 +140,10 @@ footer a:hover { color: var(--fg); }
   .features h2 { font-size: 24px; margin-bottom: 20px; }
   .card { padding: 20px; }
 
-  .tiers { padding: 0 16px 48px; }
-  .tiers h2 { font-size: 24px; margin-bottom: 20px; }
-  .tier { padding: 20px; }
-  .tier .price { font-size: 24px; }
+  .pricing { padding: 0 16px 48px; }
+  .pricing h2 { font-size: 24px; margin-bottom: 20px; }
+  .pricing-tier { padding: 20px; }
+  .pricing-tier .price { font-size: 24px; }
 
   .how { padding: 0 16px 48px; }
   .how h2 { font-size: 24px; margin-bottom: 20px; }
@@ -177,6 +183,7 @@ footer a:hover { color: var(--fg); }
   </svg>
   <span class="name">PawsOff</span>
   <span class="links">
+    <a href="#pricing">Pricing</a>
     <a href="https://github.com/developerannaliese/pawsoff">GitHub</a>
     <a href="https://github.com/developerannaliese/pawsoff#quick-start-5-minutes">Docs</a>
   </span>
@@ -225,19 +232,31 @@ pawsoff run claude             <code># runs Claude Code through the local agent<
       <p>Hide files from AI completely, or show redacted copies with PII replaced. Emails, phones, TFNs, ABNs, Medicare numbers, cards &mdash; validated with real checksums, not just regex.</p>
     </div>
     <div class="card">
+      <h3>International PII</h3>
+      <p>Detects 16 types of personal data across 5 jurisdictions: SSN (US), NINO and NHS numbers (UK), IBAN (Europe), passport numbers, plus Australian TFN, ABN, Medicare, and BSB.</p>
+    </div>
+    <div class="card">
+      <h3>Image OCR scanning</h3>
+      <p>Extract text from images (PNG, JPG, HEIC, TIFF, WebP) using Tesseract or macOS Vision, then scan for PII. Also handles PDF and Word documents.</p>
+    </div>
+    <div class="card">
       <h3>Fake mode</h3>
-      <p>Replace real data with realistic stand-ins: "Olivia Walker", fiction-range phone numbers, card numbers that fail Luhn. AI writes natural code without seeing real people.</p>
+      <p>Replace real data with realistic stand-ins: fictional names, fiction-range phone numbers, card numbers that fail Luhn. AI writes natural code without seeing real people.</p>
     </div>
     <div class="card">
       <h3>Round-trip edits</h3>
-      <p>When AI writes [EMAIL_1] into an edit, PawsOff swaps the real value back on your machine. The AI never sees the real data, but your files stay correct.</p>
+      <p>When AI writes a placeholder into an edit, PawsOff swaps the real value back on your machine. The AI never sees the real data, but your files stay correct.</p>
     </div>
     <div class="card">
       <h3>Local gateway &amp; TLS proxy</h3>
-      <p><code>pawsoff run claude</code> proxies API traffic through a local gateway. <code>pawsoff proxy</code> intercepts Cursor, Copilot, and Windsurf via TLS. Either way, PII is scrubbed before it leaves your machine.</p>
+      <p><code>pawsoff run claude</code> proxies API traffic through a local gateway. <code>pawsoff proxy</code> intercepts Cursor, Copilot, and Windsurf via TLS. PII is scrubbed before it leaves your machine.</p>
     </div>
     <div class="card">
-      <h3>PR check</h3>
+      <h3>Dashboard</h3>
+      <p>Run <code>pawsoff dashboard</code> for a local menu bar app showing protection status, live stats, proxy controls, and activity feed &mdash; like Docker Desktop for data privacy.</p>
+    </div>
+    <div class="card">
+      <h3>PR compliance check</h3>
       <p>A GitHub Action catches AI-written changes to protected files. It reads the hash-chained audit log, counts human approvals, and fails the check if the policy isn't met.</p>
     </div>
     <div class="card">
@@ -247,41 +266,65 @@ pawsoff run claude             <code># runs Claude Code through the local agent<
   </div>
 </section>
 
-<section class="tiers">
-  <h2>Two ways to protect your code.</h2>
-  <div class="tier-grid">
-    <div class="tier">
+<section class="pricing" id="pricing">
+  <h2>Pricing</h2>
+  <p class="pricing-sub">Start free. Upgrade when you need proxy coverage or enterprise controls.</p>
+  <div class="pricing-grid">
+    <div class="pricing-tier">
       <h3>Free</h3>
-      <p class="price">$0</p>
+      <p class="price">$0 <span>/ month</span></p>
       <p class="tier-label">For individual developers</p>
       <ul>
-        <li>CLI hooks for Claude Code, Codex CLI, Aider</li>
-        <li>Local PII redaction &amp; fake data</li>
-        <li>Encrypted local vault (AES-256-GCM)</li>
-        <li>Hash-chained audit log</li>
-        <li>GitHub Action PR check</li>
-        <li>VS Code extension</li>
-        <li>Local AI model support (Ollama)</li>
+        <li>Claude Code hooks (block, warn, review)</li>
+        <li>HTTP redacting gateway</li>
+        <li>File hiding + ignore sync</li>
+        <li>PII redaction (16 types including international)</li>
+        <li>PR compliance checks</li>
+        <li>Audit log + vault</li>
+        <li>Chrome extension</li>
+        <li>Custom patterns</li>
+        <li>Image OCR scanning (Tesseract)</li>
       </ul>
       <div class="tier-cta">
-        <code>npx pawsoff init</code>
+        <a class="btn btn-secondary" href="https://github.com/developerannaliese/pawsoff">Get Started</a>
       </div>
     </div>
-    <div class="tier tier-pro">
-      <h3>Pro <span class="badge">Coming soon</span></h3>
-      <p class="price">$19 <span>/ month</span></p>
-      <p class="tier-label">For developers using multiple AI tools</p>
+    <div class="pricing-tier pricing-recommended">
+      <h3>Pro <span class="badge">Recommended</span></h3>
+      <p class="price">$15 <span>/ dev / month</span></p>
+      <p class="tier-label">For teams using multiple AI tools</p>
       <ul>
-        <li>Everything in Free</li>
-        <li>Transparent TLS proxy &mdash; protects Cursor, Copilot, Windsurf (available now)</li>
-        <li>Next-gen local models (Llama 4 Scout, Gemma 3, Phi-4)</li>
-        <li>Menu bar app (macOS &amp; Windows)</li>
-        <li>Custom redaction patterns</li>
-        <li>Team dashboard &amp; activity overview</li>
-        <li>Priority support</li>
+        <li class="separator">Everything in Free, plus</li>
+        <li>Transparent TLS proxy (Cursor, Windsurf, Copilot)</li>
+        <li>Local AI model (catches what patterns miss)</li>
+        <li>Realistic fake mode (Jane Smith instead of [NAME_1])</li>
+        <li>Dashboard cloud sync</li>
+        <li>Scheduled compliance scans</li>
+        <li>Document extraction (PDF, Word)</li>
+        <li>VS Code extension</li>
       </ul>
       <div class="tier-cta">
-        <a class="btn btn-primary" href="https://github.com/developerannaliese/pawsoff/discussions">Join the waitlist</a>
+        <a class="btn btn-primary" href="https://github.com/developerannaliese/pawsoff/discussions">Start Trial</a>
+      </div>
+    </div>
+    <div class="pricing-tier">
+      <h3>Enterprise</h3>
+      <p class="price">Custom</p>
+      <p class="tier-label">For organizations with compliance needs</p>
+      <ul>
+        <li class="separator">Everything in Pro, plus</li>
+        <li>RBAC + teams</li>
+        <li>Org-wide policy sync</li>
+        <li>Compliance reports (SOC2, HIPAA, GDPR, PCI-DSS, IRAP, FERPA)</li>
+        <li>Data classification</li>
+        <li>Policy templates (healthcare, finance, government, legal, education)</li>
+        <li>Fleet management</li>
+        <li>SSO</li>
+        <li>Audit export</li>
+        <li>Centralized vault</li>
+      </ul>
+      <div class="tier-cta">
+        <a class="btn btn-secondary" href="mailto:hello@pawsoff.dev">Contact Us</a>
       </div>
     </div>
   </div>
@@ -384,7 +427,7 @@ redact:
 </section>
 
 <footer>
-  <span>&copy; 2026 PawsOff. Free for individuals. Pro coming soon.</span>
+  <span>&copy; 2026 PawsOff. Free for individuals. Pro starts at $15/dev/month.</span>
   <span>
     <a href="https://github.com/developerannaliese/pawsoff">GitHub</a> &middot;
     <a href="https://github.com/developerannaliese/pawsoff/blob/main/PRIVACY.md">Privacy</a> &middot;
