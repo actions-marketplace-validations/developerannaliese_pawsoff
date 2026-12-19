@@ -13,3 +13,6 @@ model/pawsoff-detect.gguf
 model/training-data.jsonl
 model/generate_hard_examples.py
 package-lock.json
+
+# Enterprise (proprietary — separate repo)
+_enterprise/
