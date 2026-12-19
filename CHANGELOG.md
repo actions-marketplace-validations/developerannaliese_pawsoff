@@ -4,7 +4,29 @@ All notable changes to PawsOff will be documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
-## [0.2.1] — 2026-12-19
+## [0.3.0] — 2026-12-19
+
+### Added
+- **International PII detection** — US Social Security numbers (SSN), UK National Insurance (NINO), UK NHS numbers, European IBANs, and US passport numbers, all with checksum validation
+- **Image OCR scanning** — Tesseract integration for extracting and scanning PII in images (PNG, JPG, TIFF, WebP), with macOS Vision fallback
+- **License tiers** — Free, Pro, and Enterprise tiers with feature gating
+- **`pawsoff license`** command to check current tier
+- **`pawsoff activate`** command to activate license keys or start a 14-day Pro trial
+- **`pawsoff dashboard`** command with Montserrat styling, SVG logo, loading states
+- **`pawsoff cloud-sync`** command (Pro) to push anonymized stats to a remote endpoint
+- **`pawsoff compliance-schedule`** command (Pro) for scheduled compliance scans with score trends and alerts
+- **Pricing page** on the website with Free, Pro ($15/dev/month), and Enterprise tiers
+- **660 tests** across 3 test suites (core, features, e2e)
+- **Sample test data** in examples/sample-data/ for all PII types
+- **Automated demo script** at examples/run-demo.sh
+- SEO: sitemap.xml, robots.txt, Open Graph meta tags
+
+### Changed
+- Local AI model detection moved to free tier
+- Dashboard menu bar server: removed unused /notes endpoints
+- README rewritten with full feature documentation
+
+## [0.2.2] — 2026-12-19
 
 ### Added
 - **Dashboard** — `pawsoff dashboard` launches a local web dashboard showing live status, activity, vault, model info, and setup controls

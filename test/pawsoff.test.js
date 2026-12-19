@@ -830,6 +830,7 @@ test('privacy: the only outside connections are the AI provider (via the agent) 
     'lib/ui.js': 'serves the dashboard on 127.0.0.1',
     'lib/popup.js': 'serves the pop-up on 127.0.0.1',
     'lib/menubar-server.js': 'serves the menu bar dashboard on 127.0.0.1',
+    'lib/cloud-sync.js': 'pushes anonymized stats to a user-configured endpoint (Pro)',
   };
   const NET = /require\(['"](?:node:)?(?:http|https|http2|net|tls|dgram|dns)['"]\)|\bfetch\(|\bWebSocket\b|\bXMLHttpRequest\b|sendBeacon/;
   const root = path.join(__dirname, '..');

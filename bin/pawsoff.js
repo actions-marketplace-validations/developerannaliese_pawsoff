@@ -54,7 +54,7 @@ function levenshtein(a, b) {
   return d[m][n];
 }
 
-const COMMANDS = ['init', 'check', 'rules', 'scan', 'redact', 'confirm', 'sync', 'hook', 'gateway', 'proxy', 'run', 'popup', 'dashboard', 'sessions', 'clear', 'pr-check', 'verify-log', 'rotate-key', 'help', 'version'];
+const COMMANDS = ['init', 'check', 'rules', 'scan', 'redact', 'confirm', 'sync', 'hook', 'gateway', 'proxy', 'run', 'popup', 'dashboard', 'license', 'activate', 'cloud-sync', 'compliance-schedule', 'sessions', 'clear', 'pr-check', 'verify-log', 'rotate-key', 'help', 'version'];
 
 const SAMPLE_POLICY = `# PawsOff policy: which files AI coding tools may change.
 # ai_read: block   AI tools may not open, search or print these files
@@ -606,6 +606,13 @@ ${c.bold('Options:')}
       return;
     }
 
+    // ── License check ──
+    try { require('../lib/enterprise').requireFeature('transparent-proxy'); } catch (e) {
+      console.error(c.red(e.message));
+      process.exitCode = 1;
+      return;
+    }
+
     // ── Start the transparent proxy ──
     const dir = process.cwd();
     const policyFile = path.join(dir, '.pawsoff.yml');
@@ -668,6 +675,158 @@ ${c.bold('Options:')}
     return new Promise(() => {});
   }
 
+
+  if (cmd === 'compliance-schedule') {
+    console.log(PAW);
+    const { requireFeature } = require('../lib/enterprise');
+    try { requireFeature('scheduled-compliance'); } catch (e) {
+      console.error(c.red(e.message));
+      process.exitCode = 1;
+      return;
+    }
+    const sc = require('../lib/scheduled-compliance');
+    if (args[0] === 'configure') {
+      const frameworks = (argValue(args, '--frameworks') || 'soc2').split(',');
+      const interval = argValue(args, '--interval') || 'daily';
+      const threshold = Number(argValue(args, '--alert-threshold') || -5);
+      sc.configureSchedule({ frameworks, interval, alertThreshold: threshold });
+      console.log(ok('Scheduled ' + interval + ' compliance scans for: ' + frameworks.join(', ')));
+      return;
+    }
+    if (args[0] === 'run') {
+      const result = await sc.runScheduledScan({ root: process.cwd(), force: true });
+      for (const s of result.scanned) {
+        if (s.error) { console.log('  ' + c.red(s.framework + ': ' + s.error)); continue; }
+        const icon = s.score >= 80 ? c.green('pass') : s.score >= 50 ? c.yellow('warn') : c.red('fail');
+        console.log('  ' + icon + ' ' + s.framework + ': ' + s.score + '% (' + s.passed + '/' + s.total + ')');
+      }
+      if (result.alerts.length) {
+        console.log(c.red('\nAlerts:'));
+        for (const a of result.alerts) console.log('  ' + c.red('!') + ' ' + a.framework + ': score dropped ' + a.delta + ' points (was ' + a.previous + ', now ' + a.current + ')');
+      }
+      return;
+    }
+    if (args[0] === 'trend') {
+      const framework = args[1] || 'soc2';
+      const trend = sc.scoreTrend(process.cwd(), framework, 20);
+      if (!trend.length) { console.log(c.dim('No scan history for ' + framework + '. Run: pawsoff compliance-schedule run')); return; }
+      console.log(c.bold(framework.toUpperCase() + ' Score Trend\n'));
+      for (const t of trend) {
+        const bar = t.score >= 80 ? c.green : t.score >= 50 ? c.yellow : c.red;
+        console.log('  ' + c.dim(t.ts.slice(0, 10)) + '  ' + bar(t.score + '%') + '  (' + t.passed + ' pass, ' + t.failed + ' fail)');
+      }
+      return;
+    }
+    const config = sc.loadScheduleConfig();
+    if (!config || !config.enabled) {
+      console.log(c.dim('No compliance schedule configured.'));
+      console.log('  Run: ' + c.cyan('pawsoff compliance-schedule configure --frameworks soc2,hipaa --interval daily'));
+    } else {
+      console.log(c.bold('Compliance Schedule\n'));
+      console.log('  Frameworks: ' + config.frameworks.join(', '));
+      console.log('  Interval:   ' + config.interval);
+      console.log('  Alert at:   ' + config.alertThreshold + ' point drop');
+      console.log('  Last run:   ' + (config.lastRun || 'never'));
+      console.log('  Due now:    ' + (sc.checkDue(config) ? c.yellow('yes') : c.green('no')));
+    }
+    return;
+  }
+
+  if (cmd === 'activate') {
+    console.log(PAW);
+    const key = args[0];
+    if (!key) {
+      console.log(c.bold('Activate a PawsOff Pro license\n'));
+      console.log('  ' + c.cyan('pawsoff activate') + ' <license-key>');
+      console.log('  ' + c.cyan('pawsoff activate --trial') + ' <email>    Start a 14-day Pro trial');
+      console.log('\n' + c.dim('Get a license at https://pawsoff.mdkt.dev/#pricing'));
+      return;
+    }
+    if (key === '--trial') {
+      const email = args[1];
+      if (!email) { console.error(c.red('Usage: pawsoff activate --trial <email>')); process.exitCode = 1; return; }
+      const { generateTrialLicense, activateLicense } = require('../lib/license-server');
+      const trial = generateTrialLicense(email);
+      const result = activateLicense(trial.key);
+      if (result.activated) {
+        console.log(ok('14-day Pro trial activated'));
+        console.log('  Tier:    ' + c.bold(result.tier));
+        console.log('  Expires: ' + result.expires);
+        console.log('\n' + c.dim('Your trial key: ' + trial.key.slice(0, 40) + '...'));
+      } else {
+        console.error(c.red('Trial activation failed: ' + result.reason));
+        process.exitCode = 1;
+      }
+      return;
+    }
+    const { activateLicense } = require('../lib/license-server');
+    const result = activateLicense(key);
+    if (result.activated) {
+      console.log(ok('License activated'));
+      console.log('  Tier:    ' + c.bold(result.tier));
+      if (result.org) console.log('  Org:     ' + result.org);
+      if (result.expires) console.log('  Expires: ' + result.expires);
+    } else {
+      console.error(c.red('Invalid license key: ' + result.reason));
+      process.exitCode = 1;
+    }
+    return;
+  }
+
+  if (cmd === 'cloud-sync') {
+    console.log(PAW);
+    const { requireFeature } = require('../lib/enterprise');
+    try { requireFeature('dashboard-cloud-sync'); } catch (e) {
+      console.error(c.red(e.message));
+      process.exitCode = 1;
+      return;
+    }
+    const cloudSync = require('../lib/cloud-sync');
+    if (args[0] === 'configure') {
+      const url = argValue(args, '--url');
+      if (!url) { console.error('Usage: pawsoff cloud-sync configure --url <endpoint> [--interval 3600] [--api-key KEY]'); process.exitCode = 1; return; }
+      cloudSync.configureSyncEndpoint({ url, interval: Number(argValue(args, '--interval') || 3600), apiKey: argValue(args, '--api-key') });
+      console.log(ok('Cloud sync configured: ' + url));
+      return;
+    }
+    if (args[0] === 'status') {
+      const status = cloudSync.syncStatus();
+      if (!status.configured) { console.log(c.dim('Not configured. Run: pawsoff cloud-sync configure --url <endpoint>')); return; }
+      console.log(c.bold('Cloud Sync Status'));
+      console.log('  URL:       ' + status.url);
+      console.log('  Interval:  ' + Math.round(status.interval / 60) + ' minutes');
+      console.log('  Last sync: ' + (status.lastSync || 'never'));
+      console.log('  Enabled:   ' + (status.enabled ? c.green('yes') : c.dim('no')));
+      return;
+    }
+    console.log(c.dim('Pushing stats...'));
+    try {
+      const result = await cloudSync.pushSync({ force: args.includes('--force'), root: process.cwd() });
+      if (result.pushed) console.log(ok('Stats pushed. Hash: ' + result.hash.slice(0, 16)));
+      else console.log(c.dim('Not pushed: ' + result.reason));
+    } catch (e) {
+      console.error(c.red('Push failed: ' + e.message));
+      process.exitCode = 1;
+    }
+    return;
+  }
+
+  if (cmd === 'license') {
+    console.log(PAW);
+    const { loadLicense, tierLimits } = require('../lib/enterprise');
+    const lic = loadLicense();
+    console.log(c.bold('License Status\n'));
+    console.log('  Tier:     ' + c.bold(lic.tier));
+    console.log('  Valid:    ' + (lic.valid ? c.green('yes') : c.red('no' + (lic.reason ? ' (' + lic.reason + ')' : ''))));
+    if (lic.org) console.log('  Org:      ' + lic.org);
+    if (lic.expires) console.log('  Expires:  ' + lic.expires);
+    const limits = tierLimits(lic.tier);
+    console.log('  Features: ' + limits.features.length);
+    console.log('  Max repos: ' + (limits.maxRepos === Infinity ? 'unlimited' : limits.maxRepos));
+    console.log('  Max rules: ' + (limits.maxRules === Infinity ? 'unlimited' : limits.maxRules));
+    console.log('\n' + c.dim('License file: ~/.pawsoff/license.key'));
+    return;
+  }
 
   // ── dashboard: menu bar app ──
   if (cmd === 'dashboard') {
