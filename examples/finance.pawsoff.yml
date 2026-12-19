@@ -1,0 +1,34 @@
+# PawsOff policy for financial services / PCI-DSS
+# Protects financial data, trading info, and card data.
+
+version: 1
+
+rules:
+  - path: "**/trading/**"
+    ai_read: block
+    reason: "Trading data is market-sensitive"
+  - path: "**/portfolio*/**"
+    ai_read: block
+  - path: "**/payments/**"
+    ai_edit: review
+    reviewers: 2
+    reason: "Payment code requires dual review"
+  - path: "**/kyc/**"
+    ai_read: block
+    reason: "KYC data is identity-sensitive"
+  - path: "**/accounts/**"
+    ai_read: redact
+    ai_edit: review
+
+  - path: "**/.env*"
+    ai_read: block
+  - path: ".github/workflows/**"
+    ai_edit: block
+  - path: "**/migrations/**"
+    ai_edit: warn
+
+redact:
+  enabled: true
+  mode: fake
+  types: [secret, card, bank, email, phone, address, tfn, abn, iban, name]
+  local_model: "ollama:pawsoff-detect"

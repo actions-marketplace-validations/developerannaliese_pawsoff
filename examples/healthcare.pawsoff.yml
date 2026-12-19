@@ -1,0 +1,36 @@
+# PawsOff policy for healthcare / HIPAA
+# Protects patient data, medical records, and health information.
+
+version: 1
+
+rules:
+  # Patient data: AI tools may never read these
+  - path: "**/patient*/**"
+    ai_read: block
+    reason: "PHI must never reach AI tools"
+  - path: "**/medical*/**"
+    ai_read: block
+  - path: "**/ehr/**"
+    ai_read: block
+    reason: "EHR data is HIPAA-protected"
+
+  # Claims and prescriptions: redact before AI sees them
+  - path: "**/claims/**"
+    ai_read: redact
+    ai_edit: review
+    reviewers: 2
+    reason: "Insurance claims contain PHI"
+  - path: "**/prescriptions/**"
+    ai_read: block
+
+  # Secrets and CI
+  - path: "**/.env*"
+    ai_read: block
+  - path: ".github/workflows/**"
+    ai_edit: block
+
+redact:
+  enabled: true
+  mode: fake
+  types: [secret, card, medicare, email, phone, address, dob, name, ssn, nhs]
+  local_model: "ollama:pawsoff-detect"

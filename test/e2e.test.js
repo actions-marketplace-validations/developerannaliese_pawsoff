@@ -1941,24 +1941,24 @@ describe('License Gating E2E', () => {
     assert.ok(enterprise.checkFeature('free', 'vault'));
   });
 
-  it('free tier does NOT have transparent-proxy', () => {
-    assert.equal(enterprise.checkFeature('free', 'transparent-proxy'), false);
+  it('free tier has transparent-proxy', () => {
+    assert.equal(enterprise.checkFeature('free', 'transparent-proxy'), true);
   });
 
   it('free tier has local-model', () => {
     assert.equal(enterprise.checkFeature('free', 'local-model'), true);
   });
 
-  it('free tier does NOT have fake-mode', () => {
-    assert.equal(enterprise.checkFeature('free', 'fake-mode'), false);
+  it('free tier has fake-mode', () => {
+    assert.equal(enterprise.checkFeature('free', 'fake-mode'), true);
   });
 
-  it('free tier does NOT have dashboard-cloud-sync', () => {
-    assert.equal(enterprise.checkFeature('free', 'dashboard-cloud-sync'), false);
+  it('free tier has dashboard-cloud-sync', () => {
+    assert.equal(enterprise.checkFeature('free', 'dashboard-cloud-sync'), true);
   });
 
-  it('free tier does NOT have scheduled-compliance', () => {
-    assert.equal(enterprise.checkFeature('free', 'scheduled-compliance'), false);
+  it('free tier has scheduled-compliance', () => {
+    assert.equal(enterprise.checkFeature('free', 'scheduled-compliance'), true);
   });
 
   // ── Pro tier ──
@@ -2016,14 +2016,14 @@ describe('License Gating E2E', () => {
   });
 
   // ── requireFeature ──
-  it('requireFeature throws LICENSE_REQUIRED for missing features on free tier', () => {
+  it('requireFeature throws LICENSE_REQUIRED for enterprise-only features', () => {
     // requireFeature loads license from disk, which defaults to free
     try {
-      enterprise.requireFeature('transparent-proxy');
+      enterprise.requireFeature('rbac');
       assert.fail('should have thrown');
     } catch (e) {
       assert.equal(e.code, 'LICENSE_REQUIRED');
-      assert.equal(e.feature, 'transparent-proxy');
+      assert.equal(e.feature, 'rbac');
     }
   });
 
