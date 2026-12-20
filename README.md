@@ -59,7 +59,7 @@ PawsOff operates at three layers:
 
 1. **Hooks** intercept AI tool file access. Every read and edit passes through PawsOff before the AI tool sees it. If a hook crashes, the action is blocked (fail-closed).
 2. **Gateway** is an HTTP redacting proxy on `127.0.0.1`. All API traffic flows through it and real data is replaced before it leaves your machine.
-3. **Transparent TLS proxy** (Pro) intercepts HTTPS traffic from tools like Cursor and Windsurf that bypass standard proxy settings.
+3. **Transparent TLS proxy** intercepts HTTPS traffic from tools like Cursor and Windsurf that bypass standard proxy settings.
 
 When the AI responds with redacted values, PawsOff swaps the real values back locally. Your files stay correct, but the AI provider never sees your data.
 
@@ -74,15 +74,12 @@ When the AI responds with redacted values, PawsOff swaps the real values back lo
 | `pawsoff rules` | Show policy rules |
 | `pawsoff gateway` | Start HTTP redacting proxy |
 | `pawsoff run <tool>` | Run an AI tool through the gateway |
-| `pawsoff proxy` | Transparent TLS proxy (Pro) |
+| `pawsoff proxy` | Transparent TLS proxy |
 | `pawsoff dashboard` | Web dashboard |
-| `pawsoff license` | Show license tier |
 | `pawsoff sessions` | List AI coding sessions |
 | `pawsoff verify-log` | Check audit log integrity |
 | `pawsoff rotate-key` | Rotate vault encryption key |
 | `pawsoff pr-check` | CI compliance check |
-| `pawsoff cloud-sync` | Push stats to remote dashboard (Pro) |
-| `pawsoff compliance-schedule` | Scheduled compliance scans (Pro) |
 
 ## Policy reference
 
@@ -133,11 +130,9 @@ redact:
 
 ## Pricing
 
-**Free** -- hooks, gateway, redaction (16 types), audit log, vault, OCR, PR checks
+**Free** -- everything. Hooks, gateway, transparent proxy, redaction (16 types), fake mode, local AI model, audit log, vault, OCR, PR checks, dashboard, cloud sync, compliance scans.
 
-**Pro** ($15/dev/month) -- transparent proxy, local AI model, fake mode, cloud sync, scheduled compliance
-
-**Enterprise** (custom) -- RBAC, org policy, compliance reports (SOC2 / HIPAA / GDPR / PCI-DSS / IRAP / FERPA), data classification, fleet management, SSO
+**Enterprise** (custom) -- RBAC, org policy sync, compliance reports (SOC2 / HIPAA / GDPR / PCI-DSS / IRAP / FERPA), data classification, fleet management, SSO, audit export.
 
 ## Testing
 
@@ -150,6 +145,34 @@ bash examples/run-demo.sh     # automated feature demo
 
 Everything runs locally. No telemetry, no analytics, no external connections except the AI provider your tool already uses. See [PRIVACY.md](PRIVACY.md).
 
+## GitHub Action
+
+Add PawsOff to your CI to catch AI-written changes to protected files and confirm human approvals.
+
+```yaml
+name: PawsOff PR Check
+on: [pull_request]
+
+jobs:
+  pawsoff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: developerannaliese/pawsoff@main
+```
+
+### Inputs
+
+| Input | Default | Description |
+|-------|---------|-------------|
+| `report-only` | `"false"` | Report problems without failing the check |
+| `github-token` | `${{ github.token }}` | Token used to read PR reviews |
+| `evidence-file` | `pawsoff-evidence.json` | Where to write the evidence record |
+
+The check reads `.pawsoff.yml` from the **base branch** so a PR cannot loosen its own rules. It detects AI-authored commits, verifies the audit log hash chain, counts human approvals, and writes a tamper-proof evidence file.
+
 ## License
 
-ISC
+MIT
