@@ -4,6 +4,19 @@ All notable changes to PawsOff will be documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.5.1] — 2026-12-21
+
+### Added
+- MCP server mode: `pawsoff init --mcp` adds PawsOff as a Claude Code MCP server instead of hooks
+- GitHub Action docs in README with workflow example and inputs table
+
+### Fixed
+- pr-check version now reads from package.json instead of hardcoded 0.1.0
+- Hooks auto-allowed in Claude Code permissions — no more approval popups on every tool call
+- Removed dead commands from README (license, cloud-sync, compliance-schedule)
+- Removed Pro tier references — everything is free
+- License corrected to MIT in README
+
 ## [0.4.0] — 2026-12-19
 
 ### Added
