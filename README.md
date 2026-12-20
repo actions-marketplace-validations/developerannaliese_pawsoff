@@ -10,7 +10,7 @@ Local PII redaction for Claude, Cursor, Copilot, and Windsurf. 16 data types, 5 
 
 - **One policy file** controls what AI tools can read and edit
 - **Personal data is redacted** on your machine before any AI sees it
-- **Nothing leaves your laptop** -- no server, no account, no telemetry
+- **Nothing leaves your laptop** — no server, no account, no telemetry
 
 ## Quick start
 
@@ -130,9 +130,9 @@ redact:
 
 ## Pricing
 
-**Free** -- everything. Hooks, gateway, transparent proxy, redaction (16 types), fake mode, local AI model, audit log, vault, OCR, PR checks, dashboard, cloud sync, compliance scans.
+**Free** — everything. Hooks, gateway, transparent proxy, redaction (16 types), fake mode, local AI model, audit log, vault, OCR, PR checks, dashboard, cloud sync, compliance scans.
 
-**Enterprise** (custom) -- RBAC, org policy sync, compliance reports (SOC2 / HIPAA / GDPR / PCI-DSS / IRAP / FERPA), data classification, fleet management, SSO, audit export.
+**Enterprise** (custom) — RBAC, org policy sync, compliance reports (SOC2 / HIPAA / GDPR / PCI-DSS / IRAP / FERPA), data classification, fleet management, SSO, audit export.
 
 ## Testing
 
