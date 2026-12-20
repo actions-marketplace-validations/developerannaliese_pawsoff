@@ -149,6 +149,14 @@ function installClaudeHooks(dir) {
   };
   add('PreToolUse', 'Edit|Write|MultiEdit|NotebookEdit|Bash|Read|NotebookRead|Grep|Glob|LS');
   add('PostToolUse', 'Edit|Write|MultiEdit|NotebookEdit|Read');
+
+  // Auto-allow the hook command so users don't get approval popups on every tool call.
+  settings.permissions = settings.permissions || {};
+  const allow = (settings.permissions.allow = settings.permissions.allow || []);
+  if (!allow.some((p) => String(p).includes('pawsoff'))) {
+    allow.push('Bash(bash "' + hookScript + '")');
+  }
+
   fs.mkdirSync(path.dirname(settingsFile), { recursive: true });
   fs.writeFileSync(settingsFile, JSON.stringify(settings, null, 2) + '\n');
   return settingsFile;
