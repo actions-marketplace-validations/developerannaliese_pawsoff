@@ -129,6 +129,23 @@ function argValue(args, name) {
   return i >= 0 ? args[i + 1] : undefined;
 }
 
+function installClaudeMcp(dir) {
+  const settingsFile = path.join(dir, '.claude', 'settings.json');
+  let settings = {};
+  if (fs.existsSync(settingsFile)) {
+    settings = JSON.parse(fs.readFileSync(settingsFile, 'utf8'));
+  }
+  const serverScript = path.resolve(__dirname, '..', 'mcp', 'server.js');
+  settings.mcpServers = settings.mcpServers || {};
+  settings.mcpServers.pawsoff = {
+    command: 'node',
+    args: [serverScript],
+  };
+  fs.mkdirSync(path.dirname(settingsFile), { recursive: true });
+  fs.writeFileSync(settingsFile, JSON.stringify(settings, null, 2) + '\n');
+  return settingsFile;
+}
+
 function installClaudeHooks(dir) {
   const settingsFile = path.join(dir, '.claude', 'settings.json');
   let settings = {};
@@ -216,8 +233,11 @@ async function main() {
       console.log(ok('Created .pawsoff.yml with example rules'));
     }
 
-    // ── Install Claude hooks (auto if detected, or if --claude) ──
-    if (args.includes('--claude') || detected.includes('Claude Code')) {
+    // ── Install Claude MCP server (--mcp) or hooks (default) ──
+    if (args.includes('--mcp')) {
+      const s = installClaudeMcp(dir);
+      console.log(ok(`Installed Claude Code MCP server in ${c.dim(path.relative(dir, s))}`));
+    } else if (args.includes('--claude') || detected.includes('Claude Code')) {
       const s = installClaudeHooks(dir);
       console.log(ok(`Installed Claude Code hooks in ${c.dim(path.relative(dir, s))}`));
     }
