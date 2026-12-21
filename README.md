@@ -55,13 +55,11 @@ pawsoff scan photo.png
 
 ## How it works
 
-PawsOff operates at three layers:
+The goal is simple: nothing personal or confidential leaves your machine, no matter which AI tool you use or how it connects.
 
-1. **Hooks** intercept AI tool file access. Every read and edit passes through PawsOff before the AI tool sees it. If a hook crashes, the action is blocked (fail-closed).
-2. **Gateway** is an HTTP redacting proxy on `127.0.0.1`. All API traffic flows through it and real data is replaced before it leaves your machine.
-3. **Transparent TLS proxy** intercepts HTTPS traffic from tools like Cursor and Windsurf that bypass standard proxy settings.
+PawsOff sits between your code and every AI tool. **Hooks** intercept file reads and edits before the AI sees them, and if anything goes wrong the access is blocked (fail-closed). The **MCP server** lets AI tools proactively scan and redact on demand. The **gateway** is an HTTP proxy on localhost that strips real data from API traffic before it leaves your machine. The **transparent TLS proxy** catches tools like Cursor and Windsurf that bypass normal proxy settings.
 
-When the AI responds with redacted values, PawsOff swaps the real values back locally. Your files stay correct, but the AI provider never sees your data.
+When the AI responds with redacted placeholders, PawsOff swaps the real values back locally. Your files stay correct, but the AI provider never sees your data. The ideal state is that every request leaving your machine to any AI provider passes through PawsOff first. Personal data gets intercepted and replaced with realistic stand-ins, so the AI still produces correct, useful results without ever seeing the real values.
 
 ## Commands
 
@@ -114,6 +112,25 @@ Or configure manually in `.claude/settings.json`:
 | `pawsoff_status` | Show policy, vault, redaction config, and hook status |
 
 The server uses JSON-RPC 2.0 over stdio with Content-Length framing. Zero external dependencies.
+
+### Which integration to use
+
+| AI tool | Hooks | MCP server | Proxy |
+|---------|:-----:|:----------:|:-----:|
+| Claude Code | Yes | Yes | — |
+| Claude Desktop | — | Yes | — |
+| Cursor | Yes | Yes | Yes |
+| ChatGPT | — | — | Yes |
+| Copilot | — | — | Yes |
+| Windsurf | — | — | Yes |
+
+**Recommended setup:** Use hooks + MCP together for tools that support both. Hooks are your defense layer (automatic, fail-closed). MCP gives the AI the ability to scan and redact on demand. For tools without hooks or MCP support, the transparent proxy catches everything at the network level.
+
+```bash
+pawsoff init          # hooks (automatic protection)
+pawsoff init --mcp    # MCP tools (on-demand scanning)
+pawsoff proxy         # network interception (everything else)
+```
 
 ## Policy reference
 
