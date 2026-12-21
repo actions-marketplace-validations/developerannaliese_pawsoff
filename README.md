@@ -179,6 +179,12 @@ redact:
 | `ai_edit: review` | AI can edit after human approval |
 | `ai_edit: warn` | Allowed but logged and flagged |
 
+## Coming soon
+
+**Browser extension** (January 2027) &mdash; Chrome extension that scans for personal data before you send it to ChatGPT, Claude, Gemini, or any AI chatbot. Works for everyone, not just developers.
+
+**Enterprise** (January 2027) &mdash; RBAC, org policy sync, compliance reports, fleet management, SSO, audit export.
+
 ## Pricing
 
 **Free** — everything. Hooks, gateway, transparent proxy, redaction (16 types), fake mode, local AI model, audit log, vault, OCR, PR checks, dashboard, MCP server.
