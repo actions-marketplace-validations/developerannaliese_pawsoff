@@ -14,7 +14,7 @@ pawsoff scan examples/sample-data/customers-international.csv
 # Redact — outputs the file with PII replaced by stand-ins
 pawsoff redact examples/sample-data/test-pii.txt
 
-# Redact with fake mode (Pro) — realistic stand-ins instead of  'PHONE'
+# Redact with fake mode — realistic stand-ins instead of  'PHONE'
 pawsoff redact --fake examples/sample-data/test-pii.txt
 
 # Scan an image (requires Tesseract: brew install tesseract)
@@ -51,9 +51,6 @@ pawsoff scan /tmp/test-image.png
 ## Feature testing
 
 ```bash
-# Check your license tier
-pawsoff license
-
 # View current policy rules
 pawsoff rules
 
