@@ -4,7 +4,7 @@ Thank you for your interest in contributing. PawsOff is free and open source, an
 
 ## Setting up the dev environment
 
-PawsOff requires **Node.js 22.5+** and has **zero npm dependencies**. Everything runs with the Node standard library.
+PawsOff requires **Node.js 18+** and has **zero npm dependencies**. Everything runs with the Node standard library.
 
 ```bash
 git clone https://github.com/developerannaliese/pawsoff.git

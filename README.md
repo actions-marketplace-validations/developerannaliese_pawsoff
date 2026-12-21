@@ -20,7 +20,7 @@ pawsoff scan <file>     # shows what PII it finds
 pawsoff run claude      # runs Claude through the redacting gateway
 ```
 
-Requires **Node.js 22.5+** (uses built-in SQLite for the encrypted local vault).
+Requires **Node.js 18+**. The encrypted vault uses SQLite on Node 22.5+ and falls back to file-based storage on older versions. All other features work the same.
 
 ## PII detection
 
