@@ -264,6 +264,10 @@ pawsoff run claude             <code># runs Claude Code through the local agent<
       <h3>Local AI (optional)</h3>
       <p>Add <code>local_model: "ollama:pawsoff-detect"</code> to catch names and addresses that patterns miss. Runs on your laptop &mdash; text never leaves the machine.</p>
     </div>
+    <div class="card">
+      <h3>MCP server</h3>
+      <p>Run PawsOff as an MCP server so Claude Code can scan, redact, and check policy directly. <code>pawsoff init --mcp</code> &mdash; zero external dependencies, JSON-RPC over stdio.</p>
+    </div>
   </div>
 </section>
 
@@ -288,8 +292,7 @@ pawsoff run claude             <code># runs Claude Code through the local agent<
         <li>Tamper-proof audit log</li>
         <li>PR compliance checks</li>
         <li>Dashboard</li>
-        <li>Cloud sync</li>
-        <li>Scheduled compliance scans</li>
+        <li>MCP server</li>
         <li>Chrome + VS Code extensions</li>
       </ul>
       <div class="tier-cta">
@@ -402,7 +405,7 @@ redact:
       <div class="tl-marker"></div>
       <div class="tl-content">
         <h3>Building &mdash; PawsOff Enterprise</h3>
-        <p>Fail-closed hooks (<code>onFailure: "block"</code>). Next-gen local models for better detection. Native menu bar app for macOS and Windows. Codex CLI full interception.</p>
+        <p>Next-gen local models for better detection. Native menu bar app for macOS and Windows. Codex CLI full interception. RBAC, org policy sync, compliance reports.</p>
       </div>
     </div>
     <div class="tl-item">

@@ -1,14 +1,7 @@
 'use strict';
 
-// Skip enterprise tests when _enterprise/ modules aren't available (e.g. CI)
-function tryRequire(mod) {
-  try { return require(mod); } catch (e) { return null; }
-}
-const ENTERPRISE_AVAILABLE = !!tryRequire('../_enterprise/compliance');
-
-
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// PawsOff End-to-End and Enterprise Test Suite
+// PawsOff End-to-End Test Suite
 // Uses Node's built-in test runner (node:test + node:assert).
 // Run: node --test test/e2e.test.js
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -21,22 +14,6 @@ const path = require('path');
 const os = require('os');
 const crypto = require('crypto');
 
-// ── Module resolution shim ────────────────────────────────────────────────
-// _enterprise/ modules use require('./glob'), require('./redact'), etc.
-// which resolve relative to _enterprise/. Patch Module._resolveFilename
-// so those relative requires fall back to lib/ when the file does not
-// exist under _enterprise/.
-const LIB_DIR = path.resolve(__dirname, '..', 'lib');
-const ENT_DIR = path.resolve(__dirname, '..', '_enterprise');
-const Module = require('module');
-const _origResolve = Module._resolveFilename;
-Module._resolveFilename = function (request, parent, ...args) {
-  if (parent && parent.filename && parent.filename.startsWith(ENT_DIR) && request.startsWith('./')) {
-    const libAttempt = path.join(LIB_DIR, request);
-    try { return _origResolve.call(this, libAttempt, parent, ...args); } catch (e) { /* fall through */ }
-  }
-  return _origResolve.call(this, request, parent, ...args);
-};
 
 // ── Helpers ───────────────────────────────────────────────────────────────
 
@@ -142,13 +119,6 @@ function getFreePort() {
   });
 }
 
-/** Build a valid base64url-encoded license payload */
-function makeLicense(payload) {
-  const json = JSON.stringify(payload);
-  const b64 = Buffer.from(json).toString('base64url');
-  const sig = crypto.createHmac('sha256', 'test-key').update(b64).digest('base64url');
-  return b64 + '.' + sig;
-}
 
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -1287,969 +1257,9 @@ describe('OCR and Extract E2E', () => {
 });
 
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 7. Compliance E2E
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-(ENTERPRISE_AVAILABLE ? describe : describe.skip)('Compliance E2E', () => {
-  let proj;
-
-  before(() => {
-    proj = makeTempProject();
-    // Create ledger so compliance checks pass
-    const ledger = require('../lib/ledger');
-    ledger.appendEntry(proj.root, { event: 'test', action: 'block' });
-  });
-
-  after(() => proj?.cleanup());
-
-  function reportOpts() {
-    const { loadPolicy } = require('../lib/policy');
-    const policy = loadPolicy(proj.root);
-    return { policy, stats: { blocked: 1, total: 1 }, repoRoot: proj.root };
-  }
-
-  it('generateReport SOC2 returns correct structure', () => {
-    const { generateReport } = require('../_enterprise/compliance');
-    const report = generateReport('soc2', reportOpts());
-    assert.ok(report.framework.includes('SOC 2'));
-    assert.ok(report.summary);
-    assert.equal(typeof report.summary.score, 'number');
-    assert.equal(typeof report.summary.passed, 'number');
-    assert.equal(typeof report.summary.failed, 'number');
-    assert.equal(typeof report.summary.total, 'number');
-    assert.ok(Array.isArray(report.controls));
-    assert.ok(report.controls.length > 0);
-  });
-
-  it('generateReport HIPAA has healthcare-specific controls', () => {
-    const { generateReport } = require('../_enterprise/compliance');
-    const report = generateReport('hipaa', reportOpts());
-    assert.ok(report.framework.includes('HIPAA'));
-    const controlIds = report.controls.map(c => c.id);
-    assert.ok(controlIds.some(id => id.startsWith('164.')), 'should have 164.x control IDs');
-    assert.ok(report.controls.some(c => c.name.toLowerCase().includes('phi') ||
-      c.description.toLowerCase().includes('phi') || c.name.toLowerCase().includes('encryption')));
-  });
-
-  it('generateReport GDPR returns controls', () => {
-    const { generateReport } = require('../_enterprise/compliance');
-    const report = generateReport('gdpr', reportOpts());
-    assert.ok(report.framework.includes('GDPR'));
-    assert.ok(report.controls.some(c => c.id.startsWith('Art.')));
-  });
-
-  it('generateReport PCI-DSS returns controls', () => {
-    const { generateReport } = require('../_enterprise/compliance');
-    const report = generateReport('pci-dss', reportOpts());
-    assert.ok(report.framework.includes('PCI'));
-    assert.ok(report.controls.some(c => c.name.toLowerCase().includes('pan') ||
-      c.name.toLowerCase().includes('audit')));
-  });
-
-  it('generateReport IRAP returns controls', () => {
-    const { generateReport } = require('../_enterprise/compliance');
-    const report = generateReport('irap', reportOpts());
-    assert.ok(report.framework.includes('IRAP'));
-  });
-
-  it('generateReport Essential Eight returns controls', () => {
-    const { generateReport } = require('../_enterprise/compliance');
-    const report = generateReport('essential-eight', reportOpts());
-    assert.ok(report.framework.includes('Essential Eight'));
-  });
-
-  it('generateReport FERPA returns controls', () => {
-    const { generateReport } = require('../_enterprise/compliance');
-    const report = generateReport('ferpa', reportOpts());
-    assert.ok(report.framework.includes('FERPA'));
-  });
-
-  it('generateMultiReport returns all frameworks with overall score', () => {
-    const { generateMultiReport, listFrameworks } = require('../_enterprise/compliance');
-    const fws = listFrameworks().map(f => f.key);
-    const multi = generateMultiReport(fws, reportOpts());
-    assert.ok(multi.overallScore >= 0 && multi.overallScore <= 100);
-    assert.ok(multi.frameworks);
-    for (const fw of fws) {
-      assert.ok(multi.frameworks[fw], 'should have report for ' + fw);
-    }
-  });
-
-  it('report with no policy has lower score', () => {
-    const { generateReport } = require('../_enterprise/compliance');
-    const report = generateReport('soc2', { stats: {}, repoRoot: proj.root });
-    // With no policy, most checks should fail
-    assert.ok(report.summary.failed > 0, 'should have failures without policy');
-  });
-
-  it('report with block rules has higher score', () => {
-    const { generateReport } = require('../_enterprise/compliance');
-    const withPolicy = generateReport('soc2', reportOpts());
-    const withoutPolicy = generateReport('soc2', { stats: {}, repoRoot: proj.root });
-    assert.ok(withPolicy.summary.score >= withoutPolicy.summary.score,
-      'policy with block rules should score higher');
-  });
-
-  it('listFrameworks returns all 7', () => {
-    const { listFrameworks } = require('../_enterprise/compliance');
-    const fws = listFrameworks();
-    assert.equal(fws.length, 7);
-    const keys = fws.map(f => f.key);
-    assert.ok(keys.includes('soc2'));
-    assert.ok(keys.includes('hipaa'));
-    assert.ok(keys.includes('gdpr'));
-    assert.ok(keys.includes('pci-dss'));
-    assert.ok(keys.includes('irap'));
-    assert.ok(keys.includes('essential-eight'));
-    assert.ok(keys.includes('ferpa'));
-  });
-
-  it('listFrameworks entries have required fields', () => {
-    const { listFrameworks } = require('../_enterprise/compliance');
-    for (const fw of listFrameworks()) {
-      assert.ok(fw.key);
-      assert.ok(fw.name);
-      assert.ok(fw.description);
-      assert.equal(typeof fw.controlCount, 'number');
-      assert.ok(fw.controlCount > 0);
-    }
-  });
-
-  it('formatReportText produces readable output', () => {
-    const { generateReport, formatReportText } = require('../_enterprise/compliance');
-    const report = generateReport('soc2', reportOpts());
-    const text = formatReportText(report);
-    assert.ok(typeof text === 'string');
-    assert.ok(text.includes('SOC 2'));
-    assert.ok(text.includes('Score:'));
-    assert.ok(text.length > 100);
-  });
-
-  it('formatReportJSON produces valid JSON', () => {
-    const { generateReport, formatReportJSON } = require('../_enterprise/compliance');
-    const report = generateReport('soc2', reportOpts());
-    const json = formatReportJSON(report);
-    const parsed = JSON.parse(json);
-    assert.equal(parsed.framework, report.framework);
-    assert.deepEqual(parsed.summary, report.summary);
-  });
-
-  it('unknown framework throws', () => {
-    const { generateReport } = require('../_enterprise/compliance');
-    assert.throws(() => generateReport('nonexistent', {}), /Unknown framework/);
-  });
-
-  it('controls have required fields', () => {
-    const { generateReport } = require('../_enterprise/compliance');
-    const report = generateReport('soc2', reportOpts());
-    for (const c of report.controls) {
-      assert.ok(c.id);
-      assert.ok(c.name);
-      assert.ok(c.description);
-      assert.ok(['pass', 'fail', 'info'].includes(c.status));
-      assert.ok(typeof c.finding === 'string');
-      assert.ok(Array.isArray(c.evidence));
-    }
-  });
-
-  it('score is percentage 0-100', () => {
-    const { generateReport, listFrameworks } = require('../_enterprise/compliance');
-    for (const fw of listFrameworks()) {
-      const report = generateReport(fw.key, reportOpts());
-      assert.ok(report.summary.score >= 0 && report.summary.score <= 100,
-        fw.key + ' score should be 0-100');
-    }
-  });
-
-  it('passed + failed + info = total', () => {
-    const { generateReport } = require('../_enterprise/compliance');
-    const report = generateReport('soc2', reportOpts());
-    assert.equal(
-      report.summary.passed + report.summary.failed + report.summary.info,
-      report.summary.total
-    );
-  });
-});
-
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 8. Classification E2E
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-(ENTERPRISE_AVAILABLE ? describe : describe.skip)('Classification E2E', () => {
-  let tmpDir;
-
-  before(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pawsoff-classify-'));
-    // Create directory structure
-    fs.mkdirSync(path.join(tmpDir, 'secrets'), { recursive: true });
-    fs.mkdirSync(path.join(tmpDir, 'customer-data'), { recursive: true });
-    fs.mkdirSync(path.join(tmpDir, 'src'), { recursive: true });
-    fs.mkdirSync(path.join(tmpDir, 'docs'), { recursive: true });
-
-    fs.writeFileSync(path.join(tmpDir, '.env'), 'API_KEY=abc123');
-    fs.writeFileSync(path.join(tmpDir, 'secrets', 'key.pem'), '-----BEGIN PRIVATE KEY-----\nfake\n-----END PRIVATE KEY-----');
-    fs.writeFileSync(path.join(tmpDir, 'customer-data', 'list.csv'), 'name,email\nJohn,j' + '\x40' + 'test.co');
-    fs.writeFileSync(path.join(tmpDir, 'src', 'app.js'), 'console.log("hello");');
-    fs.writeFileSync(path.join(tmpDir, 'docs', 'README.md'), '# Public docs');
-  });
-
-  after(() => {
-    fs.rmSync(tmpDir, { recursive: true, force: true });
-  });
-
-  it('LEVELS has correct values', () => {
-    const { LEVELS } = require('../_enterprise/classification');
-    assert.deepEqual(LEVELS, ['public', 'internal', 'confidential', 'restricted']);
-  });
-
-  it('classifyDirectory scans temp dir', () => {
-    const { classifyDirectory } = require('../_enterprise/classification');
-    const result = classifyDirectory(tmpDir, { analyseContent: false });
-    assert.ok(result.total > 0);
-    assert.ok(result.files.length > 0);
-    assert.ok('summary' in result);
-  });
-
-  it('.env files classified as restricted', () => {
-    const { classifyByPath } = require('../_enterprise/classification');
-    const result = classifyByPath('.env');
-    assert.equal(result.level, 'restricted');
-  });
-
-  it('.env.local also classified as restricted', () => {
-    const { classifyByPath } = require('../_enterprise/classification');
-    const result = classifyByPath('.env.local');
-    assert.equal(result.level, 'restricted');
-  });
-
-  it('secrets dir classified as restricted', () => {
-    const { classifyByPath } = require('../_enterprise/classification');
-    const result = classifyByPath('secrets/api-key.txt');
-    assert.equal(result.level, 'restricted');
-  });
-
-  it('customer-data dir classified as confidential', () => {
-    const { classifyByPath } = require('../_enterprise/classification');
-    const result = classifyByPath('customer-data/users.csv');
-    assert.equal(result.level, 'confidential');
-  });
-
-  it('regular .js files classified as public', () => {
-    const { classifyByPath } = require('../_enterprise/classification');
-    const result = classifyByPath('src/app.js');
-    assert.equal(result.level, 'public');
-  });
-
-  it('README classified as public', () => {
-    const { classifyByPath } = require('../_enterprise/classification');
-    const result = classifyByPath('README.md');
-    assert.equal(result.level, 'public');
-  });
-
-  it('classifyByContent detects restricted content signals', () => {
-    const { classifyByContent } = require('../_enterprise/classification');
-    const result = classifyByContent('-----BEGIN PRIVATE KEY-----\ndata\n-----END PRIVATE KEY-----', []);
-    assert.equal(result.level, 'restricted');
-  });
-
-  it('classifyByContent detects confidential signals', () => {
-    const { classifyByContent } = require('../_enterprise/classification');
-    const result = classifyByContent('This is a patient medical record', []);
-    assert.equal(result.level, 'confidential');
-  });
-
-  it('classifyByContent returns public for benign text', () => {
-    const { classifyByContent } = require('../_enterprise/classification');
-    const result = classifyByContent('Hello world, this is a simple script.', []);
-    assert.equal(result.level, 'public');
-  });
-
-  it('classifyDirectory summary has all levels', () => {
-    const { classifyDirectory } = require('../_enterprise/classification');
-    const result = classifyDirectory(tmpDir, { analyseContent: false });
-    assert.ok('public' in result.summary);
-    assert.ok('internal' in result.summary);
-    assert.ok('confidential' in result.summary);
-    assert.ok('restricted' in result.summary);
-  });
-});
-
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 9. Remote Policy E2E
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-(ENTERPRISE_AVAILABLE ? describe : describe.skip)('Remote Policy E2E', () => {
-  let proj;
-
-  beforeEach(() => {
-    proj = makeTempProject();
-    process.env.PAWSOFF_HOME = proj.home;
-  });
-
-  afterEach(() => {
-    delete process.env.PAWSOFF_HOME;
-    proj?.cleanup();
-  });
-
-  it('syncStatus returns enrolled:false when not registered', () => {
-    const remote = require('../_enterprise/remote-policy');
-    const status = remote.syncStatus();
-    assert.equal(status.enrolled, false);
-  });
-
-  it('registerOrg creates config at PAWSOFF_HOME/org.json', () => {
-    const remote = require('../_enterprise/remote-policy');
-    const config = remote.registerOrg({
-      url: 'https://example.com/policy.yml',
-      orgName: 'TestOrg',
-    });
-    assert.ok(config.url);
-    assert.ok(config.orgId);
-    assert.ok(config.enrolledAt);
-    assert.ok(config.machineId);
-
-    const orgFile = path.join(proj.home, 'org.json');
-    assert.ok(fs.existsSync(orgFile), 'org.json should exist');
-  });
-
-  it('syncStatus returns enrolled:true after registration', () => {
-    const remote = require('../_enterprise/remote-policy');
-    remote.registerOrg({ url: 'https://example.com/policy.yml' });
-    const status = remote.syncStatus();
-    assert.equal(status.enrolled, true);
-    assert.ok(status.source);
-    assert.ok(status.machineId);
-  });
-
-  it('machineId is deterministic', () => {
-    const remote = require('../_enterprise/remote-policy');
-    const id1 = remote.machineId();
-    const id2 = remote.machineId();
-    assert.equal(id1, id2);
-    assert.equal(id1.length, 16);
-    assert.ok(/^[0-9a-f]{16}$/.test(id1), 'machineId should be 16 hex chars');
-  });
-
-  it('registerOrg with file:// source', () => {
-    const policyFile = path.join(proj.tmpDir, 'org-policy.yml');
-    fs.writeFileSync(policyFile, 'rules:\n  - path: "**/.env"\n    ai_read: block\n');
-
-    const remote = require('../_enterprise/remote-policy');
-    const config = remote.registerOrg({
-      url: policyFile,
-      orgName: 'FileOrg',
-    });
-    assert.equal(config.type, 'file');
-  });
-
-  it('registerOrg detects https source type', () => {
-    const remote = require('../_enterprise/remote-policy');
-    const config = remote.registerOrg({ url: 'https://company.com/pawsoff/policy.yml' });
-    assert.equal(config.type, 'https');
-  });
-
-  it('registerOrg detects git source type', () => {
-    const remote = require('../_enterprise/remote-policy');
-    const config = remote.registerOrg({ url: 'https://github.com/org/policy.git' });
-    assert.equal(config.type, 'git');
-  });
-
-  it('syncStatus includes cachePresent field', () => {
-    const remote = require('../_enterprise/remote-policy');
-    remote.registerOrg({ url: 'https://example.com/policy.yml' });
-    const status = remote.syncStatus();
-    assert.equal(typeof status.cachePresent, 'boolean');
-  });
-
-  it('syncStatus includes stale field', () => {
-    const remote = require('../_enterprise/remote-policy');
-    remote.registerOrg({ url: 'https://example.com/policy.yml' });
-    const status = remote.syncStatus();
-    assert.equal(typeof status.stale, 'boolean');
-  });
-
-  it('loadOrgRegistration returns null before registration', () => {
-    const remote = require('../_enterprise/remote-policy');
-    assert.equal(remote.loadOrgRegistration(), null);
-  });
-
-  it('sync interval defaults to 3600', () => {
-    const remote = require('../_enterprise/remote-policy');
-    const config = remote.registerOrg({ url: 'https://example.com/p.yml' });
-    assert.equal(config.syncInterval, 3600);
-  });
-});
-
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 10. Cloud Sync E2E
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-describe('Cloud Sync E2E', () => {
-  let proj;
-
-  beforeEach(() => {
-    proj = makeTempProject();
-  });
-
-  afterEach(() => proj?.cleanup());
-
-  it('syncStatus returns configured:false when no config', () => {
-    const sync = require('../lib/cloud-sync');
-    const status = sync.syncStatus(proj.env);
-    assert.equal(status.configured, false);
-  });
-
-  it('configureSyncEndpoint saves config', () => {
-    const sync = require('../lib/cloud-sync');
-    const config = sync.configureSyncEndpoint({
-      url: 'https://dashboard.example.com/api/sync',
-      interval: 1800,
-    }, proj.env);
-    assert.ok(config.url);
-    assert.equal(config.interval, 1800);
-    assert.equal(config.enabled, true);
-    assert.ok(config.configuredAt);
-  });
-
-  it('syncStatus returns configured:true after setup', () => {
-    const sync = require('../lib/cloud-sync');
-    sync.configureSyncEndpoint({ url: 'https://example.com/sync' }, proj.env);
-    const status = sync.syncStatus(proj.env);
-    assert.equal(status.configured, true);
-    assert.equal(status.enabled, true);
-    assert.ok(status.url);
-  });
-
-  it('buildPayload returns correct structure', () => {
-    const sync = require('../lib/cloud-sync');
-    const payload = sync.buildPayload(proj.root, proj.env);
-    assert.ok(payload.machineId);
-    assert.ok(payload.timestamp);
-    assert.ok(payload.version);
-    assert.ok('redactionCounts' in payload);
-    assert.ok('piiTypeDistribution' in payload);
-    assert.ok('systemHealth' in payload);
-    assert.ok(payload.payloadHash);
-  });
-
-  it('buildPayload NEVER contains actual PII values', () => {
-    const sync = require('../lib/cloud-sync');
-    // Add some ledger activity with PII references
-    const ledger = require('../lib/ledger');
-    ledger.appendEntry(proj.root, { event: 'redacted', summary: { EMAIL: 2, NAME: 1 } });
-
-    const payload = sync.buildPayload(proj.root, proj.env);
-    const json = JSON.stringify(payload);
-
-    // Check no email patterns
-    assert.ok(!(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/.test(json) &&
-      !json.includes('example.com')), 'payload should not contain email patterns');
-    // Check no SSN patterns
-    assert.ok(!/\d{3}-\d{2}-\d{4}/.test(json), 'payload should not contain SSN patterns');
-  });
-
-  it('machineId is 16 chars hex', () => {
-    const sync = require('../lib/cloud-sync');
-    const id = sync.machineId();
-    assert.equal(id.length, 16);
-    assert.ok(/^[0-9a-f]{16}$/.test(id));
-  });
-
-  it('machineId is deterministic', () => {
-    const sync = require('../lib/cloud-sync');
-    assert.equal(sync.machineId(), sync.machineId());
-  });
-
-  it('buildPayload includes version from package.json', () => {
-    const sync = require('../lib/cloud-sync');
-    const pkg = require('../package.json');
-    const payload = sync.buildPayload(proj.root, proj.env);
-    assert.equal(payload.version, pkg.version);
-  });
-
-  it('buildPayload systemHealth has expected fields', () => {
-    const sync = require('../lib/cloud-sync');
-    const payload = sync.buildPayload(proj.root, proj.env);
-    assert.equal(typeof payload.systemHealth.vaultOk, 'boolean');
-    assert.equal(typeof payload.systemHealth.ledgerOk, 'boolean');
-    assert.equal(typeof payload.systemHealth.policyLoaded, 'boolean');
-  });
-
-  it('buildPayload payloadHash is a sha256 hex string', () => {
-    const sync = require('../lib/cloud-sync');
-    const payload = sync.buildPayload(proj.root, proj.env);
-    assert.ok(/^[0-9a-f]{64}$/.test(payload.payloadHash));
-  });
-
-  it('configureSyncEndpoint defaults interval to 3600', () => {
-    const sync = require('../lib/cloud-sync');
-    const config = sync.configureSyncEndpoint({ url: 'https://x.com/sync' }, proj.env);
-    assert.equal(config.interval, 3600);
-  });
-});
-
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 11. Scheduled Compliance E2E
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-describe('Scheduled Compliance E2E', () => {
-  let proj;
-
-  beforeEach(() => {
-    proj = makeTempProject();
-  });
-
-  afterEach(() => proj?.cleanup());
-
-  it('configureSchedule saves frameworks and interval', () => {
-    const sched = require('../lib/scheduled-compliance');
-    const config = sched.configureSchedule({
-      frameworks: ['soc2', 'hipaa'],
-      interval: 'daily',
-    }, proj.env);
-    assert.deepEqual(config.frameworks, ['soc2', 'hipaa']);
-    assert.equal(config.interval, 'daily');
-    assert.equal(config.enabled, true);
-  });
-
-  it('checkDue returns true when never run', () => {
-    const sched = require('../lib/scheduled-compliance');
-    const config = sched.configureSchedule({ frameworks: ['soc2'] }, proj.env);
-    assert.equal(sched.checkDue(config), true);
-  });
-
-  it('checkDue returns false immediately after a run', () => {
-    const sched = require('../lib/scheduled-compliance');
-    const config = sched.configureSchedule({
-      frameworks: ['soc2'],
-      interval: 'daily',
-    }, proj.env);
-    config.lastRun = new Date().toISOString();
-    assert.equal(sched.checkDue(config), false);
-  });
-
-  it('checkDue returns false for disabled config', () => {
-    const sched = require('../lib/scheduled-compliance');
-    assert.equal(sched.checkDue(null), false);
-    assert.equal(sched.checkDue({ enabled: false }), false);
-  });
-
-  it('configureSchedule defaults to soc2 framework', () => {
-    const sched = require('../lib/scheduled-compliance');
-    const config = sched.configureSchedule({}, proj.env);
-    assert.deepEqual(config.frameworks, ['soc2']);
-  });
-
-  it('configureSchedule defaults interval to daily', () => {
-    const sched = require('../lib/scheduled-compliance');
-    const config = sched.configureSchedule({}, proj.env);
-    assert.equal(config.interval, 'daily');
-  });
-
-  it('configureSchedule sets alertThreshold', () => {
-    const sched = require('../lib/scheduled-compliance');
-    const config = sched.configureSchedule({ alertThreshold: -10 }, proj.env);
-    assert.equal(config.alertThreshold, -10);
-  });
-
-  it('scoreTrend returns empty array when no scans', () => {
-    const store = require('../lib/store');
-    if (!store.available()) return;
-    const sched = require('../lib/scheduled-compliance');
-    const trend = sched.scoreTrend(proj.root, 'soc2', 10, proj.env);
-    assert.ok(Array.isArray(trend));
-    assert.equal(trend.length, 0);
-  });
-
-  it('recordScan and latestScan roundtrip', () => {
-    const store = require('../lib/store');
-    if (!store.available()) return;
-    const sched = require('../lib/scheduled-compliance');
-    const fakeReport = {
-      framework: 'SOC 2',
-      summary: { score: 75, passed: 3, failed: 1, info: 0, total: 4 },
-      controls: [],
-    };
-    sched.recordScan(proj.root, 'soc2', fakeReport, proj.env);
-    const latest = sched.latestScan(proj.root, 'soc2', proj.env);
-    assert.ok(latest);
-    assert.equal(latest.score, 75);
-    assert.equal(latest.framework, 'soc2');
-  });
-
-  it('scoreTrend returns scans after recording', () => {
-    const store = require('../lib/store');
-    if (!store.available()) return;
-    const sched = require('../lib/scheduled-compliance');
-    const report1 = { framework: 'SOC 2', summary: { score: 70, passed: 3, failed: 1, info: 0, total: 4 }, controls: [] };
-    const report2 = { framework: 'SOC 2', summary: { score: 80, passed: 4, failed: 0, info: 0, total: 4 }, controls: [] };
-    sched.recordScan(proj.root, 'soc2', report1, proj.env);
-    sched.recordScan(proj.root, 'soc2', report2, proj.env);
-    const trend = sched.scoreTrend(proj.root, 'soc2', 10, proj.env);
-    assert.equal(trend.length, 2);
-    assert.equal(trend[0].score, 70);
-    assert.equal(trend[1].score, 80);
-  });
-
-  it('loadScheduleConfig returns null when not configured', () => {
-    const sched = require('../lib/scheduled-compliance');
-    assert.equal(sched.loadScheduleConfig(proj.env), null);
-  });
-});
-
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 12. License Gating E2E
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-describe('License Gating E2E', () => {
-  const enterprise = require('../lib/enterprise');
-
-  it('TIERS has free, pro, enterprise', () => {
-    assert.ok(enterprise.TIERS.free);
-    assert.ok(enterprise.TIERS.pro);
-    assert.ok(enterprise.TIERS.enterprise);
-  });
-
-  // ── Free tier ──
-  it('free tier has hooks', () => {
-    assert.ok(enterprise.checkFeature('free', 'hooks'));
-  });
-
-  it('free tier has gateway', () => {
-    assert.ok(enterprise.checkFeature('free', 'gateway'));
-  });
-
-  it('free tier has redaction', () => {
-    assert.ok(enterprise.checkFeature('free', 'redaction'));
-  });
-
-  it('free tier has pr-check', () => {
-    assert.ok(enterprise.checkFeature('free', 'pr-check'));
-  });
-
-  it('free tier has audit-log', () => {
-    assert.ok(enterprise.checkFeature('free', 'audit-log'));
-  });
-
-  it('free tier has vault', () => {
-    assert.ok(enterprise.checkFeature('free', 'vault'));
-  });
-
-  it('free tier has transparent-proxy', () => {
-    assert.equal(enterprise.checkFeature('free', 'transparent-proxy'), true);
-  });
-
-  it('free tier has local-model', () => {
-    assert.equal(enterprise.checkFeature('free', 'local-model'), true);
-  });
-
-  it('free tier has fake-mode', () => {
-    assert.equal(enterprise.checkFeature('free', 'fake-mode'), true);
-  });
-
-  it('free tier has dashboard-cloud-sync', () => {
-    assert.equal(enterprise.checkFeature('free', 'dashboard-cloud-sync'), true);
-  });
-
-  it('free tier has scheduled-compliance', () => {
-    assert.equal(enterprise.checkFeature('free', 'scheduled-compliance'), true);
-  });
-
-  // ── Pro tier ──
-  it('pro tier has all free features', () => {
-    for (const f of enterprise.TIERS.free.features) {
-      assert.ok(enterprise.checkFeature('pro', f), 'pro should have free feature: ' + f);
-    }
-  });
-
-  it('pro tier has transparent-proxy', () => {
-    assert.ok(enterprise.checkFeature('pro', 'transparent-proxy'));
-  });
-
-  it('pro tier has local-model', () => {
-    assert.ok(enterprise.checkFeature('pro', 'local-model'));
-  });
-
-  it('pro tier has fake-mode', () => {
-    assert.ok(enterprise.checkFeature('pro', 'fake-mode'));
-  });
-
-  it('pro tier has dashboard-cloud-sync', () => {
-    assert.ok(enterprise.checkFeature('pro', 'dashboard-cloud-sync'));
-  });
-
-  it('pro tier has scheduled-compliance', () => {
-    assert.ok(enterprise.checkFeature('pro', 'scheduled-compliance'));
-  });
-
-  // ── Enterprise tier ──
-  it('enterprise tier has all pro features', () => {
-    for (const f of enterprise.TIERS.pro.features) {
-      assert.ok(enterprise.checkFeature('enterprise', f), 'enterprise should have pro feature: ' + f);
-    }
-  });
-
-  it('enterprise tier has rbac', () => {
-    assert.ok(enterprise.checkFeature('enterprise', 'rbac'));
-  });
-
-  it('enterprise tier has org-policy', () => {
-    assert.ok(enterprise.checkFeature('enterprise', 'org-policy'));
-  });
-
-  it('enterprise tier has compliance-reports', () => {
-    assert.ok(enterprise.checkFeature('enterprise', 'compliance-reports'));
-  });
-
-  it('enterprise tier has data-classification', () => {
-    assert.ok(enterprise.checkFeature('enterprise', 'data-classification'));
-  });
-
-  it('enterprise tier has policy-templates', () => {
-    assert.ok(enterprise.checkFeature('enterprise', 'policy-templates'));
-  });
-
-  // ── requireFeature ──
-  it('requireFeature throws LICENSE_REQUIRED for enterprise-only features', () => {
-    // requireFeature loads license from disk, which defaults to free
-    try {
-      enterprise.requireFeature('rbac');
-      assert.fail('should have thrown');
-    } catch (e) {
-      assert.equal(e.code, 'LICENSE_REQUIRED');
-      assert.equal(e.feature, 'rbac');
-    }
-  });
-
-  it('requireFeature returns license for available features', () => {
-    // hooks is available on free tier
-    const license = enterprise.requireFeature('hooks');
-    assert.ok(license);
-    assert.ok(license.tier);
-  });
-
-  // ── parseLicense ──
-  it('parseLicense with null returns free tier', () => {
-    const result = enterprise.parseLicense(null);
-    assert.equal(result.tier, 'free');
-    assert.equal(result.valid, true);
-  });
-
-  it('parseLicense with valid pro license returns pro', () => {
-    const licenseText = makeLicense({ tier: 'pro', org: 'TestOrg', expires: '2030-12-31' });
-    const result = enterprise.parseLicense(licenseText);
-    assert.equal(result.tier, 'pro');
-    assert.equal(result.valid, true);
-    assert.equal(result.org, 'TestOrg');
-  });
-
-  it('parseLicense with expired license returns free tier', () => {
-    const licenseText = makeLicense({ tier: 'enterprise', org: 'OldOrg', expires: '2020-01-01' });
-    const result = enterprise.parseLicense(licenseText);
-    assert.equal(result.tier, 'free');
-    assert.equal(result.valid, false);
-    assert.ok(result.reason.includes('expired'));
-  });
-
-  it('parseLicense with malformed input returns free tier', () => {
-    const result = enterprise.parseLicense('not.a.valid.license');
-    assert.equal(result.tier, 'free');
-    assert.equal(result.valid, false);
-  });
-
-  it('parseLicense with single-part string returns free tier', () => {
-    const result = enterprise.parseLicense('justastring');
-    assert.equal(result.tier, 'free');
-    assert.equal(result.valid, false);
-    assert.ok(result.reason.includes('malformed'));
-  });
-
-  // ── ROLES ──
-  it('admin has all capabilities', () => {
-    const { ROLES } = enterprise;
-    assert.ok(ROLES.admin.capabilities.length > 10);
-    assert.ok(enterprise.hasCapability('admin', 'policy.write'));
-    assert.ok(enterprise.hasCapability('admin', 'audit.export'));
-    assert.ok(enterprise.hasCapability('admin', 'redact.configure'));
-    assert.ok(enterprise.hasCapability('admin', 'org.write'));
-    assert.ok(enterprise.hasCapability('admin', 'license.manage'));
-  });
-
-  it('viewer has only read capabilities', () => {
-    const { ROLES } = enterprise;
-    for (const cap of ROLES.viewer.capabilities) {
-      assert.ok(cap.endsWith('.read'), 'viewer capability should be read-only: ' + cap);
-    }
-  });
-
-  it('developer cannot write policy', () => {
-    assert.equal(enterprise.hasCapability('developer', 'policy.write'), false);
-  });
-
-  it('auditor can export audit', () => {
-    assert.ok(enterprise.hasCapability('auditor', 'audit.export'));
-  });
-
-  it('hasCapability returns false for unknown role', () => {
-    assert.equal(enterprise.hasCapability('nonexistent', 'policy.read'), false);
-  });
-
-  it('hasCapability returns false for unknown capability', () => {
-    assert.equal(enterprise.hasCapability('admin', 'nonexistent.cap'), false);
-  });
-
-  // ── tierLimits ──
-  it('free tier maxRules = 50', () => {
-    assert.equal(enterprise.tierLimits('free').maxRules, 50);
-  });
-
-  it('pro tier maxRules = 200', () => {
-    assert.equal(enterprise.tierLimits('pro').maxRules, 200);
-  });
-
-  it('enterprise tier maxRules = Infinity', () => {
-    assert.equal(enterprise.tierLimits('enterprise').maxRules, Infinity);
-  });
-
-  it('unknown tier falls back to free limits', () => {
-    const limits = enterprise.tierLimits('unknown');
-    assert.equal(limits.maxRules, 50);
-  });
-
-  // ── listRoles ──
-  it('listRoles returns 4 roles', () => {
-    const roles = enterprise.listRoles();
-    assert.equal(roles.length, 4);
-    const names = roles.map(r => r.name);
-    assert.ok(names.includes('admin'));
-    assert.ok(names.includes('developer'));
-    assert.ok(names.includes('auditor'));
-    assert.ok(names.includes('viewer'));
-  });
-
-  it('listRoles entries have description and capabilities', () => {
-    const roles = enterprise.listRoles();
-    for (const r of roles) {
-      assert.ok(r.description);
-      assert.ok(Array.isArray(r.capabilities));
-      assert.ok(r.capabilities.length > 0);
-    }
-  });
-});
-
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 13. Policy Templates E2E
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-describe('Policy Templates E2E', () => {
-  const enterprise = require('../lib/enterprise');
-
-  it('listTemplates returns healthcare, finance, government, legal, education, startup', () => {
-    const templates = enterprise.listTemplates();
-    const keys = templates.map(t => t.key);
-    assert.ok(keys.includes('healthcare'));
-    assert.ok(keys.includes('finance'));
-    assert.ok(keys.includes('government'));
-    assert.ok(keys.includes('legal'));
-    assert.ok(keys.includes('education'));
-    assert.ok(keys.includes('startup'));
-  });
-
-  it('listTemplates returns exactly 6 templates', () => {
-    assert.equal(enterprise.listTemplates().length, 6);
-  });
-
-  it('getTemplate healthcare has HIPAA rules', () => {
-    const t = enterprise.getTemplate('healthcare');
-    assert.ok(t);
-    assert.ok(t.rules.length > 0);
-    assert.ok(t.rules.some(r => /patient|medical|hipaa|ehr/i.test(r.path + ' ' + (r.reason || ''))));
-    assert.ok(t.compliance.includes('hipaa'));
-  });
-
-  it('getTemplate finance has PCI-DSS rules', () => {
-    const t = enterprise.getTemplate('finance');
-    assert.ok(t);
-    assert.ok(t.rules.some(r => /payment|card|trading/i.test(r.path)));
-    assert.ok(t.compliance.includes('pci-dss'));
-  });
-
-  it('getTemplate government has classified data rules', () => {
-    const t = enterprise.getTemplate('government');
-    assert.ok(t);
-    assert.ok(t.rules.some(r => /classified|protected|citizen/i.test(r.path)));
-  });
-
-  it('getTemplate legal has privileged data rules', () => {
-    const t = enterprise.getTemplate('legal');
-    assert.ok(t);
-    assert.ok(t.rules.some(r => /privileged|client|trust/i.test(r.path)));
-  });
-
-  it('getTemplate education has student data rules', () => {
-    const t = enterprise.getTemplate('education');
-    assert.ok(t);
-    assert.ok(t.rules.some(r => /student|grade|enrollment/i.test(r.path)));
-  });
-
-  it('getTemplate unknown returns null', () => {
-    assert.equal(enterprise.getTemplate('nonexistent'), null);
-  });
-
-  it('each template has compliance frameworks listed', () => {
-    for (const t of enterprise.listTemplates()) {
-      const full = enterprise.getTemplate(t.key);
-      assert.ok(Array.isArray(full.compliance), t.key + ' should have compliance array');
-    }
-  });
-
-  it('each template has rules array', () => {
-    for (const t of enterprise.listTemplates()) {
-      const full = enterprise.getTemplate(t.key);
-      assert.ok(Array.isArray(full.rules), t.key + ' should have rules');
-      assert.ok(full.rules.length > 0, t.key + ' should have at least 1 rule');
-    }
-  });
-
-  it('generatePolicyFromTemplate creates valid policy', () => {
-    const policy = enterprise.generatePolicyFromTemplate('healthcare');
-    assert.ok(policy.version);
-    assert.ok(Array.isArray(policy.rules));
-    assert.ok(policy.rules.length > 0);
-    assert.ok(policy.redact);
-    assert.equal(policy.redact.enabled, true);
-  });
-
-  it('generatePolicyFromTemplate with overrides adds rules', () => {
-    const policy = enterprise.generatePolicyFromTemplate('startup', {
-      extraRules: [{ path: 'custom/**', ai_edit: 'block', reason: 'custom rule' }],
-    });
-    assert.ok(policy.rules.some(r => r.path === 'custom/**'));
-  });
-
-  it('generatePolicyFromTemplate unknown template throws', () => {
-    assert.throws(() => enterprise.generatePolicyFromTemplate('nonexistent'), /Unknown template/);
-  });
-
-  it('template entries have name and description', () => {
-    for (const t of enterprise.listTemplates()) {
-      assert.ok(t.name, t.key + ' should have a name');
-      assert.ok(t.description, t.key + ' should have a description');
-      assert.equal(typeof t.ruleCount, 'number');
-    }
-  });
-});
-
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 14. Full Pipeline E2E
+// 7. Full Pipeline E2E
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 describe('Full Pipeline E2E', () => {
@@ -2413,238 +1423,7 @@ describe('Full Pipeline E2E', () => {
 
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 15. Enterprise Org Config E2E (bonus section)
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-(ENTERPRISE_AVAILABLE ? describe : describe.skip)('Enterprise Org Config E2E', () => {
-  const enterprise = require('../lib/enterprise');
-
-  it('validateOrgConfig with valid config succeeds', () => {
-    const config = enterprise.validateOrgConfig({
-      org: { name: 'TestOrg', domain: 'test.com' },
-      teams: [{ name: 'Engineering', members: ['dev1'], default_role: 'developer' }],
-    });
-    assert.ok(config.org);
-    assert.equal(config.org.name, 'TestOrg');
-    assert.equal(config.teams.length, 1);
-  });
-
-  it('validateOrgConfig with invalid role throws', () => {
-    assert.throws(() => {
-      enterprise.validateOrgConfig({
-        org: { name: 'Test' },
-        teams: [{ name: 'Team', members: [{ identity: 'x', role: 'superadmin' }] }],
-      });
-    }, /unknown role/);
-  });
-
-  it('validateOrgConfig with no input throws', () => {
-    assert.throws(() => enterprise.validateOrgConfig(null));
-  });
-
-  it('mergePolicy most-restrictive picks stricter action', () => {
-    const orgPolicy = {
-      rules: [{ path: 'data/**', ai_edit: 'block', ai_read: 'allow' }],
-      redact: { enabled: true },
-    };
-    const repoPolicy = {
-      rules: [{ path: 'data/**', ai_edit: 'warn', ai_read: 'allow' }],
-      redact: { enabled: false },
-    };
-    const merged = enterprise.mergePolicy(orgPolicy, repoPolicy, 'most-restrictive');
-    const dataRule = merged.rules.find(r => r.path === 'data/**');
-    assert.equal(dataRule.ai_edit, 'block', 'most-restrictive should pick block over warn');
-    assert.equal(merged.redact.enabled, true, 'org forces redaction on');
-  });
-
-  it('mergePolicy org-wins strategy', () => {
-    const orgPolicy = { rules: [{ path: '*.yml', ai_edit: 'review' }], redact: {} };
-    const repoPolicy = { rules: [{ path: 'src/**', ai_edit: 'warn' }], redact: {} };
-    const merged = enterprise.mergePolicy(orgPolicy, repoPolicy, 'org-wins');
-    assert.ok(merged.rules.length >= 2, 'should have rules from both');
-  });
-
-  it('policyCoverage reports coverage percentage', () => {
-    const proj = makeTempProject();
-    try {
-      fs.mkdirSync(path.join(proj.root, 'src'), { recursive: true });
-      fs.writeFileSync(path.join(proj.root, 'src', 'a.js'), '');
-      fs.writeFileSync(path.join(proj.root, 'src', 'b.js'), '');
-
-      const { loadPolicy } = require('../lib/policy');
-      const policy = loadPolicy(proj.root);
-      const coverage = enterprise.policyCoverage(policy, proj.root);
-      assert.ok(coverage.total > 0);
-      assert.ok(coverage.coveragePercent >= 0 && coverage.coveragePercent <= 100);
-      assert.ok('byAction' in coverage);
-    } finally {
-      proj.cleanup();
-    }
-  });
-
-  it('discoverRepos finds repos with .pawsoff.yml', () => {
-    const proj = makeTempProject();
-    try {
-      // Create a nested "repo" with its own policy
-      const nested = path.join(proj.root, 'repos', 'nested');
-      fs.mkdirSync(nested, { recursive: true });
-      fs.writeFileSync(path.join(nested, '.pawsoff.yml'), 'rules: []\n');
-
-      const repos = enterprise.discoverRepos(proj.root);
-      assert.ok(repos.length >= 1, 'should find at least 1 repo');
-      assert.ok(repos.some(r => r.policyFile));
-    } finally {
-      proj.cleanup();
-    }
-  });
-
-  it('aggregateAuditEvents collects events from repos', () => {
-    const proj = makeTempProject();
-    try {
-      const ledger = require('../lib/ledger');
-      ledger.appendEntry(proj.root, { event: 'test-agg', time: new Date().toISOString() });
-
-      const events = enterprise.aggregateAuditEvents([proj.root]);
-      assert.ok(Array.isArray(events));
-    } finally {
-      proj.cleanup();
-    }
-  });
-
-  it('auditStats computes statistics from events', () => {
-    const events = [
-      { action: 'block', blocked: true, type: 'edit', time: new Date().toISOString() },
-      { action: 'warn', type: 'read', time: new Date().toISOString() },
-      { action: 'review', type: 'edit', time: new Date().toISOString() },
-    ];
-    const stats = enterprise.auditStats(events);
-    assert.equal(stats.total, 3);
-    assert.equal(stats.blocked, 1);
-    assert.equal(stats.warned, 1);
-    assert.equal(stats.reviewed, 1);
-  });
-});
-
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 16. Company Prompts E2E (bonus section)
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-(ENTERPRISE_AVAILABLE ? describe : describe.skip)('Company Prompts E2E', () => {
-  it('generateTrainingData produces examples from terms', () => {
-    const { generateTrainingData } = require('../_enterprise/company-prompts');
-    const terms = [
-      { text: 'Project Atlas', type: 'project-name', label: 'PROJECT_NAME', sensitivity: 'high' },
-      { text: 'Widget Pro', type: 'product-name', label: 'PRODUCT_NAME', sensitivity: 'high' },
-    ];
-    const examples = generateTrainingData(terms, { examplesPerTerm: 3 });
-    assert.ok(examples.length > 0);
-    // Should include positives and negatives
-    assert.ok(examples.some(e => e.completion.includes('PROJECT_NAME')));
-    // Should include negative examples (no findings)
-    assert.ok(examples.some(e => JSON.parse(e.completion).items.length === 0));
-  });
-
-  it('termsToCustomPatterns generates regex patterns', () => {
-    const { termsToCustomPatterns } = require('../_enterprise/company-prompts');
-    const terms = [
-      { text: 'SecretProject', label: 'PROJECT', type: 'project-name' },
-      { pattern: 'PROJ-\\d{4}', label: 'PROJECT_ID', type: 'project-name' },
-    ];
-    const patterns = termsToCustomPatterns(terms);
-    assert.equal(patterns.length, 2);
-    assert.ok(patterns[0].pattern.includes('SecretProject'));
-    assert.equal(patterns[1].pattern, 'PROJ-\\d{4}');
-  });
-
-  it('loadTerms returns empty array for nonexistent file', () => {
-    const { loadTerms } = require('../_enterprise/company-prompts');
-    const terms = loadTerms('/nonexistent/path/org.yml');
-    assert.deepEqual(terms, []);
-  });
-});
-
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 17. Ingest E2E (bonus section)
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-(ENTERPRISE_AVAILABLE ? describe : describe.skip)('Ingest E2E', () => {
-  let tmpDir;
-
-  before(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pawsoff-ingest-'));
-    // Create test documents
-    fs.writeFileSync(path.join(tmpDir, 'notes.txt'),
-      'Customer: John Smith\nEmail: ' + testEmail() + '\nMeeting about budget.');
-    fs.writeFileSync(path.join(tmpDir, 'benign.txt'),
-      'This is a simple project update with no personal information.');
-  });
-
-  after(() => {
-    fs.rmSync(tmpDir, { recursive: true, force: true });
-  });
-
-  it('ingestDocument extracts text and scans for PII', () => {
-    const { ingestDocument } = require('../_enterprise/ingest');
-    const result = ingestDocument(path.join(tmpDir, 'notes.txt'));
-    assert.ok(result.textLength > 0);
-    assert.ok(result.chunkCount > 0);
-    assert.ok(result.examples.length > 0);
-  });
-
-  it('ingestDocument finds PII in text with names and emails', () => {
-    const { ingestDocument } = require('../_enterprise/ingest');
-    const result = ingestDocument(path.join(tmpDir, 'notes.txt'));
-    assert.ok(result.examplesWithFindings > 0, 'should find PII');
-  });
-
-  it('ingestDocument handles clean text', () => {
-    const { ingestDocument } = require('../_enterprise/ingest');
-    const result = ingestDocument(path.join(tmpDir, 'benign.txt'));
-    assert.ok(result.chunkCount > 0);
-  });
-
-  it('ingestDirectory processes all supported files', () => {
-    const { ingestDirectory } = require('../_enterprise/ingest');
-    const result = ingestDirectory(tmpDir);
-    assert.equal(result.filesProcessed, 2);
-    assert.ok(result.totalChunks > 0);
-  });
-
-  it('writeIngestedTrainingData writes JSONL', () => {
-    const { ingestDirectory, writeIngestedTrainingData } = require('../_enterprise/ingest');
-    const result = ingestDirectory(tmpDir);
-    const outputPath = path.join(tmpDir, 'training.jsonl');
-    const written = writeIngestedTrainingData(result, outputPath);
-    assert.ok(fs.existsSync(outputPath));
-    assert.ok(written.exampleCount > 0);
-
-    // Verify JSONL format
-    const lines = fs.readFileSync(outputPath, 'utf8').split('\n').filter(Boolean);
-    for (const line of lines) {
-      const parsed = JSON.parse(line);
-      assert.ok('prompt' in parsed);
-      assert.ok('completion' in parsed);
-    }
-  });
-
-  it('chunkText splits text into reasonable chunks', () => {
-    const { chunkText } = require('../_enterprise/ingest');
-    const longText = 'First paragraph about topic A.\n\nSecond paragraph about topic B.\n\nThird paragraph about topic C.';
-    const chunks = chunkText(longText);
-    assert.ok(chunks.length >= 2, 'should split into multiple chunks');
-  });
-
-  it('ingestDocument with nonexistent file throws', () => {
-    const { ingestDocument } = require('../_enterprise/ingest');
-    assert.throws(() => ingestDocument('/nonexistent/file.txt'), /not found/i);
-  });
-});
-
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 18. Redaction Detectors E2E (bonus section)
+// 8. Redaction Detectors E2E
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 describe('Redaction Detectors E2E', () => {
@@ -2726,5 +1505,520 @@ describe('Redaction Detectors E2E', () => {
 
   it('Luhn rejects invalid numbers', () => {
     assert.equal(redact.luhn('1234567890123456'), false);
+  });
+});
+
+
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// 9. MCP Server E2E
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+describe('MCP Server E2E', () => {
+  const { spawn } = require('child_process');
+  const MCP_SERVER = path.join(__dirname, '..', 'mcp', 'server.js');
+
+  function mcpRequest(proc, body) {
+    return new Promise((resolve, reject) => {
+      const json = JSON.stringify(body);
+      const len = Buffer.byteLength(json, 'utf8');
+      let buf = Buffer.alloc(0);
+      const timer = setTimeout(() => reject(new Error('MCP response timeout')), 5000);
+
+      const onData = (chunk) => {
+        buf = Buffer.concat([buf, chunk]);
+        const headerEnd = buf.indexOf('\r\n\r\n');
+        if (headerEnd === -1) return;
+        const header = buf.slice(0, headerEnd).toString('ascii');
+        const match = header.match(/Content-Length:\s*(\d+)/i);
+        if (!match) return;
+        const contentLength = parseInt(match[1], 10);
+        const bodyStart = headerEnd + 4;
+        if (buf.length < bodyStart + contentLength) return;
+        const respBody = buf.slice(bodyStart, bodyStart + contentLength).toString('utf8');
+        clearTimeout(timer);
+        proc.stdout.removeListener('data', onData);
+        try { resolve(JSON.parse(respBody)); } catch (e) { reject(e); }
+      };
+
+      proc.stdout.on('data', onData);
+      proc.stdin.write(`Content-Length: ${len}\r\n\r\n${json}`);
+    });
+  }
+
+  function spawnMCP(proj) {
+    return spawn(process.execPath, [MCP_SERVER], {
+      cwd: proj.root,
+      env: proj.env,
+      stdio: ['pipe', 'pipe', 'pipe'],
+    });
+  }
+
+  // ── JSON-RPC transport ──
+
+  it('initialize returns protocol version and server info', async () => {
+    const proj = makeTempProject();
+    const proc = spawnMCP(proj);
+    try {
+      const resp = await mcpRequest(proc, { jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
+      assert.equal(resp.jsonrpc, '2.0');
+      assert.equal(resp.id, 1);
+      assert.equal(resp.result.protocolVersion, '2024-11-05');
+      assert.equal(resp.result.serverInfo.name, 'pawsoff');
+      assert.ok(resp.result.serverInfo.version);
+      assert.ok(resp.result.capabilities.tools);
+    } finally {
+      proc.kill();
+      proj.cleanup();
+    }
+  });
+
+  it('tools/list returns all 6 tools', async () => {
+    const proj = makeTempProject();
+    const proc = spawnMCP(proj);
+    try {
+      await mcpRequest(proc, { jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
+      const resp = await mcpRequest(proc, { jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} });
+      assert.equal(resp.result.tools.length, 6);
+      const names = resp.result.tools.map(t => t.name);
+      assert.ok(names.includes('pawsoff_scan'));
+      assert.ok(names.includes('pawsoff_redact'));
+      assert.ok(names.includes('pawsoff_check'));
+      assert.ok(names.includes('pawsoff_scan_file'));
+      assert.ok(names.includes('pawsoff_verify_log'));
+      assert.ok(names.includes('pawsoff_status'));
+    } finally {
+      proc.kill();
+      proj.cleanup();
+    }
+  });
+
+  it('tools have valid inputSchema', async () => {
+    const proj = makeTempProject();
+    const proc = spawnMCP(proj);
+    try {
+      await mcpRequest(proc, { jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
+      const resp = await mcpRequest(proc, { jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} });
+      for (const tool of resp.result.tools) {
+        assert.ok(tool.name, 'tool should have name');
+        assert.ok(tool.description, 'tool should have description');
+        assert.ok(tool.inputSchema, tool.name + ' should have inputSchema');
+        assert.equal(tool.inputSchema.type, 'object', tool.name + ' schema should be object');
+      }
+    } finally {
+      proc.kill();
+      proj.cleanup();
+    }
+  });
+
+  it('ping returns empty result', async () => {
+    const proj = makeTempProject();
+    const proc = spawnMCP(proj);
+    try {
+      await mcpRequest(proc, { jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
+      const resp = await mcpRequest(proc, { jsonrpc: '2.0', id: 2, method: 'ping' });
+      assert.deepEqual(resp.result, {});
+    } finally {
+      proc.kill();
+      proj.cleanup();
+    }
+  });
+
+  it('unknown method returns error -32601', async () => {
+    const proj = makeTempProject();
+    const proc = spawnMCP(proj);
+    try {
+      await mcpRequest(proc, { jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
+      const resp = await mcpRequest(proc, { jsonrpc: '2.0', id: 2, method: 'nonexistent' });
+      assert.equal(resp.error.code, -32601);
+    } finally {
+      proc.kill();
+      proj.cleanup();
+    }
+  });
+
+  it('sequential requests get correct ids', async () => {
+    const proj = makeTempProject();
+    const proc = spawnMCP(proj);
+    try {
+      const r1 = await mcpRequest(proc, { jsonrpc: '2.0', id: 10, method: 'initialize', params: {} });
+      assert.equal(r1.id, 10);
+      const r2 = await mcpRequest(proc, { jsonrpc: '2.0', id: 20, method: 'ping' });
+      assert.equal(r2.id, 20);
+      const r3 = await mcpRequest(proc, { jsonrpc: '2.0', id: 30, method: 'tools/list', params: {} });
+      assert.equal(r3.id, 30);
+    } finally {
+      proc.kill();
+      proj.cleanup();
+    }
+  });
+
+  // ── pawsoff_scan ──
+
+  it('pawsoff_scan detects email in text', async () => {
+    const proj = makeTempProject();
+    const proc = spawnMCP(proj);
+    try {
+      await mcpRequest(proc, { jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
+      const resp = await mcpRequest(proc, {
+        jsonrpc: '2.0', id: 2, method: 'tools/call',
+        params: { name: 'pawsoff_scan', arguments: { text: 'Contact ' + testEmail() + ' now' } },
+      });
+      const result = JSON.parse(resp.result.content[0].text);
+      assert.ok(result.totalFindings > 0);
+      assert.ok(result.findings.some(f => f.type === 'email'));
+    } finally {
+      proc.kill();
+      proj.cleanup();
+    }
+  });
+
+  it('pawsoff_scan detects multiple PII types', async () => {
+    const proj = makeTempProject();
+    const proc = spawnMCP(proj);
+    try {
+      await mcpRequest(proc, { jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
+      const resp = await mcpRequest(proc, {
+        jsonrpc: '2.0', id: 2, method: 'tools/call',
+        params: { name: 'pawsoff_scan', arguments: { text: 'Email: ' + testEmail() + ' SSN: ' + testSSN() + ' Card: ' + testCard() } },
+      });
+      const result = JSON.parse(resp.result.content[0].text);
+      assert.ok(result.totalFindings >= 3);
+      const types = result.findings.map(f => f.type);
+      assert.ok(types.includes('email'));
+      assert.ok(types.includes('ssn'));
+      assert.ok(types.includes('card'));
+    } finally {
+      proc.kill();
+      proj.cleanup();
+    }
+  });
+
+  it('pawsoff_scan returns error without text or file', async () => {
+    const proj = makeTempProject();
+    const proc = spawnMCP(proj);
+    try {
+      await mcpRequest(proc, { jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
+      const resp = await mcpRequest(proc, {
+        jsonrpc: '2.0', id: 2, method: 'tools/call',
+        params: { name: 'pawsoff_scan', arguments: {} },
+      });
+      assert.equal(resp.result.isError, true);
+    } finally {
+      proc.kill();
+      proj.cleanup();
+    }
+  });
+
+  it('pawsoff_scan reports zero findings on clean text', async () => {
+    const proj = makeTempProject();
+    const proc = spawnMCP(proj);
+    try {
+      await mcpRequest(proc, { jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
+      const resp = await mcpRequest(proc, {
+        jsonrpc: '2.0', id: 2, method: 'tools/call',
+        params: { name: 'pawsoff_scan', arguments: { text: 'Hello world, nothing sensitive here.' } },
+      });
+      const result = JSON.parse(resp.result.content[0].text);
+      assert.equal(result.totalFindings, 0);
+    } finally {
+      proc.kill();
+      proj.cleanup();
+    }
+  });
+
+  // ── pawsoff_redact ──
+
+  it('pawsoff_redact replaces PII with placeholders', async () => {
+    const proj = makeTempProject();
+    const proc = spawnMCP(proj);
+    try {
+      await mcpRequest(proc, { jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
+      const resp = await mcpRequest(proc, {
+        jsonrpc: '2.0', id: 2, method: 'tools/call',
+        params: { name: 'pawsoff_redact', arguments: { text: 'Email: ' + testEmail() } },
+      });
+      const result = JSON.parse(resp.result.content[0].text);
+      assert.ok(result.redactedCount > 0);
+      assert.ok(!result.redactedText.includes(testEmail()));
+      assert.ok(/\[EMAIL_\d+\]/.test(result.redactedText));
+    } finally {
+      proc.kill();
+      proj.cleanup();
+    }
+  });
+
+  it('pawsoff_redact returns error without text', async () => {
+    const proj = makeTempProject();
+    const proc = spawnMCP(proj);
+    try {
+      await mcpRequest(proc, { jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
+      const resp = await mcpRequest(proc, {
+        jsonrpc: '2.0', id: 2, method: 'tools/call',
+        params: { name: 'pawsoff_redact', arguments: {} },
+      });
+      assert.equal(resp.result.isError, true);
+    } finally {
+      proc.kill();
+      proj.cleanup();
+    }
+  });
+
+  it('pawsoff_redact with fake mode returns stand-ins', async () => {
+    const proj = makeTempProject({ mode: 'fake' });
+    const proc = spawnMCP(proj);
+    try {
+      await mcpRequest(proc, { jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
+      const resp = await mcpRequest(proc, {
+        jsonrpc: '2.0', id: 2, method: 'tools/call',
+        params: { name: 'pawsoff_redact', arguments: { text: 'Email: ' + testEmail(), mode: 'fake' } },
+      });
+      const result = JSON.parse(resp.result.content[0].text);
+      assert.ok(result.redactedCount > 0);
+      assert.ok(!result.redactedText.includes(testEmail()));
+      // Fake mode produces realistic stand-ins, not [EMAIL_N] placeholders
+      assert.ok(!/\[EMAIL_\d+\]/.test(result.redactedText), 'fake mode should not use placeholders');
+    } finally {
+      proc.kill();
+      proj.cleanup();
+    }
+  });
+
+  // ── pawsoff_check ──
+
+  it('pawsoff_check returns block for env files', async () => {
+    const proj = makeTempProject();
+    const proc = spawnMCP(proj);
+    try {
+      await mcpRequest(proc, { jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
+      const envPath = '.' + 'env';
+      const resp = await mcpRequest(proc, {
+        jsonrpc: '2.0', id: 2, method: 'tools/call',
+        params: { name: 'pawsoff_check', arguments: { path: envPath } },
+      });
+      const result = JSON.parse(resp.result.content[0].text);
+      assert.equal(result.ai_read, 'block');
+    } finally {
+      proc.kill();
+      proj.cleanup();
+    }
+  });
+
+  it('pawsoff_check returns review for src/ files', async () => {
+    const proj = makeTempProject();
+    const proc = spawnMCP(proj);
+    try {
+      await mcpRequest(proc, { jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
+      const resp = await mcpRequest(proc, {
+        jsonrpc: '2.0', id: 2, method: 'tools/call',
+        params: { name: 'pawsoff_check', arguments: { path: 'src/index.js' } },
+      });
+      const result = JSON.parse(resp.result.content[0].text);
+      assert.equal(result.ai_edit, 'review');
+    } finally {
+      proc.kill();
+      proj.cleanup();
+    }
+  });
+
+  it('pawsoff_check returns block for secrets dir', async () => {
+    const proj = makeTempProject();
+    const proc = spawnMCP(proj);
+    try {
+      await mcpRequest(proc, { jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
+      const resp = await mcpRequest(proc, {
+        jsonrpc: '2.0', id: 2, method: 'tools/call',
+        params: { name: 'pawsoff_check', arguments: { path: 'secrets/keys.json' } },
+      });
+      const result = JSON.parse(resp.result.content[0].text);
+      assert.equal(result.ai_read, 'block');
+      assert.equal(result.ai_edit, 'block');
+    } finally {
+      proc.kill();
+      proj.cleanup();
+    }
+  });
+
+  it('pawsoff_check returns error without path', async () => {
+    const proj = makeTempProject();
+    const proc = spawnMCP(proj);
+    try {
+      await mcpRequest(proc, { jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
+      const resp = await mcpRequest(proc, {
+        jsonrpc: '2.0', id: 2, method: 'tools/call',
+        params: { name: 'pawsoff_check', arguments: {} },
+      });
+      assert.equal(resp.result.isError, true);
+    } finally {
+      proc.kill();
+      proj.cleanup();
+    }
+  });
+
+  // ── pawsoff_scan_file ──
+
+  it('pawsoff_scan_file detects PII in a file on disk', async () => {
+    const proj = makeTempProject();
+    const dataFile = path.join(proj.root, 'test-data.txt');
+    fs.writeFileSync(dataFile, 'User email: ' + testEmail() + '\nSSN: ' + testSSN());
+    const proc = spawnMCP(proj);
+    try {
+      await mcpRequest(proc, { jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
+      const resp = await mcpRequest(proc, {
+        jsonrpc: '2.0', id: 2, method: 'tools/call',
+        params: { name: 'pawsoff_scan_file', arguments: { path: dataFile } },
+      });
+      const result = JSON.parse(resp.result.content[0].text);
+      assert.ok(result.totalFindings >= 2);
+      assert.ok(result.findings.some(f => f.type === 'email'));
+      assert.ok(result.findings.some(f => f.type === 'ssn'));
+      // Check line numbers are present
+      assert.ok(result.findings.every(f => typeof f.line === 'number'));
+      // Check masked values are present
+      assert.ok(result.findings.every(f => f.masked && f.masked.includes('*')));
+    } finally {
+      proc.kill();
+      proj.cleanup();
+    }
+  });
+
+  it('pawsoff_scan_file returns error for missing file', async () => {
+    const proj = makeTempProject();
+    const proc = spawnMCP(proj);
+    try {
+      await mcpRequest(proc, { jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
+      const resp = await mcpRequest(proc, {
+        jsonrpc: '2.0', id: 2, method: 'tools/call',
+        params: { name: 'pawsoff_scan_file', arguments: { path: '/nonexistent/file.txt' } },
+      });
+      assert.equal(resp.result.isError, true);
+    } finally {
+      proc.kill();
+      proj.cleanup();
+    }
+  });
+
+  it('pawsoff_scan_file skips binary files', async () => {
+    const proj = makeTempProject();
+    const binFile = path.join(proj.root, 'test.bin');
+    fs.writeFileSync(binFile, Buffer.from([0x48, 0x65, 0x6c, 0x00, 0x6f]));
+    const proc = spawnMCP(proj);
+    try {
+      await mcpRequest(proc, { jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
+      const resp = await mcpRequest(proc, {
+        jsonrpc: '2.0', id: 2, method: 'tools/call',
+        params: { name: 'pawsoff_scan_file', arguments: { path: binFile } },
+      });
+      const result = JSON.parse(resp.result.content[0].text);
+      assert.equal(result.binary, true);
+      assert.deepEqual(result.findings, []);
+    } finally {
+      proc.kill();
+      proj.cleanup();
+    }
+  });
+
+  // ── pawsoff_verify_log ──
+
+  it('pawsoff_verify_log reports intact chain on empty ledger', async () => {
+    const proj = makeTempProject();
+    const proc = spawnMCP(proj);
+    try {
+      await mcpRequest(proc, { jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
+      const resp = await mcpRequest(proc, {
+        jsonrpc: '2.0', id: 2, method: 'tools/call',
+        params: { name: 'pawsoff_verify_log', arguments: { dir: proj.root } },
+      });
+      const result = JSON.parse(resp.result.content[0].text);
+      assert.equal(result.ok, true);
+      assert.equal(result.count, 0);
+    } finally {
+      proc.kill();
+      proj.cleanup();
+    }
+  });
+
+  it('pawsoff_verify_log validates a non-empty ledger', async () => {
+    const proj = makeTempProject();
+    // Write a ledger entry directly
+    const ledger = require('../lib/ledger');
+    ledger.appendEntry(proj.root, { event: 'test', summary: { EMAIL: 1 } });
+    const proc = spawnMCP(proj);
+    try {
+      await mcpRequest(proc, { jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
+      const resp = await mcpRequest(proc, {
+        jsonrpc: '2.0', id: 2, method: 'tools/call',
+        params: { name: 'pawsoff_verify_log', arguments: { dir: proj.root } },
+      });
+      const result = JSON.parse(resp.result.content[0].text);
+      assert.equal(result.ok, true);
+      assert.equal(result.count, 1);
+    } finally {
+      proc.kill();
+      proj.cleanup();
+    }
+  });
+
+  // ── pawsoff_status ──
+
+  it('pawsoff_status returns version and policy info', async () => {
+    const proj = makeTempProject();
+    const proc = spawnMCP(proj);
+    try {
+      await mcpRequest(proc, { jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
+      const resp = await mcpRequest(proc, {
+        jsonrpc: '2.0', id: 2, method: 'tools/call',
+        params: { name: 'pawsoff_status', arguments: {} },
+      });
+      const result = JSON.parse(resp.result.content[0].text);
+      assert.ok(result.version);
+      assert.equal(result.policyLoaded, true);
+      assert.equal(result.redaction.enabled, true);
+      assert.ok(Array.isArray(result.redaction.typesSupported));
+      assert.ok(result.redaction.typesSupported.includes('email'));
+      assert.ok(result.redaction.typesSupported.includes('ssn'));
+      assert.ok(result.rules);
+      assert.ok(result.rules.total > 0);
+    } finally {
+      proc.kill();
+      proj.cleanup();
+    }
+  });
+
+  it('pawsoff_status without policy reports policyLoaded false', async () => {
+    const proj = makeTempProject();
+    // Remove the policy file
+    fs.unlinkSync(path.join(proj.root, '.pawsoff.yml'));
+    const proc = spawnMCP(proj);
+    try {
+      await mcpRequest(proc, { jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
+      const resp = await mcpRequest(proc, {
+        jsonrpc: '2.0', id: 2, method: 'tools/call',
+        params: { name: 'pawsoff_status', arguments: {} },
+      });
+      const result = JSON.parse(resp.result.content[0].text);
+      assert.equal(result.policyLoaded, false);
+    } finally {
+      proc.kill();
+      proj.cleanup();
+    }
+  });
+
+  // ── unknown tool ──
+
+  it('tools/call with unknown tool returns isError', async () => {
+    const proj = makeTempProject();
+    const proc = spawnMCP(proj);
+    try {
+      await mcpRequest(proc, { jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
+      const resp = await mcpRequest(proc, {
+        jsonrpc: '2.0', id: 2, method: 'tools/call',
+        params: { name: 'nonexistent_tool', arguments: {} },
+      });
+      assert.equal(resp.result.isError, true);
+    } finally {
+      proc.kill();
+      proj.cleanup();
+    }
   });
 });
