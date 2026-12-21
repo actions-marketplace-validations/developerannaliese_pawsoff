@@ -4,6 +4,15 @@ All notable changes to PawsOff will be documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.5.3] — 2026-12-21
+
+### Fixed
+- Removed dead remote-policy requires from menubar server
+- Removed stale Pro labels from CLI help and sample docs
+- Removed dead `pawsoff license` command from examples and demo scripts
+- VS Code extension pr-check now reads version from package.json instead of hardcoded 0.1.0
+- CI matrix now tests Node 18 and 22 (matching the >=18 engine requirement)
+
 ## [0.5.2] — 2026-12-21
 
 ### Added
