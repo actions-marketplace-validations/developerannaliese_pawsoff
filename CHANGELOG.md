@@ -4,6 +4,12 @@ All notable changes to PawsOff will be documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.5.4] — 2026-12-21
+
+### Fixed
+- Removed duplicate vault.placeholderFor call in confirm command (dead code from refactor)
+- SQLite-dependent tests now skip on Node 18 — CI passes on both Node 18 and 22
+
 ## [0.5.3] — 2026-12-21
 
 ### Fixed

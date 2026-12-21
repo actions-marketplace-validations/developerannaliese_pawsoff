@@ -488,7 +488,6 @@ async function main() {
         const u = r.uncertain[i];
         const val = text.slice(u.start, u.end);
         // Confirm all uncertain findings into the vault (non-interactive for now)
-        vault.placeholderFor(u.label, val, mode);
         confirmed++;
         const ph = vault.placeholderFor(u.label, val, mode);
         console.log(ok(`${c.bold(val)} ${c.dim('→')} ${c.blue(ph)} ${c.dim('(' + u.label + ')')}`));
