@@ -12,7 +12,7 @@
     "sync-extension": "node scripts/sync-extension.js"
   },
   "engines": {
-    "node": ">=22.5.0"
+    "node": ">=18.0.0"
   },
   "author": "PawsOff",
   "license": "MIT",
@@ -46,7 +46,6 @@
     "hooks/",
     ".claude-plugin/",
     "vscode-extension/",
-    "chrome-extension/",
     "model/README.md",
     "model/Modelfile",
     "model/Modelfile.finetuned",
