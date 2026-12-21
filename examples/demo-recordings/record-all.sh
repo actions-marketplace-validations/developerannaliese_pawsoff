@@ -42,9 +42,6 @@ echo "=== 2. Redact ==="
 record "redact" 'echo "$ echo \"Customer: Jane Smith, SSN: 123-45-6789\" | pawsoff redact-stream" && sleep 0.5 && echo "Customer: Jane Smith, SSN: 123-45-6789" | node bin/pawsoff.js redact-stream'
 
 echo ""
-echo "=== 3. License ==="
-record "license" 'echo "$ pawsoff license" && sleep 0.5 && node bin/pawsoff.js license'
-
 echo ""
 echo "=== 4. Init ==="
 record "init" 'echo "$ pawsoff init" && sleep 0.5 && node bin/pawsoff.js init'
