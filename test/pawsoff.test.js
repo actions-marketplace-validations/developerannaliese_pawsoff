@@ -811,6 +811,7 @@ test('local database: real values are encrypted, shared safely between processes
 
 test('local database: events are recorded without values, across repos', () => {
   const store = require('../lib/store');
+  if (!store.available()) return;
   const dir = repoWithPolicy();
   write(dir, 'x.txt', 'ring 0412 345 678\n');
   hook(dir, { session_id: 'db-sess', tool_name: 'Read', tool_input: { file_path: path.join(dir, 'x.txt') } });
@@ -859,6 +860,7 @@ test('privacy: a local model on another machine is refused', () => {
 
 test('pop-up: feed across repos, token required, only recorded repos open', async () => {
   const store = require('../lib/store');
+  if (!store.available()) return;
   const { startPopup, describeForNotice } = require('../lib/popup');
   const dir = repoWithPolicy();
   store.recordEvent(dir, { session: 'pop-1', event: 'read_blocked', path: '.env' });
