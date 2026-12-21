@@ -2,7 +2,7 @@
   "name": "pawsoff-vscode",
   "displayName": "PawsOff",
   "description": "See what PawsOff did in each AI session, which files AI tools can't touch, and get a pop-up when it stops something.",
-  "version": "0.1.0",
+  "version": "0.5.2",
   "publisher": "pawsoff",
   "license": "MIT",
   "engines": {

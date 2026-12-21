@@ -81,6 +81,40 @@ When the AI responds with redacted values, PawsOff swaps the real values back lo
 | `pawsoff rotate-key` | Rotate vault encryption key |
 | `pawsoff pr-check` | CI compliance check |
 
+## MCP server
+
+PawsOff runs as an [MCP server](https://modelcontextprotocol.io/) so Claude Code (and any MCP-compatible client) can scan, redact, and check policy without hooks.
+
+```bash
+pawsoff init --mcp    # adds PawsOff as a Claude Code MCP server
+```
+
+Or configure manually in `.claude/settings.json`:
+
+```json
+{
+  "mcpServers": {
+    "pawsoff": {
+      "command": "node",
+      "args": ["/path/to/node_modules/pawsoff/mcp/server.js"]
+    }
+  }
+}
+```
+
+### Available tools
+
+| Tool | Description |
+|------|-------------|
+| `pawsoff_scan` | Scan text or a file for PII — returns findings with type, count, positions |
+| `pawsoff_redact` | Redact PII from text — placeholder or fake mode |
+| `pawsoff_check` | Check what the policy allows for a file path |
+| `pawsoff_scan_file` | Scan a file on disk with line numbers and masked values |
+| `pawsoff_verify_log` | Verify audit log integrity (hash chain) |
+| `pawsoff_status` | Show policy, vault, redaction config, and hook status |
+
+The server uses JSON-RPC 2.0 over stdio with Content-Length framing. Zero external dependencies.
+
 ## Policy reference
 
 Create `.pawsoff.yml` at the root of your project. All paths are relative to this file.
@@ -130,14 +164,14 @@ redact:
 
 ## Pricing
 
-**Free** — everything. Hooks, gateway, transparent proxy, redaction (16 types), fake mode, local AI model, audit log, vault, OCR, PR checks, dashboard, cloud sync, compliance scans.
+**Free** — everything. Hooks, gateway, transparent proxy, redaction (16 types), fake mode, local AI model, audit log, vault, OCR, PR checks, dashboard, MCP server.
 
 **Enterprise** (custom) — RBAC, org policy sync, compliance reports (SOC2 / HIPAA / GDPR / PCI-DSS / IRAP / FERPA), data classification, fleet management, SSO, audit export.
 
 ## Testing
 
 ```bash
-node --test test/*.test.js    # 660 tests
+node --test test/*.test.js    # 478 tests
 bash examples/run-demo.sh     # automated feature demo
 ```
 

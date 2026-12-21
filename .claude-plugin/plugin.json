@@ -1,5 +1,5 @@
 {
   "name": "pawsoff",
-  "version": "0.1.0",
+  "version": "0.5.2",
   "description": "Blocks or asks before Claude edits files protected by .pawsoff.yml, and logs AI edits for pull request checks."
 }

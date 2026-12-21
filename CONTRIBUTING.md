@@ -21,7 +21,7 @@ node --test test/pawsoff.test.js
 
 ## Running tests
 
-PawsOff has 660 tests across four test files. All tests use Node's built-in test runner (no test framework dependency).
+PawsOff has 478 tests across four test files. All tests use Node's built-in test runner (no test framework dependency).
 
 ```bash
 # Run all tests
@@ -54,6 +54,7 @@ lib/            Core modules
   yaml.js       YAML parser (zero-dep)
 test/           Test files
 examples/       Example policy files for different industries
+mcp/            MCP server (JSON-RPC over stdio)
 site/           Website (pawsoff.mdkt.dev)
 hooks/          Pre-built hook scripts
 model/          Local AI model files (Ollama)

@@ -4,6 +4,20 @@ All notable changes to PawsOff will be documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.5.2] — 2026-12-21
+
+### Added
+- MCP server e2e tests — 25 tests covering all 6 tools, JSON-RPC transport, error handling
+- MCP server documented in README with setup instructions and tool reference table
+- MCP server feature card on website
+- `mcp/` added to npm package files
+
+### Fixed
+- Removed enterprise test suites from public repo (cloud-sync, scheduled-compliance, license-gating, policy-templates, enterprise org config, company prompts, ingest)
+- Scrubbed all enterprise imports and module resolution shim from test files
+- Stress test gracefully skips when external CSV fixture is missing
+- Test count: 478 pass, 0 fail across all suites
+
 ## [0.5.1] — 2026-12-21
 
 ### Added
