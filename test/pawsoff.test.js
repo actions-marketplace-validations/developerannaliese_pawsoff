@@ -782,7 +782,7 @@ test('agent: what leaves the machine is redacted, and replies come back with rea
 
 test('local database: real values are encrypted, shared safely between processes, and old plain files are migrated', () => {
   const store = require('../lib/store');
-  assert.ok(store.available(), 'Node has SQLite built in');
+  if (!store.available()) return; // skip on Node < 22.5 (no SQLite)
   const root = tmpDir();
   const a = new redact.Vault(root);
   const b = new redact.Vault(root); // a second process, e.g. a hook while the agent runs
@@ -1259,6 +1259,7 @@ test('gateway: OpenAI chat completions format is redacted and restored', async (
 
 test('HKDF migration: vault with old raw-key format survives migration to derived keys', () => {
   const store = require('../lib/store');
+  if (!store.available()) return;
   // Clear the open map so we get a fresh DB handle.
   // We need to work in an isolated PAWSOFF_HOME.
   const tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'pawsoff-hkdf-'));
@@ -1342,6 +1343,7 @@ test('FileVault encryption: saved file contains no plaintext values', () => {
 
 test('key rotation: values survive rotation, old key cannot decrypt', () => {
   const store = require('../lib/store');
+  if (!store.available()) return;
   const tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'pawsoff-rotate-'));
   const env = { PAWSOFF_HOME: tmpHome };
 
@@ -1373,6 +1375,7 @@ test('key rotation: values survive rotation, old key cannot decrypt', () => {
 
 test('vault integrity: chain detects deleted rows', () => {
   const store = require('../lib/store');
+  if (!store.available()) return;
   const tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'pawsoff-integrity-'));
   const env = { PAWSOFF_HOME: tmpHome };
 
@@ -1399,6 +1402,7 @@ test('vault integrity: chain detects deleted rows', () => {
 
 test('counter name encryption: raw counters table has no plaintext PII type names after migration', () => {
   const store = require('../lib/store');
+  if (!store.available()) return;
   const tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'pawsoff-ctrenc-'));
   const env = { PAWSOFF_HOME: tmpHome };
 
