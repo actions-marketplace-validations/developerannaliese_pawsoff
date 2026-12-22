@@ -1,16 +1,12 @@
 # PawsOff
 
-Keep AI coding tools away from your data.
+You paste something into a prompt without thinking. An agent reads a config file you forgot had credentials in it. Now that data is sitting on someone else's server.
 
-Local PII redaction for Claude, Cursor, Copilot, and Windsurf. 16 data types, 5 jurisdictions, zero external dependencies.
+PawsOff stops that. It sits between you and every AI tool, swaps real personal data for realistic fakes before anything leaves your machine, and swaps it back when the AI responds. The AI still works — it just never sees the real data.
+
+Zero npm dependencies. Runs entirely on Node built-ins. Nothing phones home.
 
 [![npm](https://img.shields.io/npm/v/pawsoff)](https://www.npmjs.com/package/pawsoff)
-
-## What it does
-
-- **One policy file** controls what AI tools can read and edit
-- **Personal data is redacted** on your machine before any AI sees it
-- **Nothing leaves your laptop** — no server, no account, no telemetry
 
 ## Quick start
 
@@ -22,36 +18,11 @@ pawsoff run claude      # runs Claude through the redacting gateway
 
 Requires **Node.js 18+**. The encrypted vault uses SQLite on Node 22.5+ and falls back to file-based storage on older versions. All other features work the same.
 
-## PII detection
+## What it catches
 
-PawsOff detects 16 data types across 5 jurisdictions. Checksums and validation prevent false positives.
+Emails, phone numbers, names, addresses, dates of birth, credit cards (Luhn validated), API keys and tokens, SSNs, tax file numbers, ABNs, Medicare numbers, IBANs, NINOs, NHS numbers, BSBs, and passport numbers. Checksum validation where it exists — not just regex.
 
-| Type | Example format | Jurisdiction |
-|------|---------------|-------------|
-| EMAIL | user@domain.com | Global |
-| PHONE | 0412 xxx xxx, +61 | Australia |
-| NAME | First Last | Global |
-| ADDRESS | Street, Suburb STATE postcode | Australia |
-| DOB | YYYY-MM-DD | Global |
-| TFN | XXX XXX XXX (checksum validated) | Australia |
-| ABN | XX XXX XXX XXX (checksum validated) | Australia |
-| MEDICARE | XXXX XXXXX X (checksum validated) | Australia |
-| BSB | XXX-XXX | Australia |
-| CARD | Credit/debit (Luhn validated) | Global |
-| SECRET | API keys, tokens, passwords | Global |
-| SSN | XXX-XX-XXXX (area validated) | United States |
-| NINO | XX XX XX XX X (prefix validated) | United Kingdom |
-| NHS_NUMBER | XXX XXX XXXX (mod-11 checksum) | United Kingdom |
-| IBAN | Country+check+account (mod-97) | Europe |
-| PASSPORT | With context keywords | United States |
-
-## Image OCR
-
-Scans images for PII using Tesseract (cross-platform) with macOS Vision framework fallback.
-
-```bash
-pawsoff scan photo.png
-```
+Also scans images via OCR (Tesseract / macOS Vision).
 
 ## How it works
 
@@ -181,7 +152,7 @@ redact:
 
 ## Coming soon
 
-**Browser extension** (January 2027) &mdash; Chrome extension that scans for personal data before you send it to ChatGPT, Claude, Gemini, or any AI chatbot. Works for everyone, not just developers.
+**Browser extension** (January 2027) &mdash; Ask AI anything without it knowing it's actually about you. A Chrome extension that redacts personal data before you hit send in ChatGPT, Claude, or Gemini. Not just for developers — for anyone who uses AI.
 
 **Enterprise** (January 2027) &mdash; RBAC, org policy sync, compliance reports, fleet management, SSO, audit export.
 
