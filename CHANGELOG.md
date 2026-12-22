@@ -4,6 +4,12 @@ All notable changes to PawsOff will be documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.5.5] — 2026-12-22
+
+### Added
+- Scanned PDF support — PDFs without a text layer are now rendered to images and OCR'd automatically (pdftoppm + Tesseract/Vision)
+- E2e tests for scanned PDF pipeline
+
 ## [0.5.4] — 2026-12-21
 
 ### Fixed

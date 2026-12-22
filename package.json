@@ -1,6 +1,6 @@
 {
   "name": "pawsoff",
-  "version": "0.5.4",
+  "version": "0.5.5",
   "description": "Sits between you and AI tools. Swaps real personal data for fakes before anything leaves your machine. Zero dependencies.",
   "bin": {
     "pawsoff": "bin/pawsoff.js"
