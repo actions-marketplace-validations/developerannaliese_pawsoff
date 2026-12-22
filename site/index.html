@@ -6,7 +6,7 @@
 <title>PawsOff — AI tools can't touch what you're protecting</title>
 <meta name="description" content="PawsOff stops AI coding tools from leaking your personal and confidential data. Local PII redaction for Claude, Cursor, Copilot, and Windsurf.">
 <meta property="og:title" content="PawsOff — Keep AI tools away from your data">
-<meta property="og:description" content="Local PII redaction for AI coding tools. Detects 16 types of personal data across 5 jurisdictions. Everything stays on your machine.">
+<meta property="og:description" content="AI tools read files you don't realise they're reading. PawsOff swaps real data for fakes before anything leaves your machine. Zero dependencies.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://pawsoff.mdkt.dev">
 <link rel="canonical" href="https://pawsoff.mdkt.dev">
@@ -230,11 +230,11 @@ pawsoff run claude             <code># runs Claude Code through the local agent<
   <div class="grid">
     <div class="card">
       <h3>Block &amp; redact</h3>
-      <p>Hide files from AI completely, or show redacted copies with PII replaced. Emails, phones, TFNs, ABNs, Medicare numbers, cards &mdash; validated with real checksums, not just regex.</p>
+      <p>Hide files from AI completely, or show redacted copies with personal data replaced. You keep working with real data structures &mdash; PawsOff handles the rest.</p>
     </div>
     <div class="card">
       <h3>International PII</h3>
-      <p>Detects 16 types of personal data across 5 jurisdictions: SSN (US), NINO and NHS numbers (UK), IBAN (Europe), passport numbers, plus Australian TFN, ABN, Medicare, and BSB.</p>
+      <p>Works across multiple countries. If it looks like something that shouldn't leave your machine, PawsOff catches it.</p>
     </div>
     <div class="card">
       <h3>Image OCR scanning</h3>
@@ -242,7 +242,7 @@ pawsoff run claude             <code># runs Claude Code through the local agent<
     </div>
     <div class="card">
       <h3>Fake mode</h3>
-      <p>Replace real data with realistic stand-ins: fictional names, fiction-range phone numbers, card numbers that fail Luhn. AI writes natural code without seeing real people.</p>
+      <p>Replace real data with realistic stand-ins. The AI writes natural code with real-looking data structures &mdash; without ever seeing the real values.</p>
     </div>
     <div class="card">
       <h3>Round-trip edits</h3>
@@ -280,8 +280,7 @@ pawsoff run claude             <code># runs Claude Code through the local agent<
       <p class="price">$0 <span>forever</span></p>
       <p class="tier-label">Everything. No limits. No account.</p>
       <ul>
-        <li>16 PII types across 5 jurisdictions</li>
-        <li>Checksum validation (TFN, ABN, IBAN, NHS, Luhn)</li>
+        <li>Personal data detection across multiple countries</li>
         <li>Image OCR scanning (Tesseract)</li>
         <li>Transparent TLS proxy (Cursor, Windsurf, Copilot)</li>
         <li>HTTP redacting gateway</li>
