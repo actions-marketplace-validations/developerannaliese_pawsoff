@@ -1,6 +1,6 @@
 {
   "name": "pawsoff",
-  "version": "0.5.5",
+  "version": "0.5.6",
   "description": "Sits between you and AI tools. Swaps real personal data for fakes before anything leaves your machine. Zero dependencies.",
   "bin": {
     "pawsoff": "bin/pawsoff.js"
@@ -57,5 +57,6 @@
     "PRIVACY.md",
     "SECURITY.md",
     "CHANGELOG.md"
-  ]
+  ],
+  "mcpName": "io.github.developerannaliese/pawsoff"
 }
