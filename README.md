@@ -20,9 +20,7 @@ Requires **Node.js 18+**. The encrypted vault uses SQLite on Node 22.5+ and fall
 
 ## What it catches
 
-Emails, phone numbers, names, addresses, dates of birth, credit cards (Luhn validated), API keys and tokens, SSNs, tax file numbers, ABNs, Medicare numbers, IBANs, NINOs, NHS numbers, BSBs, and passport numbers. Checksum validation where it exists — not just regex.
-
-Also scans images via OCR (Tesseract / macOS Vision).
+Personal data, credentials, and anything sensitive — across multiple countries. If it looks like something that shouldn't leave your machine, PawsOff catches it. Also scans images and scanned PDFs via OCR.
 
 ## How it works
 
@@ -158,7 +156,7 @@ redact:
 
 ## Pricing
 
-**Free** — everything. Hooks, gateway, transparent proxy, redaction (16 types), fake mode, local AI model, audit log, vault, OCR, PR checks, dashboard, MCP server.
+**Free** — everything. Hooks, gateway, transparent proxy, redaction, fake mode, local AI model, audit log, vault, OCR, PR checks, dashboard, MCP server.
 
 **Enterprise** (custom) — RBAC, org policy sync, compliance reports (SOC2 / HIPAA / GDPR / PCI-DSS / IRAP / FERPA), data classification, fleet management, SSO, audit export.
 
