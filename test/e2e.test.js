@@ -1254,6 +1254,40 @@ describe('OCR and Extract E2E', () => {
     }
     // If OCR tools not available, text may be null — that is acceptable
   });
+
+  it('scanned PDF: OCR extracts text and finds PII', () => {
+    const { execFileSync } = require('child_process');
+    const imgPath = path.join(tmpDir, 'scanned-page.png');
+    const pdfPath = path.join(tmpDir, 'scanned.pdf');
+    try {
+      execFileSync('magick', [
+        '-size', '800x150', 'xc:white',
+        '-font', 'Helvetica', '-pointsize', '24',
+        '-annotate', '+40+50', 'Email: ' + testEmail(),
+        '-annotate', '+40+100', 'SSN: ' + testSSN(),
+        imgPath,
+      ], { timeout: 10000, stdio: 'ignore' });
+      execFileSync('magick', [imgPath, pdfPath], { timeout: 10000, stdio: 'ignore' });
+    } catch (e) {
+      return; // ImageMagick not installed, skip
+    }
+
+    const { extractText } = require('../lib/extract');
+    const text = extractText(pdfPath);
+    if (text) {
+      const { findAll } = require("../lib/redact");
+      const findings = findAll(text, { types: ['email', 'ssn'] });
+      assert.ok(findings.length >= 1, 'should detect PII in scanned PDF, found: ' + findings.length);
+    }
+  });
+
+  it('scanned PDF: returns null not crash when tools missing', () => {
+    const { extractText } = require('../lib/extract');
+    const fakePdf = path.join(tmpDir, 'empty-scanned.pdf');
+    fs.writeFileSync(fakePdf, '%PDF-1.0\n1 0 obj<</Pages 2 0 R>>endobj\n2 0 obj<</Kids[]>>endobj\ntrailer<</Root 1 0 R>>');
+    const result = extractText(fakePdf);
+    assert.ok(result === null || typeof result === 'string', 'should not throw on empty scanned PDF');
+  });
 });
 
 
