@@ -4,6 +4,11 @@ All notable changes to PawsOff will be documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.5.6] — 2026-12-22
+
+### Added
+- MCP Registry metadata (mcpName) for official directory listing
+
 ## [0.5.5] — 2026-12-22
 
 ### Added
