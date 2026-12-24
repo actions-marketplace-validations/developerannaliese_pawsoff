@@ -117,6 +117,10 @@ rules:
   - path: "customers/**"
     ai_read: redact
 
+  # Let test fixtures through without redaction
+  - path: "test/fixtures/**"
+    ai_read: allow
+
   # Allow AI to read but never edit
   - path: ".github/workflows/**"
     ai_edit: block
@@ -136,17 +140,27 @@ redact:
   # "fake" for realistic replacements, "placeholder" for [NAME_1] style
   mode: fake
 
+  # Emails that should never be redacted (test data, examples)
+  allow_emails:
+    - "test@example.com"
+    - "admin@localhost"
+
   # Optional: local AI model catches names that patterns miss
   # local_model: "ollama:pawsoff-detect"
 ```
 
+When multiple rules match the same file, the strictest rule wins. Rules are evaluated as: `allow` < `warn` < `review` < `block` for edits, and `allow` < `redact` < `block` for reads.
+
 | Directive | Effect |
 |-----------|--------|
+| `ai_read: allow` | AI sees the file as-is, no redaction |
+| `ai_read: redact` | AI sees the file with personal data replaced |
 | `ai_read: block` | AI tools cannot read, search, or print the file |
-| `ai_read: redact` | AI sees the file with PII replaced |
-| `ai_edit: block` | AI can read but never edit |
-| `ai_edit: review` | AI can edit after human approval |
+| `ai_edit: allow` | AI can edit freely (default if no rule matches) |
 | `ai_edit: warn` | Allowed but logged and flagged |
+| `ai_edit: review` | AI can edit after human approval |
+| `ai_edit: block` | AI cannot edit |
+| `allow_emails` | List of emails that should never be redacted |
 
 ## Coming soon
 
