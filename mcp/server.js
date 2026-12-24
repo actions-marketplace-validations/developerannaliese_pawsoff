@@ -8,7 +8,7 @@ const fs = require('fs');
 const path = require('path');
 
 // ── Lib modules (reuse the real implementations) ───────────────────────
-const { loadPolicy, decide, decideRead, shouldRedact, relativeToRoot, REDACT_TYPES } = require('../lib/policy');
+const { loadPolicy, decide, decideRead, shouldRedact, relativeToRoot, REDACT_TYPES, allowTypesForPath } = require('../lib/policy');
 const { findAll, redactText, ALL_TYPES, Vault, pawsoffHome } = require('../lib/redact');
 const ledger = require('../lib/ledger');
 
@@ -113,7 +113,13 @@ function handleScan(params) {
   const allowEmails = policy && policy.redact ? policy.redact.allowEmails : [];
   const custom = policy && policy.redact ? policy.redact.custom : [];
 
-  const findings = findAll(text, { types, allowEmails, custom, filePath: params.file });
+  let allowTypes = [];
+  if (policy && params.file) {
+    const rel = relativeToRoot(policy, params.file, process.cwd());
+    if (rel) allowTypes = allowTypesForPath(policy, rel).filter((t) => types.includes(t));
+  }
+
+  const findings = findAll(text, { types, allowEmails, custom, filePath: params.file, allowTypes });
 
   // Build summary by type
   const summary = {};
@@ -223,7 +229,13 @@ function handleScanFile(params) {
   const allowEmails = policy && policy.redact ? policy.redact.allowEmails : [];
   const custom = policy && policy.redact ? policy.redact.custom : [];
 
-  const findings = findAll(text, { types, allowEmails, custom, filePath: params.path });
+  let allowTypes = [];
+  if (policy) {
+    const rel = relativeToRoot(policy, params.path, process.cwd());
+    if (rel) allowTypes = allowTypesForPath(policy, rel).filter((t) => types.includes(t));
+  }
+
+  const findings = findAll(text, { types, allowEmails, custom, filePath: params.path, allowTypes });
 
   const lines = text.split('\n');
   const lineStarts = [];
