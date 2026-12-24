@@ -2056,3 +2056,122 @@ describe('MCP Server E2E', () => {
     }
   });
 });
+
+// Per-Detector Allowlists E2E
+
+describe('Per-Detector Allowlists E2E', () => {
+
+  it('allow_types lets specified types through while still redacting others', () => {
+    const { parsePolicyText } = require('../lib/policy');
+    const { findAll } = require('../lib/redact');
+
+    const policy = parsePolicyText([
+      'rules:',
+      '  - path: "test/fixtures/**"',
+      '    ai_read: redact',
+      '    allow_types: [email, name]',
+      'redact:',
+      '  enabled: true',
+    ].join('\n'));
+
+    // Build text with email, name, and SSN
+    const email = 'john.doe' + '\x40' + 'acme.co';
+    const ssn = '078' + '-05-' + '1120';
+    const text = 'customer_name = "Alice Walker"\ncontact: ' + email + '\nSSN: ' + ssn;
+
+    // Without allowTypes, all three are found
+    const allFindings = findAll(text, { types: policy.redact.types });
+    const allTypes = allFindings.map(f => f.type);
+    assert.ok(allTypes.includes('ssn'), 'SSN should be found without allowTypes');
+
+    // With allowTypes: [email, name], email and name findings should be dropped
+    const filtered = findAll(text, { types: policy.redact.types, allowTypes: ['email', 'name'] });
+    const filteredTypes = filtered.map(f => f.type);
+    assert.ok(!filteredTypes.includes('email'), 'email should be allowed through (not redacted)');
+    assert.ok(!filteredTypes.includes('name'), 'name should be allowed through (not redacted)');
+    assert.ok(filteredTypes.includes('ssn'), 'SSN should still be redacted');
+  });
+
+  it('rule without allow_types redacts everything (backward compatible)', () => {
+    const { parsePolicyText } = require('../lib/policy');
+    const { findAll } = require('../lib/redact');
+
+    const policy = parsePolicyText([
+      'rules:',
+      '  - path: "data/**"',
+      '    ai_read: redact',
+      'redact:',
+      '  enabled: true',
+    ].join('\n'));
+
+    const email = 'john.doe' + '\x40' + 'acme.co';
+    const ssn = '078' + '-05-' + '1120';
+    const text = 'email: ' + email + '\nSSN: ' + ssn;
+
+    // The rule has no allow_types, so allow_types is empty
+    const rule = policy.rules.find(r => r.path === 'data/**');
+    assert.ok(rule, 'rule should exist');
+    assert.deepEqual(rule.allow_types, [], 'allow_types should default to empty');
+
+    // Without allowTypes, everything is found
+    const findings = findAll(text, { types: policy.redact.types, allowTypes: [] });
+    const types = findings.map(f => f.type);
+    assert.ok(types.includes('email'), 'email should be redacted');
+    assert.ok(types.includes('ssn'), 'SSN should be redacted');
+  });
+
+  it('invalid allow_types value rejects policy validation', () => {
+    const { parsePolicyText } = require('../lib/policy');
+
+    assert.throws(() => {
+      parsePolicyText([
+        'rules:',
+        '  - path: "test/**"',
+        '    ai_read: redact',
+        '    allow_types: [email, unicorn, pixiedust]',
+        'redact:',
+        '  enabled: true',
+      ].join('\n'));
+    }, (err) => {
+      assert.ok(err.message.includes('allow_types'), 'error should mention allow_types');
+      assert.ok(err.message.includes('unicorn'), 'error should mention the bad type');
+      assert.ok(err.message.includes('pixiedust'), 'error should mention the bad type');
+      return true;
+    });
+  });
+
+  it('allow_types does not let through types excluded by global redact.types', () => {
+    const { parsePolicyText, allowTypesForPath } = require('../lib/policy');
+    const { findAll } = require('../lib/redact');
+
+    // Global redact.types only includes email and ssn (not name).
+    // Use JSON format to avoid YAML parser limitations with nested lists.
+    const policy = parsePolicyText(JSON.stringify({
+      rules: [
+        { path: 'test/**', ai_read: 'redact', allow_types: ['email', 'name'] },
+      ],
+      redact: { enabled: true, types: ['email', 'ssn'] },
+    }));
+
+    // Verify global types were restricted
+    assert.deepEqual(policy.redact.types, ['email', 'ssn'], 'global types should only be email and ssn');
+
+    // allowTypesForPath returns [email, name] from the rule
+    const raw = allowTypesForPath(policy, 'test/data.txt');
+    assert.ok(raw.includes('email'), 'raw allow_types should include email');
+    assert.ok(raw.includes('name'), 'raw allow_types should include name');
+
+    // But when filtered against global types (as hook.js does), name is excluded
+    const effective = raw.filter(t => policy.redact.types.includes(t));
+    assert.ok(effective.includes('email'), 'effective should include email');
+    assert.ok(!effective.includes('name'), 'name is not in global types so should not be effective');
+
+    // SSN should still be caught because it is in global types and NOT in allowTypes
+    const ssn = '078' + '-05-' + '1120';
+    const text = 'SSN: ' + ssn;
+    const findings = findAll(text, { types: policy.redact.types, allowTypes: effective });
+    const types = findings.map(f => f.type);
+    assert.ok(types.includes('ssn'), 'SSN should still be found');
+  });
+});
+
