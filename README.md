@@ -121,6 +121,11 @@ rules:
   - path: "test/fixtures/**"
     ai_read: allow
 
+  # Redact this path but let names and emails through (test data)
+  - path: "test/data/**"
+    ai_read: redact
+    allow_types: [name, email]
+
   # Allow AI to read but never edit
   - path: ".github/workflows/**"
     ai_edit: block
@@ -160,7 +165,8 @@ When multiple rules match the same file, the strictest rule wins. Rules are eval
 | `ai_edit: warn` | Allowed but logged and flagged |
 | `ai_edit: review` | AI can edit after human approval |
 | `ai_edit: block` | AI cannot edit |
-| `allow_emails` | List of emails that should never be redacted |
+| `allow_types` | Per-rule list of detector types to let through (e.g. `[name, email]`) |
+| `allow_emails` | Global list of emails that should never be redacted |
 
 ## Coming soon
 
