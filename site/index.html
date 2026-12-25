@@ -426,36 +426,10 @@ pawsoff run claude             <code># runs Claude Code through the local agent<
 
 <section class="how">
   <h2>How it works</h2>
-  <div class="steps">
-    <div class="step">
-      <span class="num">1</span>
-      <div>
-        <h3>Define your policy</h3>
-        <p>A single <code>.pawsoff.yml</code> file says which paths are hidden, redacted, review-required, or blocked. Commit it to your repo. The strictest matching rule wins.</p>
-      </div>
-    </div>
-    <div class="step">
-      <span class="num">2</span>
-      <div>
-        <h3>PawsOff intercepts every AI tool</h3>
-        <p>Hooks intercept tool calls from Claude Code, Codex CLI, and Aider before they read or edit files. The transparent TLS proxy (<code>pawsoff proxy</code>) intercepts Cursor, Copilot, and Windsurf at the network level &mdash; no hook support needed. Auto-configures your tools on start, reverts on stop.</p>
-      </div>
-    </div>
-    <div class="step">
-      <span class="num">3</span>
-      <div>
-        <h3>Real data never leaves &mdash; and you can prove it</h3>
-        <p>PII is replaced with placeholders or realistic fakes before it reaches any AI provider. Run <code>pawsoff popup</code> to watch redactions happen live. Enable the gateway dump to see exactly what left your machine. The mapping lives in an encrypted local vault (AES-256-GCM). When AI writes a placeholder into an edit, the real value is swapped back locally.</p>
-      </div>
-    </div>
-    <div class="step">
-      <span class="num">4</span>
-      <div>
-        <h3>Every decision is logged</h3>
-        <p>A hash-chained ledger records what PawsOff did. The PR check reads it. You can give the evidence record to an auditor. <code>pawsoff verify-log</code> confirms it hasn't been tampered with.</p>
-      </div>
-    </div>
-  </div>
+  <p style="color: var(--muted); max-width: 700px; margin-bottom: 32px;">A single <code>.pawsoff.yml</code> file says which paths are hidden, redacted, review-required, or blocked. Commit it to your repo. The strictest matching rule wins.</p>
+  <p style="color: var(--muted); max-width: 700px; margin-bottom: 32px;">Hooks intercept tool calls from Claude Code, Codex CLI, and Aider before they read or edit files. The transparent TLS proxy intercepts Cursor, Copilot, and Windsurf at the network level. Auto-configures your tools on start, reverts on stop.</p>
+  <p style="color: var(--muted); max-width: 700px; margin-bottom: 32px;">Personal data is replaced with placeholders or realistic fakes before it reaches any AI provider. The mapping lives in an encrypted local vault. When AI writes a placeholder into an edit, the real value is swapped back locally. You can watch it happen live.</p>
+  <p style="color: var(--muted); max-width: 700px;">Every decision is recorded in a hash-chained ledger. The PR check reads it. You can give the evidence record to an auditor. <code>pawsoff verify-log</code> confirms nothing has been tampered with.</p>
 </section>
 
 <section class="policy">
