@@ -54,7 +54,7 @@ function levenshtein(a, b) {
   return d[m][n];
 }
 
-const COMMANDS = ['init', 'check', 'rules', 'scan', 'redact', 'confirm', 'sync', 'hook', 'gateway', 'proxy', 'run', 'popup', 'dashboard', 'demo', 'sessions', 'clear', 'pr-check', 'verify-log', 'rotate-key', 'help', 'version'];
+const COMMANDS = ['init', 'check', 'rules', 'scan', 'redact', 'confirm', 'allow', 'sync', 'hook', 'gateway', 'proxy', 'run', 'popup', 'dashboard', 'demo', 'sessions', 'clear', 'pr-check', 'verify-log', 'rotate-key', 'help', 'version'];
 
 const SAMPLE_POLICY = `# PawsOff policy: which files AI coding tools may change.
 # ai_read: block   AI tools may not open, search or print these files
@@ -497,6 +497,59 @@ async function main() {
     if (confirmed) {
       console.log(`\n${ok(`Confirmed ${c.bold(confirmed)} value(s). They'll be auto-redacted from now on.`)}`);
     }
+    return;
+  }
+
+  if (cmd === 'allow') {
+    const { REDACT_TYPES, findPolicyFile } = require('../lib/policy');
+    const { parseYaml, writeYaml } = require('../lib/yaml');
+
+    const filePath = args.find((a) => !a.startsWith('--') && a !== argValue(args, '--detector'));
+    const detector = argValue(args, '--detector');
+
+    if (!filePath || !detector) {
+      console.log(`Usage: ${c.cyan('pawsoff allow <path> --detector <type>')}\n\nExempt a detector type from a file path so it won't be redacted.\nExamples:\n  pawsoff allow test/data/users.csv --detector name\n  pawsoff allow "test/**" --detector email`);
+      process.exitCode = 1;
+      return;
+    }
+
+    const detLower = detector.toLowerCase();
+    if (!REDACT_TYPES.includes(detLower)) {
+      console.error(no(`Unknown detector "${detector}". Valid types: ${REDACT_TYPES.join(', ')}`));
+      process.exitCode = 1;
+      return;
+    }
+
+    const policyFile = findPolicyFile(process.cwd());
+    if (!policyFile) {
+      console.error(no(`No .pawsoff.yml found. Run ${c.cyan('pawsoff init')} to create one.`));
+      process.exitCode = 1;
+      return;
+    }
+
+    const rawText = fs.readFileSync(policyFile, 'utf8');
+    const raw = parseYaml(rawText);
+
+    // Ensure redact section exists
+    if (!raw.redact || typeof raw.redact !== 'object') raw.redact = {};
+    if (!Array.isArray(raw.redact.allow)) raw.redact.allow = [];
+
+    // Find existing entry for this path
+    const existing = raw.redact.allow.find((e) => e && e.path === filePath);
+    if (existing) {
+      if (!Array.isArray(existing.detectors)) existing.detectors = [];
+      if (!existing.detectors.includes(detLower)) {
+        existing.detectors.push(detLower);
+      } else {
+        console.log(c.dim(`${detLower} is already allowed for ${filePath}`));
+        return;
+      }
+    } else {
+      raw.redact.allow.push({ path: filePath, detectors: [detLower] });
+    }
+
+    fs.writeFileSync(policyFile, writeYaml(raw));
+    console.log(ok(`Allowed ${c.bold(detLower)} on ${c.bold(filePath)}`));
     return;
   }
 
