@@ -173,6 +173,58 @@ footer a:hover { color: var(--fg); }
   .demo-col pre { font-size: 10px; }
   .install pre { font-size: 11px; }
 }
+
+/* Paw prints walking across the page */
+.paw-trail { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 0; overflow: hidden; }
+.paw-step {
+  position: absolute;
+  width: 22px; height: 22px;
+  opacity: 0;
+  animation: pawFade 8s ease-in-out infinite;
+}
+.paw-step svg { width: 100%; height: 100%; fill: var(--fg); opacity: 0.06; }
+.paw-step:nth-child(odd) { transform: rotate(-20deg); }
+.paw-step:nth-child(even) { transform: rotate(20deg) scaleX(-1); }
+.paw-step:nth-child(1)  { right: 8%;  top: 15%; animation-delay: 0s; }
+.paw-step:nth-child(2)  { right: 12%; top: 22%; animation-delay: 0.5s; }
+.paw-step:nth-child(3)  { right: 6%;  top: 30%; animation-delay: 1.0s; }
+.paw-step:nth-child(4)  { right: 10%; top: 38%; animation-delay: 1.5s; }
+.paw-step:nth-child(5)  { right: 4%;  top: 46%; animation-delay: 2.0s; }
+.paw-step:nth-child(6)  { right: 9%;  top: 54%; animation-delay: 2.5s; }
+.paw-step:nth-child(7)  { right: 5%;  top: 62%; animation-delay: 3.0s; }
+.paw-step:nth-child(8)  { right: 11%; top: 70%; animation-delay: 3.5s; }
+.paw-step:nth-child(9)  { right: 7%;  top: 78%; animation-delay: 4.0s; }
+.paw-step:nth-child(10) { right: 13%; top: 85%; animation-delay: 4.5s; }
+.paw-step:nth-child(11) { left: 5%;  top: 25%; animation-delay: 2.0s; }
+.paw-step:nth-child(12) { left: 9%;  top: 33%; animation-delay: 2.5s; }
+@keyframes pawFade {
+  0%, 100% { opacity: 0; }
+  15% { opacity: 1; }
+  50% { opacity: 1; }
+  65% { opacity: 0; }
+}
+  20% { opacity: 1; transform: scale(1) rotate(-15deg); }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Scroll reveal animations */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+  5% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { top: -10%; opacity: 0; transform: rotate(-20deg) translateX(80vw); }
+}
 </style>
 <script type="application/ld+json">
 {
@@ -452,5 +504,20 @@ redact:
   </span>
 </footer>
 
+<div class="paw-trail"><div class="paw-step"><svg viewBox="0 0 24 24"><ellipse cx="8.5" cy="6" rx="2.2" ry="2.7"/><ellipse cx="15.5" cy="6" rx="2.2" ry="2.7"/><ellipse cx="5" cy="11.5" rx="1.9" ry="2.4"/><ellipse cx="19" cy="11.5" rx="1.9" ry="2.4"/><path d="M12 11c-3.5 0-6 2.5-6 5.2 0 2.8 2.2 5.3 6 5.3s6-2.5 6-5.3C18 13.5 15.5 11 12 11Z"/></svg></div><div class="paw-step"><svg viewBox="0 0 24 24"><ellipse cx="8.5" cy="6" rx="2.2" ry="2.7"/><ellipse cx="15.5" cy="6" rx="2.2" ry="2.7"/><ellipse cx="5" cy="11.5" rx="1.9" ry="2.4"/><ellipse cx="19" cy="11.5" rx="1.9" ry="2.4"/><path d="M12 11c-3.5 0-6 2.5-6 5.2 0 2.8 2.2 5.3 6 5.3s6-2.5 6-5.3C18 13.5 15.5 11 12 11Z"/></svg></div><div class="paw-step"><svg viewBox="0 0 24 24"><ellipse cx="8.5" cy="6" rx="2.2" ry="2.7"/><ellipse cx="15.5" cy="6" rx="2.2" ry="2.7"/><ellipse cx="5" cy="11.5" rx="1.9" ry="2.4"/><ellipse cx="19" cy="11.5" rx="1.9" ry="2.4"/><path d="M12 11c-3.5 0-6 2.5-6 5.2 0 2.8 2.2 5.3 6 5.3s6-2.5 6-5.3C18 13.5 15.5 11 12 11Z"/></svg></div><div class="paw-step"><svg viewBox="0 0 24 24"><ellipse cx="8.5" cy="6" rx="2.2" ry="2.7"/><ellipse cx="15.5" cy="6" rx="2.2" ry="2.7"/><ellipse cx="5" cy="11.5" rx="1.9" ry="2.4"/><ellipse cx="19" cy="11.5" rx="1.9" ry="2.4"/><path d="M12 11c-3.5 0-6 2.5-6 5.2 0 2.8 2.2 5.3 6 5.3s6-2.5 6-5.3C18 13.5 15.5 11 12 11Z"/></svg></div><div class="paw-step"><svg viewBox="0 0 24 24"><ellipse cx="8.5" cy="6" rx="2.2" ry="2.7"/><ellipse cx="15.5" cy="6" rx="2.2" ry="2.7"/><ellipse cx="5" cy="11.5" rx="1.9" ry="2.4"/><ellipse cx="19" cy="11.5" rx="1.9" ry="2.4"/><path d="M12 11c-3.5 0-6 2.5-6 5.2 0 2.8 2.2 5.3 6 5.3s6-2.5 6-5.3C18 13.5 15.5 11 12 11Z"/></svg></div><div class="paw-step"><svg viewBox="0 0 24 24"><ellipse cx="8.5" cy="6" rx="2.2" ry="2.7"/><ellipse cx="15.5" cy="6" rx="2.2" ry="2.7"/><ellipse cx="5" cy="11.5" rx="1.9" ry="2.4"/><ellipse cx="19" cy="11.5" rx="1.9" ry="2.4"/><path d="M12 11c-3.5 0-6 2.5-6 5.2 0 2.8 2.2 5.3 6 5.3s6-2.5 6-5.3C18 13.5 15.5 11 12 11Z"/></svg></div><div class="paw-step"><svg viewBox="0 0 24 24"><ellipse cx="8.5" cy="6" rx="2.2" ry="2.7"/><ellipse cx="15.5" cy="6" rx="2.2" ry="2.7"/><ellipse cx="5" cy="11.5" rx="1.9" ry="2.4"/><ellipse cx="19" cy="11.5" rx="1.9" ry="2.4"/><path d="M12 11c-3.5 0-6 2.5-6 5.2 0 2.8 2.2 5.3 6 5.3s6-2.5 6-5.3C18 13.5 15.5 11 12 11Z"/></svg></div><div class="paw-step"><svg viewBox="0 0 24 24"><ellipse cx="8.5" cy="6" rx="2.2" ry="2.7"/><ellipse cx="15.5" cy="6" rx="2.2" ry="2.7"/><ellipse cx="5" cy="11.5" rx="1.9" ry="2.4"/><ellipse cx="19" cy="11.5" rx="1.9" ry="2.4"/><path d="M12 11c-3.5 0-6 2.5-6 5.2 0 2.8 2.2 5.3 6 5.3s6-2.5 6-5.3C18 13.5 15.5 11 12 11Z"/></svg></div><div class="paw-step"><svg viewBox="0 0 24 24"><ellipse cx="8.5" cy="6" rx="2.2" ry="2.7"/><ellipse cx="15.5" cy="6" rx="2.2" ry="2.7"/><ellipse cx="5" cy="11.5" rx="1.9" ry="2.4"/><ellipse cx="19" cy="11.5" rx="1.9" ry="2.4"/><path d="M12 11c-3.5 0-6 2.5-6 5.2 0 2.8 2.2 5.3 6 5.3s6-2.5 6-5.3C18 13.5 15.5 11 12 11Z"/></svg></div><div class="paw-step"><svg viewBox="0 0 24 24"><ellipse cx="8.5" cy="6" rx="2.2" ry="2.7"/><ellipse cx="15.5" cy="6" rx="2.2" ry="2.7"/><ellipse cx="5" cy="11.5" rx="1.9" ry="2.4"/><ellipse cx="19" cy="11.5" rx="1.9" ry="2.4"/><path d="M12 11c-3.5 0-6 2.5-6 5.2 0 2.8 2.2 5.3 6 5.3s6-2.5 6-5.3C18 13.5 15.5 11 12 11Z"/></svg></div><div class="paw-step"><svg viewBox="0 0 24 24"><ellipse cx="8.5" cy="6" rx="2.2" ry="2.7"/><ellipse cx="15.5" cy="6" rx="2.2" ry="2.7"/><ellipse cx="5" cy="11.5" rx="1.9" ry="2.4"/><ellipse cx="19" cy="11.5" rx="1.9" ry="2.4"/><path d="M12 11c-3.5 0-6 2.5-6 5.2 0 2.8 2.2 5.3 6 5.3s6-2.5 6-5.3C18 13.5 15.5 11 12 11Z"/></svg></div><div class="paw-step"><svg viewBox="0 0 24 24"><ellipse cx="8.5" cy="6" rx="2.2" ry="2.7"/><ellipse cx="15.5" cy="6" rx="2.2" ry="2.7"/><ellipse cx="5" cy="11.5" rx="1.9" ry="2.4"/><ellipse cx="19" cy="11.5" rx="1.9" ry="2.4"/><path d="M12 11c-3.5 0-6 2.5-6 5.2 0 2.8 2.2 5.3 6 5.3s6-2.5 6-5.3C18 13.5 15.5 11 12 11Z"/></svg></div></div>
+<script>
+// Scroll reveal
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+}, { threshold: 0.1 });
+document.querySelectorAll('.features .card, .pricing-tier, .tl-item').forEach(el => {
+  el.classList.add('reveal');
+  obs.observe(el);
+});
+// Stagger cards
+document.querySelectorAll('.card').forEach((el, i) => {
+  el.classList.add('reveal-delay-' + ((i % 3) + 1));
+});
+</script>
 </body>
 </html>
