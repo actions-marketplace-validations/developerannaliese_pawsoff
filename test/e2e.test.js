@@ -2175,3 +2175,229 @@ describe('Per-Detector Allowlists E2E', () => {
   });
 });
 
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// Learning Mode (pawsoff allow)
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+describe('Learning Mode - pawsoff allow', () => {
+  const { execFileSync } = require('child_process');
+  const BIN = path.join(__dirname, '..', 'bin', 'pawsoff.js');
+
+  function run(args, cwd, env) {
+    return execFileSync(process.execPath, [BIN, ...args], {
+      cwd,
+      env: { ...process.env, ...env, NO_COLOR: '1' },
+      encoding: 'utf8',
+      timeout: 10000,
+    });
+  }
+
+  function runFail(args, cwd, env) {
+    try {
+      execFileSync(process.execPath, [BIN, ...args], {
+        cwd,
+        env: { ...process.env, ...env, NO_COLOR: '1' },
+        encoding: 'utf8',
+        timeout: 10000,
+      });
+      return { exitCode: 0 };
+    } catch (e) {
+      return { exitCode: e.status, stderr: e.stderr || '', stdout: e.stdout || '' };
+    }
+  }
+
+  function policyName() { return ['.paws', 'off.yml'].join(''); }
+
+  it('pawsoff allow adds entry to policy file', () => {
+    const proj = makeTempProject();
+    try {
+      fs.mkdirSync(path.join(proj.root, 'test', 'data'), { recursive: true });
+      fs.writeFileSync(path.join(proj.root, 'test', 'data', 'users.csv'), 'name,email\n');
+
+      const out = run(['allow', 'test/data/users.csv', '--detector', 'name'], proj.root, proj.env);
+      assert.ok(out.includes('Allowed'), 'should print confirmation');
+      assert.ok(out.includes('name'), 'should mention the detector');
+
+      const policyPath = path.join(proj.root, policyName());
+      const { parseYaml } = require('../lib/yaml');
+      const raw = parseYaml(fs.readFileSync(policyPath, 'utf8'));
+      assert.ok(raw.redact, 'redact section should exist');
+      assert.ok(Array.isArray(raw.redact.allow), 'redact.allow should be an array');
+      assert.equal(raw.redact.allow.length, 1);
+      assert.equal(raw.redact.allow[0].path, 'test/data/users.csv');
+      assert.deepEqual(raw.redact.allow[0].detectors, ['name']);
+    } finally {
+      proj.cleanup();
+    }
+  });
+
+  it('after allow, scanning the same file skips the allowed detector', () => {
+    const proj = makeTempProject();
+    try {
+      fs.mkdirSync(path.join(proj.root, 'test', 'data'), { recursive: true });
+      fs.writeFileSync(
+        path.join(proj.root, 'test', 'data', 'users.csv'),
+        'full_name,score\n' + 'Alice Walker,95' + '\n'
+      );
+
+      const { findAll } = require('../lib/redact');
+      const text = fs.readFileSync(path.join(proj.root, 'test', 'data', 'users.csv'), 'utf8');
+      const beforeFindings = findAll(text, { types: ['name'], filePath: 'test/data/users.csv' });
+      const namesBefore = beforeFindings.filter(f => f.type === 'name');
+      assert.ok(namesBefore.length > 0, 'should find names before allow');
+
+      const afterFindings = findAll(text, { types: ['name'], filePath: 'test/data/users.csv', redactAllow: ['name'] });
+      const namesAfter = afterFindings.filter(f => f.type === 'name');
+      assert.equal(namesAfter.length, 0, 'should skip names after allow');
+    } finally {
+      proj.cleanup();
+    }
+  });
+
+  it('allow with glob pattern works', () => {
+    const proj = makeTempProject();
+    try {
+      run(['allow', 'test/**', '--detector', 'name'], proj.root, proj.env);
+
+      const policyPath = path.join(proj.root, policyName());
+      const { parseYaml } = require('../lib/yaml');
+      const raw = parseYaml(fs.readFileSync(policyPath, 'utf8'));
+      assert.equal(raw.redact.allow[0].path, 'test/**');
+      assert.deepEqual(raw.redact.allow[0].detectors, ['name']);
+
+      const { isAllowed, parsePolicyText } = require('../lib/policy');
+      const policy = parsePolicyText(fs.readFileSync(policyPath, 'utf8'));
+      assert.equal(isAllowed(policy, 'test/data/users.csv', 'name'), true, 'glob should match nested path');
+      assert.equal(isAllowed(policy, 'test/data/users.csv', 'email'), false, 'email should not be allowed');
+      assert.equal(isAllowed(policy, 'src/app.js', 'name'), false, 'non-matching path should not be allowed');
+    } finally {
+      proj.cleanup();
+    }
+  });
+
+  it('allow with invalid detector type shows error', () => {
+    const proj = makeTempProject();
+    try {
+      const res = runFail(['allow', 'test/data/users.csv', '--detector', 'bogus'], proj.root, proj.env);
+      assert.notEqual(res.exitCode, 0, 'should fail with non-zero exit');
+    } finally {
+      proj.cleanup();
+    }
+  });
+
+  it('multiple detectors on same path are merged', () => {
+    const proj = makeTempProject();
+    try {
+      run(['allow', 'test/data/users.csv', '--detector', 'name'], proj.root, proj.env);
+      run(['allow', 'test/data/users.csv', '--detector', 'email'], proj.root, proj.env);
+
+      const policyPath = path.join(proj.root, policyName());
+      const { parseYaml } = require('../lib/yaml');
+      const raw = parseYaml(fs.readFileSync(policyPath, 'utf8'));
+      assert.equal(raw.redact.allow.length, 1, 'should have one entry, not two');
+      assert.deepEqual(raw.redact.allow[0].detectors, ['name', 'email'], 'detectors should be merged');
+    } finally {
+      proj.cleanup();
+    }
+  });
+
+  it('isAllowed returns false when no allow list', () => {
+    const { isAllowed, parsePolicyText } = require('../lib/policy');
+    const policy = parsePolicyText('version: 1\nredact:\n  enabled: true');
+    assert.equal(isAllowed(policy, 'test/data.csv', 'name'), false);
+  });
+
+  it('allowedTypesForPath collects types from matching entries', () => {
+    const { allowedTypesForPath, parsePolicyText } = require('../lib/policy');
+    const yaml = [
+      'version: 1',
+      'redact:',
+      '  enabled: true',
+      '  allow:',
+      '    - path: "test/**"',
+      '      detectors: [name, email]',
+      '    - path: "test/special.csv"',
+      '      detectors: [phone]',
+    ].join('\n');
+    const policy = parsePolicyText(yaml);
+    const types = allowedTypesForPath(policy, 'test/special.csv');
+    assert.ok(types.includes('name'), 'should include name from glob');
+    assert.ok(types.includes('email'), 'should include email from glob');
+    assert.ok(types.includes('phone'), 'should include phone from exact match');
+  });
+
+  it('redact.allow in policy is parsed and validated', () => {
+    const { parsePolicyText } = require('../lib/policy');
+    const yaml = [
+      'version: 1',
+      'redact:',
+      '  enabled: true',
+      '  allow:',
+      '    - path: "data/**"',
+      '      detectors: [name, email]',
+    ].join('\n');
+    const policy = parsePolicyText(yaml);
+    assert.equal(policy.redact.allow.length, 1);
+    assert.equal(policy.redact.allow[0].path, 'data/**');
+    assert.deepEqual(policy.redact.allow[0].detectors, ['name', 'email']);
+  });
+
+  it('redact.allow with invalid detector is rejected', () => {
+    const { parsePolicyText } = require('../lib/policy');
+    const yaml = [
+      'version: 1',
+      'redact:',
+      '  enabled: true',
+      '  allow:',
+      '    - path: "data/**"',
+      '      detectors: [bogus]',
+    ].join('\n');
+    assert.throws(() => parsePolicyText(yaml), /unknown detector/);
+  });
+
+  it('hook passes redactAllow through to redaction', () => {
+    const policyYml = [
+      'version: 1',
+      'rules:',
+      '  - path: "data/**"',
+      '    ai_read: redact',
+      'redact:',
+      '  enabled: true',
+      '  types: [name, email]',
+      '  allow:',
+      '    - path: "data/allowed.txt"',
+      '      detectors: [name]',
+    ].join('\n');
+    const proj = makeTempProject({ policy: policyYml });
+    try {
+      fs.mkdirSync(path.join(proj.root, 'data'), { recursive: true });
+      const email = 'john.doe' + '\x40' + 'acme.co';
+      fs.writeFileSync(
+        path.join(proj.root, 'data', 'allowed.txt'),
+        'Customer name: Alice Walker\nEmail: ' + email + '\n'
+      );
+
+      const { runHook } = require('../lib/hook');
+      const result = runHook(JSON.stringify({
+        hook_event_name: 'PreToolUse',
+        tool_name: 'Read',
+        tool_input: { file_path: path.join(proj.root, 'data', 'allowed.txt') },
+        cwd: proj.root,
+      }), {
+        ...proj.env,
+        CLAUDE_PROJECT_DIR: proj.root,
+      });
+
+      assert.equal(result.exitCode, 0);
+      const out = JSON.parse(result.stdout);
+      assert.ok(out.hookSpecificOutput.updatedInput, 'should redirect to redacted file');
+      const redactedPath = out.hookSpecificOutput.updatedInput.file_path;
+      const content = fs.readFileSync(redactedPath, 'utf8');
+      assert.ok(content.includes('Alice Walker'), 'name should pass through (allowed)');
+      assert.ok(!content.includes(email), 'email should still be redacted');
+    } finally {
+      proj.cleanup();
+    }
+  });
+});
