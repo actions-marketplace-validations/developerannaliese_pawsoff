@@ -203,27 +203,52 @@ footer a:hover { color: var(--fg); }
   50% { opacity: 1; }
   65% { opacity: 0; }
 }
-  20% { opacity: 1; transform: scale(1) rotate(-15deg); }
-  80% { opacity: 1; }
-  100% { opacity: 0; }
-}
 
-/* Scroll reveal animations */
+/* Smooth transitions */
+html { scroll-behavior: smooth; }
+
+/* Scroll reveal */
 .reveal {
   opacity: 0;
-  transform: translateY(30px);
-  transition: opacity 0.6s ease, transform 0.6s ease;
+  transform: translateY(40px);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .reveal.visible {
   opacity: 1;
   transform: translateY(0);
 }
-.reveal-delay-1 { transition-delay: 0.1s; }
-.reveal-delay-2 { transition-delay: 0.2s; }
-.reveal-delay-3 { transition-delay: 0.3s; }
-  5% { opacity: 1; }
-  90% { opacity: 1; }
-  100% { top: -10%; opacity: 0; transform: rotate(-20deg) translateX(80vw); }
+.reveal-delay-1 { transition-delay: 0.15s; }
+.reveal-delay-2 { transition-delay: 0.3s; }
+.reveal-delay-3 { transition-delay: 0.45s; }
+
+/* Hover effects */
+.card { transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease; }
+.card:hover { border-color: var(--muted); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+.pricing-tier { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.pricing-tier:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+.btn { transition: opacity 0.15s ease, transform 0.1s ease; }
+.btn:active { transform: scale(0.97); }
+nav .links a { transition: color 0.15s ease; }
+footer a { transition: color 0.15s ease; }
+
+/* Hero text fade in */
+.hero h1 { animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.hero p { animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both; }
+.hero .cta { animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Demo section subtle glow */
+.demo-grid { transition: box-shadow 0.3s ease; }
+.demo-grid:hover { box-shadow: 0 0 24px rgba(99, 102, 241, 0.08); }
+
+/* Timeline markers pulse */
+.tl-item.active .tl-marker { animation: pulse 2s ease-in-out infinite; }
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 3px var(--accent2); }
+  50% { box-shadow: 0 0 0 6px transparent; }
 }
 </style>
 <script type="application/ld+json">
