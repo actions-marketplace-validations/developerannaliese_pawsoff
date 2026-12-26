@@ -6,6 +6,7 @@ PawsOff stops that. It sits between you and every AI tool, swaps real personal d
 
 Zero npm dependencies. Runs entirely on Node built-ins. Nothing phones home.
 
+[![Pawsoff MCP server](https://mcprush.com/badge/pawsoff-mcp/card.svg)](https://mcprush.com/to/pawsoff-mcp?ref=badge)
 [![npm](https://img.shields.io/npm/v/pawsoff)](https://www.npmjs.com/package/pawsoff)
 
 ## Quick start
