@@ -4,6 +4,12 @@ All notable changes to PawsOff will be documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.5.7] — 2026-12-27
+
+### Fixed
+- Dashboard browser open uses spawn instead of shell string (fixes mcprush medium finding)
+- Added `pawsoff mcp` CLI command for MCP server startup
+
 ## [0.5.6] — 2026-12-22
 
 ### Added

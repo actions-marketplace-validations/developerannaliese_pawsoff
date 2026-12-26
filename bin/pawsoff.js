@@ -760,10 +760,11 @@ ${c.bold('Options:')}
       console.log(`  ${c.green('\u2713')} Dashboard running at ${c.cyan(url)}`);
       console.log(`  ${c.dim('Press Ctrl+C to stop.\n')}`);
       if (!args.includes('--no-open')) {
-        try {
-          const opener = process.platform === 'darwin' ? 'open' : process.platform === 'win32' ? 'start' : 'xdg-open';
-          require('child_process').execSync(`${opener} ${url}`, { stdio: 'ignore' });
-        } catch (e) {}
+        const opener = process.platform === 'darwin' ? 'open' : process.platform === 'win32' ? 'cmd' : 'xdg-open';
+          const openArgs = process.platform === 'win32' ? ['/c', 'start', '', url] : [url];
+          try {
+            require('child_process').spawn(opener, openArgs, { stdio: 'ignore', detached: true }).on('error', () => {}).unref();
+          } catch (e) {}
       }
     });
     return new Promise(() => {});
@@ -806,6 +807,12 @@ ${c.bold('Options:')}
       process.exitCode = 1;
     }
     return;
+  }
+
+  if (cmd === 'mcp') {
+    // Start the MCP server (JSON-RPC 2.0 over stdio)
+    require('../mcp/server.js');
+    return new Promise(() => {}); // keep alive
   }
 
   if (cmd === 'verify-log') {
