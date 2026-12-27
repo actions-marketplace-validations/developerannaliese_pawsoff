@@ -6,7 +6,7 @@
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <title>PawsOff Docs &mdash; Command Reference &amp; Guides</title>
 <meta name="description" content="Complete documentation for PawsOff. Every command, flag, and configuration option explained with examples.">
-<link rel="canonical" href="https://pawsoff.mdkt.dev/docs/">
+<link rel="canonical" href="./">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -58,19 +58,35 @@ nav{position:sticky;top:0;z-index:100;backdrop-filter:blur(20px);-webkit-backdro
 .pb{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin:16px 0 24px}
 .pb pre{font-size:13px;line-height:1.8;color:var(--text-muted)}
 .k{color:var(--green)}.v{color:var(--cyan)}.cm{color:#3d405e}
+
+@media(prefers-color-scheme:light){
+  :root{--bg:#fff;--surface:#f8f8f8;--surface-2:#f0f0f0;--border:#e5e5e5;--border-hover:#ccc;--text:#111;--text-muted:#666;--accent:#111;--accent-light:#333;--cyan:#555;--green:#16a34a;--glow:rgba(0,0,0,0.02)}
+  nav{background:rgba(255,255,255,.85)}
+  .t{box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .t-bar{background:rgba(0,0,0,.03)}
+  .t pre{color:#555}
+  .g{color:#16a34a}.c{color:#0369a1}.d{color:#aaa}.w{color:#111}.r{color:#dc2626}.y{color:#b45309}
+  .pb{box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .pb pre{color:#555}
+  .k{color:#16a34a}.v{color:#0369a1}.cm{color:#aaa}
+  .ft td:first-child{color:#16a34a}
+  .sidebar a:hover,.sidebar a.active{color:#16a34a}
+  .docs-main code{background:rgba(0,0,0,.05)}
+}
+
 @media(max-width:768px){.docs-layout{grid-template-columns:1fr;gap:0}.sidebar{position:static;max-height:none;border-bottom:1px solid var(--border);padding-bottom:24px;margin-bottom:32px}.docs-main h1{font-size:28px}.docs-main h2{font-size:20px}}
 </style>
 </head>
 <body>
 
 <nav><div class="nav-inner">
-  <a href="https://pawsoff.mdkt.dev" class="nav-logo">
-    <svg viewBox="0 0 100 100" fill="none"><ellipse cx="30" cy="25" rx="12" ry="16" fill="white"/><ellipse cx="70" cy="25" rx="12" ry="16" fill="white"/><ellipse cx="50" cy="60" rx="28" ry="24" fill="white"/><ellipse cx="38" cy="55" rx="5" ry="6" fill="black"/><ellipse cx="62" cy="55" rx="5" ry="6" fill="black"/><ellipse cx="50" cy="65" rx="6" ry="4" fill="black"/></svg>
+  <a href="../" class="nav-logo">
+    <svg viewBox="0 0 24 24" fill="none"><ellipse cx="8.5" cy="6" rx="2.2" ry="2.7" fill="currentColor"/><ellipse cx="15.5" cy="6" rx="2.2" ry="2.7" fill="currentColor"/><ellipse cx="5" cy="11.5" rx="1.9" ry="2.4" fill="currentColor"/><ellipse cx="19" cy="11.5" rx="1.9" ry="2.4" fill="currentColor"/><path d="M12 11c-3.5 0-6 2.5-6 5.2 0 2.8 2.2 5.3 6 5.3s6-2.5 6-5.3C18 13.5 15.5 11 12 11Z" fill="currentColor"/></svg>
     <span>PawsOff</span>
   </a>
   <div class="nav-links">
-    <a href="https://pawsoff.mdkt.dev">Home</a>
-    <a href="https://pawsoff.mdkt.dev/docs/" class="active">Docs</a>
+    <a href="../">Home</a>
+    <a href="./" class="active">Docs</a>
     <a href="https://github.com/developerannaliese/pawsoff">GitHub</a>
   </div>
 </div></nav>
@@ -79,6 +95,7 @@ nav{position:sticky;top:0;z-index:100;backdrop-filter:blur(20px);-webkit-backdro
 <aside class="sidebar">
   <h4>Getting Started</h4>
   <a href="#install">Installation</a>
+  <a href="#ideal-setup">Ideal setup</a>
   <a href="#init">pawsoff init</a>
   <a href="#rules">pawsoff rules</a>
   <a href="#sync">pawsoff sync</a>
@@ -122,6 +139,52 @@ nav{position:sticky;top:0;z-index:100;backdrop-filter:blur(20px);-webkit-backdro
 <p>Or use it without installing:</p>
 <div class="t"><div class="t-bar"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span><span class="t-title">Terminal</span></div>
 <pre><span class="g">$</span> <span class="w">npx pawsoff init</span></pre></div>
+
+
+<h2 id="ideal-setup">Ideal setup</h2>
+<p>The recommended setup depends on which AI tools you use.</p>
+
+<h3>Claude Code (recommended)</h3>
+<p>The deepest integration. PawsOff hooks directly into Claude Code&rsquo;s tool lifecycle &mdash; every file read, edit, and search goes through the redactor automatically.</p>
+<div class="t"><div class="t-bar"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span><span class="t-title">Terminal</span></div>
+<pre><span class="g">$</span> <span class="w">npm install -g pawsoff</span>
+<span class="g">$</span> <span class="w">cd your-project</span>
+<span class="g">$</span> <span class="w">pawsoff init --claude</span>
+<span class="d"># That&rsquo;s it. Start using Claude Code normally.</span></pre></div>
+<p>What this does:</p>
+<ul>
+<li>Creates <code>.pawsoff.yml</code> with sensible default rules</li>
+<li>Installs the Claude Code hook so reads/edits are intercepted</li>
+<li>Syncs ignore rules so hidden files don&rsquo;t appear in context</li>
+<li>Enables redaction &mdash; personal data is swapped before Claude sees it</li>
+</ul>
+
+<h3>Cursor, Windsurf, VS Code + Copilot</h3>
+<p>These tools don&rsquo;t support hooks, so PawsOff uses a transparent TLS proxy that intercepts API traffic.</p>
+<div class="t"><div class="t-bar"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span><span class="t-title">Terminal</span></div>
+<pre><span class="g">$</span> <span class="w">npm install -g pawsoff</span>
+<span class="g">$</span> <span class="w">cd your-project</span>
+<span class="g">$</span> <span class="w">pawsoff init</span>
+<span class="g">$</span> <span class="w">pawsoff proxy trust</span>          <span class="d"># one-time: install CA cert</span>
+<span class="g">$</span> <span class="w">pawsoff proxy</span>                <span class="d"># start the proxy</span>
+<span class="d"># Now open Cursor/Windsurf/VS Code and work normally.</span></pre></div>
+<p>The proxy automatically detects installed AI tools and intercepts their API calls. File-level rules are synced to <code>.cursorignore</code>, <code>.aiexclude</code>, and <code>.codeiumignore</code>.</p>
+
+<h3>Aider, Continue, or custom scripts</h3>
+<p>For tools that let you set a custom API base URL, use the HTTP gateway.</p>
+<div class="t"><div class="t-bar"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span><span class="t-title">Terminal</span></div>
+<pre><span class="g">$</span> <span class="w">npm install -g pawsoff</span>
+<span class="g">$</span> <span class="w">cd your-project</span>
+<span class="g">$</span> <span class="w">pawsoff init</span>
+<span class="g">$</span> <span class="w">pawsoff gateway</span>              <span class="d"># starts on 127.0.0.1:4480</span>
+
+<span class="d"># In another terminal:</span>
+<span class="g">$</span> <span class="w">ANTHROPIC_BASE_URL=http://127.0.0.1:4480 aider</span></pre></div>
+
+<h3>All-in-one with the dashboard</h3>
+<p>For any setup, run the dashboard for a visual overview:</p>
+<div class="t"><div class="t-bar"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span><span class="t-title">Terminal</span></div>
+<pre><span class="g">$</span> <span class="w">pawsoff dashboard</span>            <span class="d"># opens at http://127.0.0.1:4400</span></pre></div>
 
 <h2 id="init">pawsoff init</h2>
 <p>Set up PawsOff in the current repo. Creates the policy file and wires into any AI tools it finds.</p>
@@ -462,7 +525,7 @@ Re-encrypted 46 counter entries.</pre></div>
 
 <p style="margin-top:48px;padding-top:24px;border-top:1px solid var(--border);color:var(--text-muted);font-size:14px">
   PawsOff v0.5.12 &mdash; Everything stays on your machine.<br>
-  <a href="https://pawsoff.mdkt.dev">Home</a> &middot;
+  <a href="../">Home</a> &middot;
   <a href="https://github.com/developerannaliese/pawsoff">GitHub</a> &middot;
   <a href="https://www.npmjs.com/package/pawsoff">npm</a>
 </p>
