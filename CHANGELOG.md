@@ -4,6 +4,17 @@ All notable changes to PawsOff will be documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.5.13] — 2026-12-27
+
+### Added
+- `pawsoff audit` command — scans AI conversation history and reports what personal data was sent unprotected
+- 19 stress tests covering large inputs, malformed CSV, unicode, path traversal, and e2e hook round-trips
+
+### Fixed
+- Shell output redaction hook no longer prompts for confirmation on every Bash command
+- `ai_read: allow` now overrides global `redact: enabled` so test fixtures can be exempted
+- README precedence clarification for ai_read allow vs redact
+
 ## [0.5.12] — 2026-12-27
 
 ### Fixed
