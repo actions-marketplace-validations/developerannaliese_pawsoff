@@ -156,7 +156,7 @@ redact:
   # local_model: "ollama:pawsoff-detect"
 ```
 
-When multiple rules match the same file, the strictest rule wins. Rules are evaluated as: `allow` < `warn` < `review` < `block` for edits, and `allow` < `redact` < `block` for reads.
+When multiple rules match the same file, the strictest rule wins. Rules are evaluated as: `allow` < `warn` < `review` < `block` for edits, and `allow` < `redact` < `block` for reads. An `ai_read: allow` rule exempts a path from the global `redact: enabled` default, but if an explicit `ai_read: redact` rule also matches the same path, redact wins. To let specific detector types through on a path that is being redacted, use `allow_types` on the rule that matches.
 
 | Directive | Effect |
 |-----------|--------|

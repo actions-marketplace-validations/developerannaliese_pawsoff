@@ -1901,3 +1901,318 @@ test('menubar: serves HTML on root route with no idle references', async () => {
     server.close();
   }
 });
+
+// =============================================================================
+// Stress tests — edge cases, e2e, exceeded limits
+// =============================================================================
+
+test('stress: detection on empty, null, whitespace, and single-character inputs', () => {
+  const cases = ['', ' ', '\n', '\t', '\r\n', '   \n\n   ', 'a', '1', '.', '@', null, undefined];
+  for (const c of cases) {
+    const found = redact.findAll(String(c || ''), { types: redact.ALL_TYPES });
+    assert.ok(Array.isArray(found), `findAll should return array for input: ${JSON.stringify(c)}`);
+  }
+  // redactText should also survive
+  for (const c of cases) {
+    const r = redact.redactText(String(c || ''), { types: redact.ALL_TYPES });
+    assert.ok(typeof r.text === 'string');
+    assert.strictEqual(r.count, 0);
+  }
+});
+
+test('stress: detection on very large input (1 MB of repeated PII)', () => {
+  const line = 'Customer: Jane Smith, email jane.smith@acme.com, phone 0412 345 678, SSN 078-05-1120\n';
+  const big = line.repeat(Math.ceil(1024 * 1024 / line.length));
+  assert.ok(big.length >= 1024 * 1024, 'input should be at least 1 MB');
+  const start = Date.now();
+  const found = redact.findAll(big, { types: redact.ALL_TYPES });
+  const elapsed = Date.now() - start;
+  assert.ok(found.length > 1000, `should find many PII items in 1 MB, got ${found.length}`);
+  assert.ok(elapsed < 30000, `1 MB scan should finish within 30s, took ${elapsed}ms`);
+});
+
+test('stress: detection on input with zero PII but many near-miss patterns', () => {
+  const decoys = [
+    '555-00-0000', '000-12-3456', '999-99-9999',         // invalid SSNs
+    'noreply@example.com', 'test@test.com',                // excluded emails
+    '1234', '12345678901234',                              // too short/long for card
+    'The quick brown fox jumps over the lazy dog.',
+    'function calculateTotal(items) { return items.reduce((s, i) => s + i.price, 0); }',
+    'SELECT * FROM users WHERE id = 42',
+    '192.168.1.1', '127.0.0.1', '0.0.0.0',                // IPs, not PII
+    'version: 2.0.1', 'node v22.5.0',
+  ];
+  const text = decoys.join('\n').repeat(100);
+  const found = redact.findAll(text, { types: redact.ALL_TYPES });
+  // Should not detect IPs, excluded emails, or invalid SSNs as PII
+  const ssns = found.filter(f => f.label === 'SSN');
+  assert.strictEqual(ssns.length, 0, `invalid SSNs should not be detected, got ${ssns.length}`);
+});
+
+test('stress: redaction preserves text length ratio and never produces empty output from non-empty input', () => {
+  const inputs = [
+    'Call me at 0412 999 888.',
+    'My SSN is 078-05-1120 and my email is test.user@gmail.com',
+    'x'.repeat(100000),
+    'No PII here at all, just normal text about cooking.',
+  ];
+  for (const text of inputs) {
+    const r = redact.redactText(text, { types: redact.ALL_TYPES, mode: 'placeholder' });
+    assert.ok(r.text.length > 0, 'redacted output should never be empty when input is non-empty');
+    assert.ok(r.text.length >= text.length * 0.1, 'redacted output should not shrink to nearly nothing');
+  }
+});
+
+test('stress: overlapping and adjacent PII findings resolve without crash', () => {
+  // Email inside a name context, phone right after SSN, back-to-back emails
+  const overlapping = 'Customer: Jane Smith jane.smith@acme.com 078-05-1120 0412 345 678 john@example.org bob@example.org';
+  const found = redact.findAll(overlapping, { types: redact.ALL_TYPES });
+  // Verify no overlaps in final output
+  for (let i = 1; i < found.length; i++) {
+    assert.ok(found[i].start >= found[i - 1].end,
+      `findings should not overlap: ${found[i-1].label}@${found[i-1].end} vs ${found[i].label}@${found[i].start}`);
+  }
+  const r = redact.redactText(overlapping, { types: redact.ALL_TYPES, mode: 'placeholder' });
+  assert.ok(r.count >= 3, 'should detect multiple items');
+});
+
+test('stress: unicode, emoji, RTL, and multibyte characters in PII context', () => {
+  const cases = [
+    'My friend Sch\u00F6n sent me an email at sch\u00F6n@example.de',
+    'Customer \u00C9lise Fran\u00E7ois, phone 0412 345 678',
+    '\u{1F4E7} Email: real.person@gmail.com \u{1F4F1} Phone: 0412 999 888',
+    '\u0645\u062D\u0645\u062F test@arabic-example.com 078-05-1120',
+    'Name: \u5F20\u4F1F, email zhang.wei@example.cn',
+  ];
+  for (const text of cases) {
+    const found = redact.findAll(text, { types: redact.ALL_TYPES });
+    assert.ok(found.length >= 1, `should detect PII in: ${text.slice(0, 40)}...`);
+    const r = redact.redactText(text, { types: redact.ALL_TYPES, mode: 'placeholder' });
+    assert.ok(!r.text.includes('real.person@') || !text.includes('real.person@'), 'real emails should be redacted');
+  }
+});
+
+test('stress: CSV with malformed rows, missing columns, and extreme sizes', () => {
+  // Completely empty CSV
+  assert.deepStrictEqual(redact.findAll('', { types: redact.ALL_TYPES }), []);
+  // Header only, no data rows
+  assert.deepStrictEqual(redact.findAll('name,email,phone\n', { types: redact.ALL_TYPES }), []);
+  // Mismatched column count (fewer data columns than headers)
+  const mismatch = 'name,email,phone\nJane Smith,jane@acme.com\n';
+  const f1 = redact.findAll(mismatch, { types: redact.ALL_TYPES });
+  assert.ok(f1.length >= 1, 'should detect at least the email from partial row');
+  // Quoted fields with commas and newlines inside quotes
+  const quoted = 'name,email,address\n"Smith, Jane",jane@acme.com,"42 Wallaby Way, Sydney"\n';
+  const f2 = redact.findAll(quoted, { types: redact.ALL_TYPES });
+  assert.ok(f2.length >= 1, 'should handle quoted CSV fields');
+  // Very wide CSV (100 columns, only 2 are PII)
+  const headers = Array.from({ length: 100 }, (_, i) => i === 5 ? 'email' : i === 50 ? 'phone' : `col_${i}`);
+  const values = Array.from({ length: 100 }, (_, i) => i === 5 ? 'wide@test.com' : i === 50 ? '0412 345 678' : 'data');
+  const wideCsv = headers.join(',') + '\n' + values.join(',') + '\n';
+  const f3 = redact.findAll(wideCsv, { types: redact.ALL_TYPES });
+  assert.ok(f3.length >= 1, 'should detect PII in wide CSV');
+  // Very tall CSV (10000 rows)
+  const tallLines = ['name,email'];
+  for (let i = 0; i < 10000; i++) tallLines.push(`Person ${i},person${i}@test.org`);
+  const tallCsv = tallLines.join('\n');
+  const start = Date.now();
+  const f4 = redact.findAll(tallCsv, { types: redact.ALL_TYPES });
+  assert.ok(Date.now() - start < 15000, '10k row CSV should finish in under 15s');
+  assert.ok(f4.length >= 5000, `should detect PII in most rows of tall CSV, got ${f4.length}`);
+});
+
+test('stress: shouldRedact precedence — allow overrides global, redact overrides allow', () => {
+  const { parsePolicyText, shouldRedact } = require('../lib/policy');
+
+  // ai_read: allow exempts from global redact.enabled
+  const p1 = parsePolicyText('rules:\n  - path: "test/fixtures/**"\n    ai_read: allow\n    ai_edit: allow\nredact:\n  enabled: true\n');
+  assert.strictEqual(shouldRedact(p1, 'test/fixtures/data.csv'), false, 'allow should override global enabled');
+  assert.strictEqual(shouldRedact(p1, 'src/app.ts'), true, 'global enabled still applies to other paths');
+
+  // explicit redact rule beats allow rule on same path
+  const p2 = parsePolicyText('rules:\n  - path: "**"\n    ai_read: redact\n    ai_edit: allow\n  - path: "test/fixtures/**"\n    ai_read: allow\n    ai_edit: allow\nredact:\n  enabled: true\n');
+  assert.strictEqual(shouldRedact(p2, 'test/fixtures/data.csv'), true, 'explicit redact should beat allow');
+  assert.strictEqual(shouldRedact(p2, 'src/anything.js'), true, 'catch-all redact applies everywhere');
+
+  // No rules at all, just global enabled
+  const p3 = parsePolicyText('rules:\n  - path: "src/**"\n    ai_edit: warn\nredact:\n  enabled: true\n');
+  assert.strictEqual(shouldRedact(p3, 'src/app.ts'), true, 'global enabled when no ai_read rules match');
+
+  // Multiple allow rules stacked
+  const p4 = parsePolicyText('rules:\n  - path: "test/**"\n    ai_read: allow\n    ai_edit: allow\n  - path: "test/fixtures/**"\n    ai_read: allow\n    ai_edit: allow\nredact:\n  enabled: true\n');
+  assert.strictEqual(shouldRedact(p4, 'test/fixtures/x.json'), false, 'nested allow rules should still exempt');
+});
+
+test('stress: hook e2e — redact + swap + restore round-trip on large file', () => {
+  const dir = repoWithPolicy(POLICY + 'redact:\n  enabled: true\n  mode: fake\n');
+  // Create a file with many PII values
+  const lines = [];
+  for (let i = 0; i < 200; i++) {
+    lines.push(`Customer ${i}: email customer${i}@acme.com, phone 0412 ${String(i).padStart(3, '0')} ${String(i * 7 % 1000).padStart(3, '0')}`);
+  }
+  write(dir, 'data/bulk.txt', lines.join('\n'));
+
+  // Read through hook — should redact
+  const res = hook(dir, { tool_name: 'Read', tool_input: { file_path: path.join(dir, 'data/bulk.txt') } });
+  const out = res.json.hookSpecificOutput;
+  assert.strictEqual(out.permissionDecision, 'allow');
+  assert.ok(out.updatedInput.file_path !== path.join(dir, 'data/bulk.txt'), 'should redirect to redacted copy');
+  const seen = fs.readFileSync(out.updatedInput.file_path, 'utf8');
+  assert.ok(!seen.includes('customer0@acme.com'), 'real emails should be gone');
+  assert.ok(seen.includes('@example.com') || seen.includes('[EMAIL_'), 'should contain stand-ins');
+
+  // Verify original file is untouched
+  const original = fs.readFileSync(path.join(dir, 'data/bulk.txt'), 'utf8');
+  assert.ok(original.includes('customer0@acme.com'), 'original file must not be modified');
+});
+
+test('stress: hook e2e — ai_read: allow exempts file from global redaction', () => {
+  const dir = repoWithPolicy(POLICY + '  - path: "fixtures/**"\n    ai_read: allow\nredact:\n  enabled: true\n');
+  write(dir, 'fixtures/sample.csv', 'name,email\nJane Smith,jane@acme.com\n');
+  write(dir, 'src/data.txt', 'Contact jane@acme.com\n');
+
+  // Fixture should be read as-is (no redaction)
+  const fix = hook(dir, { tool_name: 'Read', tool_input: { file_path: path.join(dir, 'fixtures/sample.csv') } });
+  // No updatedInput means file was served directly
+  if (fix.json && fix.json.hookSpecificOutput && fix.json.hookSpecificOutput.updatedInput) {
+    // If there is updatedInput, the file should still be the original path
+    assert.strictEqual(fix.json.hookSpecificOutput.updatedInput.file_path, path.join(dir, 'fixtures/sample.csv'));
+  }
+
+  // Non-fixture should be redacted
+  const src = hook(dir, { tool_name: 'Read', tool_input: { file_path: path.join(dir, 'src/data.txt') } });
+  if (src.json && src.json.hookSpecificOutput && src.json.hookSpecificOutput.updatedInput) {
+    const redacted = fs.readFileSync(src.json.hookSpecificOutput.updatedInput.file_path, 'utf8');
+    assert.ok(!redacted.includes('jane@acme.com'), 'non-fixture file should be redacted');
+  }
+});
+
+test('stress: audit command runs without crashing', () => {
+  const { runAudit } = require('../lib/audit');
+  const result = runAudit();
+  assert.ok(typeof result.toolsScanned === 'number');
+  assert.ok(typeof result.totalConversations === 'number');
+  assert.ok(typeof result.totalFindings === 'number');
+  assert.ok(typeof result.findingsByType === 'object');
+  assert.ok(Array.isArray(result.toolResults));
+  assert.ok(typeof result.storeFindings === 'number');
+});
+
+test('stress: redaction of text with every detector type interleaved', () => {
+  const kitchen = [
+    'Customer: Jane Smith',
+    'email jane.smith@acme.com',
+    'phone 0412 345 678',
+    'SSN 078-05-1120',
+    'card 4532 0150 2399 0011',
+    'address 42 Wallaby Way, Sydney',
+    'ghp_abcdefghij1234567890abcdefghij1234',
+    'password = "hunter2secret123"',
+  ].join(', ') + '.';
+  const found = redact.findAll(kitchen, { types: redact.ALL_TYPES });
+  const types = new Set(found.map(f => f.type));
+  assert.ok(types.size >= 4, `should detect at least 4 different PII types, got: ${[...types].join(', ')}`);
+  const r = redact.redactText(kitchen, { types: redact.ALL_TYPES, mode: 'placeholder' });
+  assert.ok(r.count >= 4, `should redact at least 4 items, got ${r.count}`);
+  // The redacted text should still be parseable (no corrupted byte sequences)
+  assert.ok(typeof r.text === 'string');
+  assert.ok(r.text.length > 20);
+});
+
+test('stress: redaction is idempotent — running twice produces the same output', () => {
+  const text = 'Email me at real.person@gmail.com or call 0412 999 888.';
+  const r1 = redact.redactText(text, { types: redact.ALL_TYPES, mode: 'placeholder' });
+  const r2 = redact.redactText(r1.text, { types: redact.ALL_TYPES, mode: 'placeholder' });
+  assert.strictEqual(r2.count, 0, 'second pass should find nothing — placeholders are not PII');
+  assert.strictEqual(r1.text, r2.text, 'output should be identical on second pass');
+});
+
+test('stress: binary detection on edge-case buffers', () => {
+  assert.strictEqual(redact.looksBinary(Buffer.alloc(0)), false, 'empty buffer is not binary');
+  assert.strictEqual(redact.looksBinary(Buffer.from('hello')), false, 'plain text is not binary');
+  assert.strictEqual(redact.looksBinary(Buffer.from([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])), false, 'PNG header without null bytes passes null-byte check');
+  assert.strictEqual(redact.looksBinary(Buffer.from('\x00')), true, 'null byte is binary');
+  // Large text buffer with no null bytes
+  const big = Buffer.alloc(10000, 0x41); // all 'A'
+  assert.strictEqual(redact.looksBinary(big), false, 'large text buffer is not binary');
+  // Null byte at position 7999 (just inside the scan window)
+  big[7999] = 0;
+  assert.strictEqual(redact.looksBinary(big), true, 'null at edge of scan window is binary');
+});
+
+test('stress: hook handles extremely long shell commands without crash', () => {
+  const dir = repoWithPolicy(POLICY + 'redact:\n  enabled: true\n  shellOutput: true\n');
+  // 50KB command string
+  const longCmd = 'echo ' + 'a'.repeat(50000);
+  const res = hook(dir, { tool_name: 'Bash', tool_input: { command: longCmd } });
+  // Should not crash — either wraps it or passes through
+  assert.ok(res.exitCode === 0);
+});
+
+test('stress: hook handles path traversal attempts safely', () => {
+  const dir = repoWithPolicy();
+  // Trying to escape the project root
+  const traversals = [
+    '../../../etc/passwd',
+    '/etc/shadow',
+    '..\\..\\windows\\system32\\config\\sam',
+    'src/../../secrets/key.pem',
+  ];
+  for (const p of traversals) {
+    const res = hook(dir, { tool_name: 'Read', tool_input: { file_path: p } });
+    // Should either return empty (outside root, ignored) or block
+    if (res.json && res.json.hookSpecificOutput) {
+      assert.notStrictEqual(res.json.hookSpecificOutput.permissionDecision, 'allow',
+        `path traversal "${p}" should not be allowed`);
+    }
+  }
+});
+
+test('stress: concurrent-safe — multiple findAll calls on different texts do not interfere', () => {
+  const texts = [
+    'Email: alice@company.com, SSN 078-05-1120',
+    'Phone: 0412 345 678, Customer: Bob Chen',
+    'No PII here, just regular text.',
+    'My friend Sarah called from 0412 999 888.',
+  ];
+  // Run all synchronously (JS is single-threaded but regex state could leak via lastIndex)
+  const results = texts.map(t => redact.findAll(t, { types: redact.ALL_TYPES }));
+  assert.ok(results[0].length >= 2, 'first text should have email + SSN');
+  assert.ok(results[1].length >= 1, 'second text should have phone or name');
+  assert.strictEqual(results[2].length, 0, 'third text should have no PII');
+  assert.ok(results[3].length >= 1, 'fourth text should have phone or name');
+  // Key property: results from one call don't leak into another
+  for (const r of results[2]) {
+    assert.fail('clean text should produce zero findings but got: ' + r.type);
+  }
+});
+
+test('stress: checksum validators reject boundary and overflow values', () => {
+  // SSN edge cases
+  assert.ok(!redact.findAll('000-12-3456', {}).some(f => f.type === 'ssn'), 'area 000 is invalid');
+  assert.ok(!redact.findAll('666-12-3456', {}).some(f => f.type === 'ssn'), 'area 666 is invalid');
+  assert.ok(!redact.findAll('900-12-3456', {}).some(f => f.type === 'ssn'), 'area 900+ is invalid');
+  assert.ok(!redact.findAll('123-00-6789', {}).some(f => f.type === 'ssn'), 'group 00 is invalid');
+  assert.ok(!redact.findAll('123-45-0000', {}).some(f => f.type === 'ssn'), 'serial 0000 is invalid');
+  // TFN: all same digits should fail
+  assert.ok(!redact.validTfn('111111111'), 'all-same digits should fail TFN');
+  assert.ok(!redact.validTfn(''), 'empty string should fail TFN');
+  assert.ok(!redact.validTfn('12345'), 'too short should fail TFN');
+  // ABN edge cases
+  assert.ok(!redact.validAbn('00000000000'), 'all zeros should fail ABN');
+  assert.ok(!redact.validAbn('123'), 'too short should fail ABN');
+  // Luhn edge cases
+  assert.ok(!redact.luhn(''), 'empty should fail Luhn');
+  assert.ok(!redact.luhn('0000000000000'), 'all zeros should fail Luhn');
+  assert.ok(!redact.luhn('1234'), 'too short should fail Luhn');
+});
+
+test('stress: fake mode generates values that fail checksums (expanded)', () => {
+  // Generate many fakes and ensure none pass validation
+  for (let i = 0; i < 50; i++) {
+    const tfn = redact.fakeValue('TFN', i, '123 456 782');
+    if (tfn) assert.ok(!redact.validTfn(tfn), `fake TFN ${tfn} should fail checksum`);
+    const abn = redact.fakeValue('ABN', i, '51 824 753 556');
+    if (abn) assert.ok(!redact.validAbn(abn), `fake ABN ${abn} should fail checksum`);
+  }
+});

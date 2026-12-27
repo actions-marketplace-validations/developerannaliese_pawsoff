@@ -6,7 +6,7 @@ const NODE_MIN = [22, 5];
 const [nodeMaj, nodeMin] = process.versions.node.split('.').map(Number);
 const NODE_OK = nodeMaj > NODE_MIN[0] || (nodeMaj === NODE_MIN[0] && nodeMin >= NODE_MIN[1]);
 // Warn on startup for user-facing commands; the hook and redact-stream still work on older Node.
-const USER_COMMANDS = new Set(['init', 'scan', 'redact', 'check', 'rules', 'sync', 'gateway', 'proxy', 'run', 'popup', 'ui', 'sessions', 'clear', 'verify-log', 'pr-check', 'rotate-key']);
+const USER_COMMANDS = new Set(['init', 'scan', 'redact', 'check', 'rules', 'sync', 'gateway', 'proxy', 'run', 'popup', 'ui', 'sessions', 'clear', 'verify-log', 'pr-check', 'rotate-key', 'audit']);
 if (!NODE_OK && USER_COMMANDS.has((process.argv[2] || '').replace(/^-+/, ''))) {
   process.stderr.write(
     `Note: PawsOff works best with Node.js ${NODE_MIN.join('.')}+ (you have ${process.versions.node}).\n` +
@@ -54,7 +54,7 @@ function levenshtein(a, b) {
   return d[m][n];
 }
 
-const COMMANDS = ['init', 'check', 'rules', 'scan', 'redact', 'confirm', 'allow', 'sync', 'hook', 'gateway', 'proxy', 'run', 'popup', 'dashboard', 'demo', 'sessions', 'clear', 'pr-check', 'verify-log', 'rotate-key', 'help', 'version'];
+const COMMANDS = ['init', 'check', 'rules', 'scan', 'redact', 'confirm', 'allow', 'sync', 'hook', 'gateway', 'proxy', 'run', 'popup', 'dashboard', 'demo', 'sessions', 'clear', 'pr-check', 'verify-log', 'rotate-key', 'audit', 'help', 'version'];
 
 const SAMPLE_POLICY = `# PawsOff policy: which files AI coding tools may change.
 # ai_read: block   AI tools may not open, search or print these files
@@ -924,7 +924,68 @@ ${c.bold('Options:')}
   }
 
 
-    // ── Unknown command: suggest the closest match ──
+  if (cmd === 'audit') {
+    console.log(PAW);
+    const { runAudit, LABEL_NAMES } = require('../lib/audit');
+
+    // indigo accent (256-color)
+    const indigo = (s) => useColor ? `\x1b[38;5;99m${s}\x1b[39m` : s;
+
+    const result = runAudit();
+
+    if (!result.toolsScanned && !result.storeFindings) {
+      console.log(c.dim('  No AI tool history found on this machine.'));
+      console.log(c.dim('  Looked in: ~/.claude/projects/, ~/.cursor/, ~/.continue/sessions/,'));
+      console.log(c.dim('             ~/.aider/, ~/.config/github-copilot/, ~/.chatgpt/'));
+      return;
+    }
+
+    console.log('');
+    const toolWord = result.toolsScanned === 1 ? '1 AI tool' : result.toolsScanned + ' AI tools';
+    console.log(c.dim('  Scanned ' + c.bold(String(result.totalConversations)) + ' conversations across ' + c.bold(toolWord) + ' on this machine.'));
+
+    if (result.totalFindings === 0) {
+      console.log('\n  ' + c.bold('No personal data detected.'));
+      console.log(c.dim('\n  Clean so far. Run pawsoff init to keep it that way.'));
+      return;
+    }
+
+    console.log('\n' + indigo('  YOUR EXPOSURE'));
+    console.log('');
+
+    const sorted = Object.entries(result.findingsByType).sort((a, b) => b[1] - a[1]);
+    const maxCount = Math.max(...sorted.map(([, v]) => v));
+    const countPad = String(maxCount).length;
+    for (const [label, count] of sorted) {
+      const human = LABEL_NAMES[label] || label;
+      console.log('  ' + c.bold(String(count).padStart(countPad + 2)) + ' ' + human + ' sent in the clear');
+    }
+
+    if (result.toolResults.length) {
+      console.log('\n' + indigo('  TIMELINE'));
+      console.log('');
+      const maxName = Math.max(...result.toolResults.map((t) => t.name.length));
+      const maxConv = Math.max(...result.toolResults.map((t) => String(t.conversations).length));
+      const maxFind = Math.max(...result.toolResults.map((t) => String(t.findings).length));
+      for (const t of result.toolResults.sort((a, b) => b.findings - a.findings)) {
+        const convStr = String(t.conversations).padStart(maxConv);
+        const findStr = String(t.findings).padStart(maxFind);
+        const findColor = t.findings > 0 ? c.bold(findStr) : c.dim(findStr);
+        console.log('  ' + t.name.padEnd(maxName + 2) + c.dim('\u2014') + ' ' + convStr + ' conversations, ' + findColor + ' findings');
+      }
+    }
+
+    if (result.storeFindings > 0) {
+      console.log('\n' + c.dim('  PawsOff already caught ' + c.bold(String(result.storeFindings)) + ' exposure(s) and redacted them.'));
+    }
+
+    console.log('\n' + c.dim('  The data above left this machine unprotected.'));
+    console.log('  Run ' + c.cyan('pawsoff init') + " to make sure it doesn't happen again.");
+    console.log('');
+    return;
+  }
+
+      // ── Unknown command: suggest the closest match ──
   const best = COMMANDS.map((x) => [x, levenshtein(cmd, x)]).sort((a, b) => a[1] - b[1])[0];
   const suggestion = best && best[1] <= 3 ? ` Did you mean ${c.cyan('pawsoff ' + best[0])}?` : '';
   console.error(`${c.red('Unknown command')} "${cmd}".${suggestion}`);
