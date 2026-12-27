@@ -4,6 +4,18 @@ All notable changes to PawsOff will be documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.5.9] — 2026-12-27
+
+### Removed
+- Unreliable idle status indicator from browser popup, VS Code extension, and native menubar
+- Light/dark mode toggle from native menubar (auto-detects system preference)
+
+### Fixed
+- Menubar server port 0 handling
+
+### Added
+- 21 new tests covering popup feed, menubar server endpoints, and status indicators
+
 ## [0.5.8] — 2026-12-27
 
 ### Changed
