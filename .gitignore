@@ -12,6 +12,7 @@ test/stress.test.js
 model/pawsoff-detect.gguf
 model/training-data*.jsonl
 model/eval-data*.jsonl
+model/eval-international.jsonl
 model/eval*.py
 model/finetune*.py
 model/finetune*.ipynb
@@ -21,3 +22,12 @@ package-lock.json
 
 # Enterprise (proprietary — separate repo)
 _enterprise/
+
+# Local dev directories
+anniewatch-python/
+anniewatch-rs/
+
+# Screenshots (local only)
+*.png
+!menubar/icon.png
+!menubar/src-tauri/icons/*.png

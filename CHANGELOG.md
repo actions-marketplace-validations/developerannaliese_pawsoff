@@ -4,6 +4,12 @@ All notable changes to PawsOff will be documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.5.14] — 2026-12-27
+
+### Fixed
+- Replace personal email with annaliese@mdkt.dev on product page
+- Add .gitignore entries for local dev directories and screenshots
+
 ## [0.5.13] — 2026-12-27
 
 ### Added
