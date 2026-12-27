@@ -4,6 +4,11 @@ All notable changes to PawsOff will be documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.5.12] — 2026-12-27
+
+### Fixed
+- Gateway/proxy toggles now detect and control externally-started services via port probing
+
 ## [0.5.11] — 2026-12-27
 
 ### Changed
