@@ -4,6 +4,11 @@ All notable changes to PawsOff will be documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.5.16] — 2026-12-27
+
+### Fixed
+- Dashboard proxy/gateway toggles now reliably start and stop services — server waits for port to actually bind before responding
+
 ## [0.5.15] — 2026-12-27
 
 ### Added
