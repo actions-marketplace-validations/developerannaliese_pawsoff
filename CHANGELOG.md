@@ -4,6 +4,15 @@ All notable changes to PawsOff will be documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.5.11] — 2026-12-27
+
+### Changed
+- Popup: semantic tag colors (red=blocked, amber=flagged, green=restored, indigo=redacted)
+- Popup: max-width 600px on content panels, rounder cards, sticky table headers
+- Menubar: max-width 480px, uppercase section labels, softer card borders
+- Menubar: semantic activity tag colors, more card padding, no underlines
+- Both: removed all text-decoration underlines, consistent border-radius
+
 ## [0.5.10] — 2026-12-27
 
 ### Fixed
