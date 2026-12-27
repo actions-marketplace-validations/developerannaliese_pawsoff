@@ -55,6 +55,7 @@ PawsOff runs as an [MCP server](https://modelcontextprotocol.io/) so Claude Code
 
 ```bash
 pawsoff init --mcp    # adds PawsOff as a Claude Code MCP server
+pawsoff mcp           # starts the MCP server directly
 ```
 
 Or configure manually in `.claude/settings.json`:
