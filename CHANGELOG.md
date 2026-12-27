@@ -4,6 +4,11 @@ All notable changes to PawsOff will be documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.5.8] — 2026-12-27
+
+### Changed
+- npm publish now runs from CI with provenance attestation
+
 ## [0.5.7] — 2026-12-27
 
 ### Fixed
