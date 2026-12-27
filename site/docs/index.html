@@ -123,6 +123,7 @@ nav{position:sticky;top:0;z-index:100;backdrop-filter:blur(20px);-webkit-backdro
   <a href="#run">pawsoff run</a>
   <a href="#gateway">pawsoff gateway</a>
   <a href="#proxy">pawsoff proxy</a>
+  <a href="#how-proxy-works">How the proxy works</a>
   <h4>Security &amp; Audit</h4>
   <a href="#audit">pawsoff audit</a>
   <a href="#pr-check">pawsoff pr-check</a>
@@ -354,6 +355,50 @@ id,full_name,email,phone
 <tr><td>--port 4490</td><td>Port to listen on (default: 4490)</td></tr>
 <tr><td>trust</td><td>Install the PawsOff CA certificate</td></tr>
 <tr><td>untrust</td><td>Remove the CA certificate</td></tr></table>
+
+<h2 id="how-proxy-works">How the proxy works</h2>
+<p>PawsOff sits between your AI tool and the API server as a transparent TLS proxy. It only intercepts traffic to AI domains (<code>api.anthropic.com</code>, <code>api.openai.com</code>). All other HTTPS traffic is tunnelled through without decryption &mdash; PawsOff never sees non-AI plaintext.</p>
+
+<h3>Request lifecycle</h3>
+<p>When your AI tool makes an API call, here&rsquo;s what happens at each step:</p>
+<div class="t"><div class="t-bar"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span><span class="t-title">AI domain (intercepted)</span></div>
+<pre><span class="d"># 1. Client sends HTTPS CONNECT to the proxy</span>
+<span class="w">CONNECT api.anthropic.com:443 HTTP/1.1</span>
+
+<span class="d"># 2. Proxy responds 200 &mdash; connection established</span>
+<span class="d"># 3. Proxy wraps connection in TLS using a cert signed by the local CA</span>
+<span class="d"># 4. Proxy reads the decrypted HTTP request</span>
+<span class="d"># 5. PII is redacted: jane@acme.com &rarr; [EMAIL_1]</span>
+<span class="d"># 6. Re-encrypted request is forwarded to api.anthropic.com</span>
+<span class="d"># 7. Response arrives &mdash; stand-ins like [EMAIL_1] are restored to real values</span>
+<span class="d"># 8. Response is sent back to the client</span></pre></div>
+<div class="t"><div class="t-bar"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span><span class="t-title">Non-AI domain (pass-through)</span></div>
+<pre><span class="d"># 1. Client sends HTTPS CONNECT to the proxy</span>
+<span class="w">CONNECT registry.npmjs.org:443 HTTP/1.1</span>
+
+<span class="d"># 2. Proxy pipes the raw TCP connection through untouched</span>
+<span class="d"># No decryption, no inspection, no modification</span></pre></div>
+
+<h3>The local CA</h3>
+<p>To read encrypted traffic to AI domains, PawsOff needs to present certificates those tools will trust. On first run, it generates a root CA certificate stored in <code>~/.pawsoff/ca/</code>. This is a standard X.509 self-signed CA with a 10-year validity.</p>
+<p>Per-domain certificates are generated on-the-fly and cached in memory &mdash; one for <code>api.anthropic.com</code>, one for <code>api.openai.com</code>, etc. The CA cert must be trusted by your system keychain for tools to accept these certs:</p>
+<div class="t"><div class="t-bar"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span><span class="t-title">Terminal</span></div>
+<pre><span class="g">$</span> <span class="w">pawsoff proxy trust</span>          <span class="d"># add CA to system keychain (one-time)</span>
+<span class="g">$</span> <span class="w">pawsoff proxy untrust</span>        <span class="d"># remove it later</span></pre></div>
+
+<h3>What gets redacted</h3>
+<p>Only POST requests to specific API endpoints are processed:</p>
+<table class="ft"><tr><th>Provider</th><th>Endpoint</th></tr>
+<tr><td>Anthropic</td><td><code>/v1/messages</code></td></tr>
+<tr><td>OpenAI</td><td><code>/v1/chat/completions</code></td></tr></table>
+<p>PII in the request body is replaced with stand-ins (<code>[EMAIL_1]</code>, <code>[NAME_1]</code>, etc.). When the AI responds using those stand-ins, PawsOff restores the real values before your tool sees the response. GET requests, auth headers, and other endpoints pass through unmodified.</p>
+
+<h3>Security notes</h3>
+<ul>
+<li>The proxy binds to <code>127.0.0.1</code> only &mdash; not reachable from other machines on your network</li>
+<li>The CA private key is stored with <code>0600</code> permissions (owner read/write only)</li>
+<li>Real values never leave the machine &mdash; only stand-ins are sent to the API</li>
+</ul>
 
 <h2 id="audit">pawsoff audit</h2>
 <p>Scan AI conversation history on this machine and show what personal data you&rsquo;ve already sent to AI tools.</p>
