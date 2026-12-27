@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<title>PawsOff Docs &mdash; Command Reference &amp; Guides</title>
+<meta name="description" content="Complete documentation for PawsOff. Every command, flag, and configuration option explained with examples.">
+<link rel="canonical" href="https://pawsoff.mdkt.dev/docs/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--surface:#0a0a0a;--surface-2:#111;--border:#1a1a1a;--border-hover:#333;--text:#f5f5f5;--text-muted:#777;--accent:#fff;--accent-light:#ccc;--cyan:#999;--green:#4ade80;--glow:rgba(255,255,255,0.04)}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font:16px/1.6 'Montserrat',-apple-system,BlinkMacSystemFont,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--accent-light);text-decoration:none}
+a:hover{color:var(--green)}
+code,pre{font-family:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,monospace}
+nav{position:sticky;top:0;z-index:100;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);background:rgba(0,0,0,.8);border-bottom:1px solid var(--border)}
+.nav-inner{max-width:1080px;margin:0 auto;padding:16px 28px;display:flex;align-items:center;gap:12px}
+.nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.nav-logo svg{width:26px;height:26px}
+.nav-logo span{font-size:18px;font-weight:800;letter-spacing:-.02em;color:var(--text)}
+.nav-links{margin-left:auto;display:flex;gap:28px;font-size:14px;font-weight:500}
+.nav-links a{color:var(--text-muted);text-decoration:none;transition:color .15s}
+.nav-links a:hover{color:var(--text)}
+.nav-links a.active{color:var(--text)}
+.docs-layout{max-width:1080px;margin:0 auto;padding:40px 28px 100px;display:grid;grid-template-columns:220px 1fr;gap:48px}
+.sidebar{position:sticky;top:80px;align-self:start;max-height:calc(100vh - 100px);overflow-y:auto}
+.sidebar h4{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin:24px 0 8px;font-weight:700}
+.sidebar h4:first-child{margin-top:0}
+.sidebar a{display:block;padding:5px 0;font-size:13px;color:var(--text-muted);transition:color .15s}
+.sidebar a:hover,.sidebar a.active{color:var(--green)}
+.docs-main h1{font-size:40px;font-weight:900;letter-spacing:-.04em;line-height:1.1;margin-bottom:12px}
+.docs-main .subtitle{font-size:17px;color:var(--text-muted);margin-bottom:48px;line-height:1.6}
+.docs-main h2{font-size:24px;font-weight:800;letter-spacing:-.02em;margin:56px 0 20px;padding-top:24px;border-top:1px solid var(--border)}
+.docs-main h2:first-of-type{border-top:none;margin-top:0}
+.docs-main h3{font-size:17px;font-weight:700;margin:32px 0 12px;color:var(--accent)}
+.docs-main p{color:var(--text-muted);margin-bottom:16px;line-height:1.7}
+.docs-main ul,.docs-main ol{color:var(--text-muted);margin:0 0 16px 20px;line-height:1.7}
+.docs-main li{margin-bottom:4px}
+.docs-main code{background:rgba(255,255,255,.06);padding:2px 7px;border-radius:4px;font-size:14px}
+.docs-main strong{color:var(--text);font-weight:600}
+.t{margin:20px 0 28px;background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.t-bar{display:flex;align-items:center;gap:7px;padding:10px 16px;background:rgba(255,255,255,.02);border-bottom:1px solid var(--border)}
+.t-dot{width:10px;height:10px;border-radius:50%}
+.t-dot:nth-child(1){background:#ff5f57}.t-dot:nth-child(2){background:#febc2e}.t-dot:nth-child(3){background:#28c840}
+.t-title{margin-left:10px;font-size:12px;color:var(--text-muted);font-family:'IBM Plex Mono',monospace}
+.t pre{padding:16px 20px;font-size:13px;line-height:1.75;overflow-x:auto;color:var(--text-muted);margin:0}
+.g{color:var(--green)}.c{color:var(--cyan)}.d{color:#3d405e}.w{color:var(--text)}.r{color:#f87171}.y{color:#fbbf24}
+.ft{width:100%;border-collapse:collapse;margin:16px 0 24px}
+.ft th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);padding:8px 12px;border-bottom:1px solid var(--border);font-weight:600}
+.ft td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.04);font-size:14px;color:var(--text-muted);vertical-align:top}
+.ft td:first-child{color:var(--green);font-family:'IBM Plex Mono',monospace;font-size:13px;white-space:nowrap}
+.ft tr:last-child td{border-bottom:none}
+.pb{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin:16px 0 24px}
+.pb pre{font-size:13px;line-height:1.8;color:var(--text-muted)}
+.k{color:var(--green)}.v{color:var(--cyan)}.cm{color:#3d405e}
+@media(max-width:768px){.docs-layout{grid-template-columns:1fr;gap:0}.sidebar{position:static;max-height:none;border-bottom:1px solid var(--border);padding-bottom:24px;margin-bottom:32px}.docs-main h1{font-size:28px}.docs-main h2{font-size:20px}}
+</style>
+</head>
+<body>
+
+<nav><div class="nav-inner">
+  <a href="https://pawsoff.mdkt.dev" class="nav-logo">
+    <svg viewBox="0 0 100 100" fill="none"><ellipse cx="30" cy="25" rx="12" ry="16" fill="white"/><ellipse cx="70" cy="25" rx="12" ry="16" fill="white"/><ellipse cx="50" cy="60" rx="28" ry="24" fill="white"/><ellipse cx="38" cy="55" rx="5" ry="6" fill="black"/><ellipse cx="62" cy="55" rx="5" ry="6" fill="black"/><ellipse cx="50" cy="65" rx="6" ry="4" fill="black"/></svg>
+    <span>PawsOff</span>
+  </a>
+  <div class="nav-links">
+    <a href="https://pawsoff.mdkt.dev">Home</a>
+    <a href="https://pawsoff.mdkt.dev/docs/" class="active">Docs</a>
+    <a href="https://github.com/developerannaliese/pawsoff">GitHub</a>
+  </div>
+</div></nav>
+
+<div class="docs-layout">
+<aside class="sidebar">
+  <h4>Getting Started</h4>
+  <a href="#install">Installation</a>
+  <a href="#init">pawsoff init</a>
+  <a href="#rules">pawsoff rules</a>
+  <a href="#sync">pawsoff sync</a>
+  <h4>Scanning &amp; Redaction</h4>
+  <a href="#scan">pawsoff scan</a>
+  <a href="#redact">pawsoff redact</a>
+  <a href="#confirm">pawsoff confirm</a>
+  <a href="#check">pawsoff check</a>
+  <h4>Running AI Tools</h4>
+  <a href="#run">pawsoff run</a>
+  <a href="#gateway">pawsoff gateway</a>
+  <a href="#proxy">pawsoff proxy</a>
+  <h4>Security &amp; Audit</h4>
+  <a href="#audit">pawsoff audit</a>
+  <a href="#pr-check">pawsoff pr-check</a>
+  <a href="#verify-log">pawsoff verify-log</a>
+  <a href="#sessions">pawsoff sessions</a>
+  <a href="#rotate-key">pawsoff rotate-key</a>
+  <a href="#clear">pawsoff clear</a>
+  <h4>Dashboard</h4>
+  <a href="#dashboard">pawsoff dashboard</a>
+  <a href="#popup">pawsoff popup</a>
+  <a href="#mcp">pawsoff mcp</a>
+  <h4>Configuration</h4>
+  <a href="#policy-file">Policy file</a>
+  <a href="#redaction-config">Redaction config</a>
+  <a href="#custom-variables">Custom variables</a>
+</aside>
+
+<main class="docs-main">
+<h1>Documentation</h1>
+<p class="subtitle">Every command, flag, and configuration option. PawsOff runs entirely on your machine &mdash; no cloud, no account, no data leaves your laptop.</p>
+
+<h2 id="install">Installation</h2>
+<p>PawsOff is a single npm package with zero dependencies. Requires Node.js 18+.</p>
+<div class="t"><div class="t-bar"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span><span class="t-title">Terminal</span></div>
+<pre><span class="g">$</span> <span class="w">npm install -g pawsoff</span>
+
+<span class="g">$</span> <span class="w">pawsoff version</span>
+0.5.12</pre></div>
+<p>Or use it without installing:</p>
+<div class="t"><div class="t-bar"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span><span class="t-title">Terminal</span></div>
+<pre><span class="g">$</span> <span class="w">npx pawsoff init</span></pre></div>
+
+<h2 id="init">pawsoff init</h2>
+<p>Set up PawsOff in the current repo. Creates the policy file and wires into any AI tools it finds.</p>
+<div class="t"><div class="t-bar"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span><span class="t-title">Terminal</span></div>
+<pre><span class="g">$</span> <span class="w">pawsoff init</span>
+
+  /\_/\
+ ( o.o )  PawsOff v0.5.12
+  > ^ <   Keep AI tools away from your data.
+
+<span class="c">Created .pawsoff.yml with 7 rules</span>
+<span class="c">Detected Claude Code &mdash; installed hook</span>
+<span class="c">Detected Cursor &mdash; added .cursorignore rules</span>
+<span class="c">Synced ignore rules to .cursorignore, .aiexclude, .codeiumignore</span>
+
+Done. Run <span class="w">pawsoff rules</span> to see your policy.</pre></div>
+<table class="ft"><tr><th>Flag</th><th>Description</th></tr>
+<tr><td>--claude</td><td>Also configure Claude Code hooks and settings</td></tr>
+<tr><td>--mcp</td><td>Set up PawsOff as an MCP server for Claude Code</td></tr></table>
+
+<h2 id="rules">pawsoff rules</h2>
+<p>Show every rule in the current policy and what it does.</p>
+<div class="t"><div class="t-bar"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span><span class="t-title">Terminal</span></div>
+<pre><span class="g">$</span> <span class="w">pawsoff rules</span>
+
+  Path                        Read    Edit    Reason
+  payments/**                 allow   review  Payments code needs two approvals
+  .github/workflows/**        allow   block
+  **/.env*                 block   block
+  **/migrations/**            allow   warn
+  secrets/**                  block   block   Keys stay out of AI tools
+  customers.csv               block   block</pre></div>
+
+<h2 id="sync">pawsoff sync</h2>
+<p>Push hidden-file rules into each AI tool&rsquo;s ignore list so blocked files don&rsquo;t appear in autocomplete.</p>
+<div class="t"><div class="t-bar"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span><span class="t-title">Terminal</span></div>
+<pre><span class="g">$</span> <span class="w">pawsoff sync</span>
+
+<span class="c">Synced 3 hidden rules to:</span>
+  .cursorignore
+  .aiexclude
+  .codeiumignore
+  .claude/settings.json
+  .github/copilot-instructions.md</pre></div>
+
+<h2 id="scan">pawsoff scan</h2>
+<p>Inspect one or more files for personal data. Shows what PawsOff would redact, with types and locations.</p>
+<div class="t"><div class="t-bar"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span><span class="t-title">Terminal</span></div>
+<pre><span class="g">$</span> <span class="w">pawsoff scan data/users.csv</span>
+
+<span class="w">data/users.csv</span> &mdash; <span class="y">14 findings</span>
+  <span class="r">EMAIL</span>    jane.citizen@gmail.com        <span class="d">line 2, col 15</span>
+  <span class="r">EMAIL</span>    bob.smith@outlook.com.au      <span class="d">line 3, col 15</span>
+  <span class="r">NAME</span>     Jane Citizen                  <span class="d">line 2, col 4</span>
+  <span class="r">NAME</span>     Bob Smith                     <span class="d">line 3, col 4</span>
+  <span class="r">PHONE</span>    0412 345 678                  <span class="d">line 2, col 38</span>
+  <span class="r">TFN</span>      123 456 782                   <span class="d">line 2, col 55</span>
+  <span class="d">...8 more</span></pre></div>
+<p>Scan multiple files or use globs:</p>
+<div class="t"><div class="t-bar"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span><span class="t-title">Terminal</span></div>
+<pre><span class="g">$</span> <span class="w">pawsoff scan src/**/*.ts data/*.csv</span></pre></div>
+
+<h2 id="redact">pawsoff redact</h2>
+<p>Print a file with all personal data replaced. This is what AI tools see when PawsOff is active.</p>
+<div class="t"><div class="t-bar"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span><span class="t-title">Placeholder mode (default)</span></div>
+<pre><span class="g">$</span> <span class="w">pawsoff redact data/users.csv</span>
+
+id,full_name,email,phone
+1,<span class="c">[NAME_1]</span>,<span class="c">[EMAIL_1]</span>,<span class="c">[PHONE_1]</span>
+2,<span class="c">[NAME_2]</span>,<span class="c">[EMAIL_2]</span>,<span class="c">[PHONE_2]</span></pre></div>
+<div class="t"><div class="t-bar"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span><span class="t-title">Fake mode</span></div>
+<pre><span class="g">$</span> <span class="w">pawsoff redact data/users.csv --fake</span>
+
+id,full_name,email,phone
+1,<span class="c">Olivia Walker</span>,<span class="c">olivia.walker@example.com</span>,<span class="c">0491 570 006</span>
+2,<span class="c">Liam Bennett</span>,<span class="c">liam.bennett@example.com</span>,<span class="c">0491 570 110</span></pre></div>
+<p>Fake mode generates realistic but fictional values &mdash; names that aren&rsquo;t real people, phone numbers from reserved ranges, card numbers that fail checksum validation.</p>
+
+<h2 id="confirm">pawsoff confirm</h2>
+<p>Review low-confidence findings interactively. PawsOff asks you to confirm each detection before mapping it.</p>
+<div class="t"><div class="t-bar"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span><span class="t-title">Terminal</span></div>
+<pre><span class="g">$</span> <span class="w">pawsoff confirm data/notes.md</span>
+
+  <span class="y">NAME?</span>  "Dr Sarah Chen" at line 4
+  Is this a real person's name? <span class="w">[y/n]</span> y
+  <span class="c">Mapped &rarr; [NAME_1]</span>
+
+  <span class="y">NAME?</span>  "Project Mercury" at line 12
+  Is this a real person's name? <span class="w">[y/n]</span> n
+  <span class="d">Skipped</span></pre></div>
+
+<h2 id="check">pawsoff check</h2>
+<p>Check what an AI edit to a file would need &mdash; allowed, needs review, or blocked.</p>
+<div class="t"><div class="t-bar"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span><span class="t-title">Terminal</span></div>
+<pre><span class="g">$</span> <span class="w">pawsoff check payments/charge.ts</span>
+<span class="y">review</span> &mdash; Payments code needs two human approvals
+
+<span class="g">$</span> <span class="w">pawsoff check .github/workflows/ci.yml</span>
+<span class="r">block</span> &mdash; AI edits to CI workflows are blocked
+
+<span class="g">$</span> <span class="w">pawsoff check src/app.ts</span>
+<span class="c">allow</span></pre></div>
+
+<h2 id="run">pawsoff run</h2>
+<p>Launch an AI tool through PawsOff. Starts the local proxy, runs your command, and redacts everything automatically.</p>
+<div class="t"><div class="t-bar"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span><span class="t-title">Terminal</span></div>
+<pre><span class="g">$</span> <span class="w">pawsoff run claude</span>
+
+  /\_/\
+ ( o.o )  PawsOff v0.5.12
+  > ^ <   Proxy active on 127.0.0.1:4480
+
+<span class="c">Launching: claude</span>
+<span class="c">All API traffic is being intercepted and redacted.</span>
+<span class="c">Press Ctrl+C to stop.</span></pre></div>
+<p>Works with any command &mdash; <code>pawsoff run aider</code>, <code>pawsoff run cursor</code>, etc.</p>
+
+<h2 id="gateway">pawsoff gateway</h2>
+<p>Start the local HTTP proxy. For tools that support a custom API base URL (Aider, Continue, custom scripts).</p>
+<div class="t"><div class="t-bar"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span><span class="t-title">Terminal</span></div>
+<pre><span class="g">$</span> <span class="w">pawsoff gateway</span>
+
+  /\_/\
+ ( o.o )  PawsOff v0.5.12
+  > ^ <   Gateway listening on 127.0.0.1:4480
+
+<span class="d"># Point your AI tool at http://127.0.0.1:4480</span>
+<span class="d"># e.g. ANTHROPIC_BASE_URL=http://127.0.0.1:4480 aider</span></pre></div>
+<table class="ft"><tr><th>Flag</th><th>Description</th></tr>
+<tr><td>--port 4480</td><td>Port to listen on (default: 4480)</td></tr></table>
+
+<h2 id="proxy">pawsoff proxy</h2>
+<p>Transparent TLS proxy &mdash; intercepts HTTPS from Cursor, VS Code, and Windsurf without tool configuration. Requires a trusted CA certificate.</p>
+<div class="t"><div class="t-bar"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span><span class="t-title">Terminal</span></div>
+<pre><span class="d"># First time: install the CA certificate</span>
+<span class="g">$</span> <span class="w">pawsoff proxy trust</span>
+<span class="c">PawsOff CA certificate installed to system keychain.</span>
+
+<span class="d"># Start the proxy</span>
+<span class="g">$</span> <span class="w">pawsoff proxy</span>
+
+  /\_/\
+ ( o.o )  PawsOff v0.5.12
+  > ^ <   TLS proxy on 127.0.0.1:4490
+
+<span class="c">Intercepting: api.anthropic.com, api.openai.com, +4 more</span>
+<span class="c">Detected: Cursor, VS Code</span>
+
+<span class="d"># To remove the certificate later:</span>
+<span class="g">$</span> <span class="w">pawsoff proxy untrust</span></pre></div>
+<table class="ft"><tr><th>Flag</th><th>Description</th></tr>
+<tr><td>--port 4490</td><td>Port to listen on (default: 4490)</td></tr>
+<tr><td>trust</td><td>Install the PawsOff CA certificate</td></tr>
+<tr><td>untrust</td><td>Remove the CA certificate</td></tr></table>
+
+<h2 id="audit">pawsoff audit</h2>
+<p>Scan AI conversation history on this machine and show what personal data you&rsquo;ve already sent to AI tools.</p>
+<div class="t"><div class="t-bar"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span><span class="t-title">Terminal</span></div>
+<pre><span class="g">$</span> <span class="w">pawsoff audit</span>
+
+<span class="w">Scanning conversation history...</span>
+
+<span class="r">Found 23 instances of personal data in AI conversations:</span>
+  <span class="r">EMAIL</span>    12 instances across 4 sessions
+  <span class="r">NAME</span>      8 instances across 3 sessions
+  <span class="r">PHONE</span>     3 instances across 2 sessions
+
+<span class="y">These values were sent to AI providers before PawsOff was installed.</span></pre></div>
+
+<h2 id="pr-check">pawsoff pr-check</h2>
+<p>GitHub Action that detects AI-written changes in a pull request and enforces approval rules from your policy.</p>
+<div class="pb"><pre><span class="cm"># .github/workflows/pawsoff.yml</span>
+<span class="k">name:</span> <span class="v">PawsOff PR Check</span>
+<span class="k">on:</span> <span class="v">pull_request</span>
+<span class="k">jobs:</span>
+  <span class="k">check:</span>
+    <span class="k">runs-on:</span> <span class="v">ubuntu-latest</span>
+    <span class="k">steps:</span>
+      - <span class="k">uses:</span> <span class="v">actions/checkout@v4</span>
+        <span class="k">with:</span>
+          <span class="k">fetch-depth:</span> <span class="v">0</span>
+      - <span class="k">uses:</span> <span class="v">developerannaliese/pawsoff@main</span>
+        <span class="k">with:</span>
+          <span class="k">github-token:</span> <span class="v">${{ secrets.GITHUB_TOKEN }}</span></pre></div>
+<p>The check reads the hash-chained audit log, identifies AI-authored commits, and fails if protected files were changed without enough human approvals.</p>
+
+<h2 id="verify-log">pawsoff verify-log</h2>
+<p>Verify the hash chain on the audit ledger &mdash; confirms no entries have been tampered with or deleted.</p>
+<div class="t"><div class="t-bar"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span><span class="t-title">Terminal</span></div>
+<pre><span class="g">$</span> <span class="w">pawsoff verify-log</span>
+
+<span class="c">Ledger intact.</span> 847 entries, chain valid.
+First entry: 2026-11-15T09:12:03Z
+Last entry:  2026-12-27T16:45:21Z</pre></div>
+
+<h2 id="sessions">pawsoff sessions</h2>
+<p>List recent AI tool sessions with what was redacted in each.</p>
+<div class="t"><div class="t-bar"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span><span class="t-title">Terminal</span></div>
+<pre><span class="g">$</span> <span class="w">pawsoff sessions</span>
+
+  Session              Redacted   Blocked   Warned
+  abc-123 (2h ago)     47         3         1
+  def-456 (yesterday)  12         0         0
+  ghi-789 (3 days)     89         7         2</pre></div>
+
+<h2 id="rotate-key">pawsoff rotate-key</h2>
+<p>Generate a new vault encryption key and re-encrypt all stored mappings.</p>
+<div class="t"><div class="t-bar"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span><span class="t-title">Terminal</span></div>
+<pre><span class="g">$</span> <span class="w">pawsoff rotate-key</span>
+
+<span class="c">New key generated.</span>
+Re-encrypted 216 vault entries.
+Re-encrypted 46 counter entries.</pre></div>
+
+<h2 id="clear">pawsoff clear</h2>
+<p>Clean up sessions, vault entries, or all local data.</p>
+<div class="t"><div class="t-bar"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span><span class="t-title">Terminal</span></div>
+<pre><span class="g">$</span> <span class="w">pawsoff clear --session</span>       <span class="d"># Clear current session only</span>
+<span class="g">$</span> <span class="w">pawsoff clear --vault</span>         <span class="d"># Reset all vault mappings</span>
+<span class="g">$</span> <span class="w">pawsoff clear --all</span>           <span class="d"># Delete ALL local PawsOff data</span></pre></div>
+
+<h2 id="dashboard">pawsoff dashboard</h2>
+<p>Launch the menu bar dashboard &mdash; like Docker Desktop. Shows protection status, live stats, proxy controls, and activity feed.</p>
+<div class="t"><div class="t-bar"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span><span class="t-title">Terminal</span></div>
+<pre><span class="g">$</span> <span class="w">pawsoff dashboard</span>
+
+  /\_/\
+ ( o.o )  PawsOff v0.5.12
+  > ^ <   Dashboard on http://127.0.0.1:4400
+
+<span class="c">Open in your browser or use the native menu bar app.</span></pre></div>
+
+<h2 id="popup">pawsoff popup</h2>
+<p>Open the live companion &mdash; a small window that shows redactions, activity, and policy status in real time.</p>
+<div class="t"><div class="t-bar"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span><span class="t-title">Terminal</span></div>
+<pre><span class="g">$</span> <span class="w">pawsoff popup</span>
+
+<span class="c">Pop-up running at http://127.0.0.1:4478</span>
+<span class="c">Watching for activity. Press Ctrl+C to stop.</span></pre></div>
+
+<h2 id="mcp">pawsoff mcp</h2>
+<p>Start PawsOff as an MCP server so Claude Code can scan, redact, and check policy directly.</p>
+<div class="t"><div class="t-bar"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span><span class="t-title">Terminal</span></div>
+<pre><span class="g">$</span> <span class="w">pawsoff mcp</span>
+
+<span class="c">MCP server running on stdio.</span>
+<span class="c">Tools: scan, redact, check, rules, verify-log</span></pre></div>
+<p>Set up with <code>pawsoff init --mcp</code> or add manually to your Claude Code settings.</p>
+
+<h2 id="policy-file">Policy file</h2>
+<p>PawsOff reads from <code>.pawsoff.yml</code> in your project root. This file defines which files are protected and how.</p>
+<div class="pb"><pre><span class="k">version:</span> <span class="v">1</span>
+
+<span class="k">rules:</span>
+  - <span class="k">path:</span> <span class="v">"payments/**"</span>
+    <span class="k">ai_edit:</span> <span class="v">review</span>
+    <span class="k">reviewers:</span> <span class="v">2</span>
+    <span class="k">team:</span> <span class="v">"@payments-team"</span>
+    <span class="k">reason:</span> <span class="v">"Payments code needs two human approvals"</span>
+
+  - <span class="k">path:</span> <span class="v">".github/workflows/**"</span>
+    <span class="k">ai_edit:</span> <span class="v">block</span>
+
+  - <span class="k">path:</span> <span class="v">**/.env*</span>
+    <span class="k">ai_edit:</span> <span class="v">block</span>
+    <span class="k">ai_read:</span> <span class="v">block</span>        <span class="cm"># hidden from AI completely</span>
+
+  - <span class="k">path:</span> <span class="v">"**/migrations/**"</span>
+    <span class="k">ai_edit:</span> <span class="v">warn</span>
+
+<span class="k">redact:</span>
+  <span class="k">enabled:</span> <span class="v">true</span>
+  <span class="k">mode:</span> <span class="v">placeholder</span>       <span class="cm"># or "fake" for realistic stand-ins</span></pre></div>
+
+<h3>Rule actions</h3>
+<table class="ft"><tr><th>Action</th><th>What happens</th></tr>
+<tr><td>allow</td><td>AI can read and edit the file freely</td></tr>
+<tr><td>warn</td><td>AI can edit, but PawsOff logs a warning</td></tr>
+<tr><td>review</td><td>AI edits need human approval before applying</td></tr>
+<tr><td>block</td><td>AI edits are rejected outright</td></tr></table>
+
+<h3>Read rules</h3>
+<p>Set <code>ai_read: block</code> to hide a file from AI tools entirely. The file won&rsquo;t appear in reads, searches, or autocomplete.</p>
+
+<h2 id="redaction-config">Redaction config</h2>
+<p>The <code>redact</code> section in your policy file controls how personal data is handled.</p>
+<div class="pb"><pre><span class="k">redact:</span>
+  <span class="k">enabled:</span> <span class="v">true</span>
+  <span class="k">mode:</span> <span class="v">placeholder</span>         <span class="cm"># [EMAIL_1] style</span>
+  <span class="cm"># mode: fake              # Olivia Walker style</span>
+  <span class="k">confirm:</span> <span class="v">false</span>            <span class="cm"># ask before mapping low-confidence findings</span>
+  <span class="k">local_model:</span> <span class="v">"ollama:pawsoff-detect"</span>   <span class="cm"># optional local AI</span>
+  <span class="k">allow_emails:</span>
+    - <span class="v">"support@yourcompany.com"</span>  <span class="cm"># never redact these</span></pre></div>
+<table class="ft"><tr><th>Field</th><th>Description</th></tr>
+<tr><td>enabled</td><td>Turn redaction on or off</td></tr>
+<tr><td>mode</td><td><code>placeholder</code> for [EMAIL_1] tokens, <code>fake</code> for realistic stand-ins</td></tr>
+<tr><td>confirm</td><td>If true, low-confidence findings require interactive confirmation</td></tr>
+<tr><td>local_model</td><td>Optional Ollama model for catching names/addresses patterns miss</td></tr>
+<tr><td>allow_emails</td><td>Email addresses that should never be redacted</td></tr></table>
+
+<h2 id="custom-variables">Custom variables</h2>
+<p>Define your own detection types in the policy file. Three ways to match:</p>
+
+<h3>Pattern matching</h3>
+<p>A regex applied to all text. Matched values get replaced with your label.</p>
+<div class="pb"><pre><span class="k">redact:</span>
+  <span class="k">enabled:</span> <span class="v">true</span>
+  <span class="k">custom:</span>
+    - <span class="k">label:</span> <span class="v">ORDER_ID</span>
+      <span class="k">pattern:</span> <span class="v">"ORD-\\d{5}-[A-Z]{2}"</span></pre></div>
+<div class="t"><div class="t-bar"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span><span class="t-title">Result</span></div>
+<pre>Your order <span class="c">ORD-12345-XY</span> has shipped  &rarr;  Your order <span class="g">[ORDER_ID]</span> has shipped</pre></div>
+
+<h3>Pattern + near context</h3>
+<p>Only match the pattern when a keyword appears within 60 characters.</p>
+<div class="pb"><pre><span class="k">custom:</span>
+  - <span class="k">label:</span> <span class="v">EMPLOYEE_ID</span>
+    <span class="k">pattern:</span> <span class="v">"EMP-\\d+"</span>
+    <span class="k">near:</span>
+      - <span class="v">"employee"</span>
+      - <span class="v">"staff"</span>
+      - <span class="v">"hr"</span></pre></div>
+<p>Prevents false positives &mdash; the pattern only fires in context.</p>
+
+<h3>CSV column matching</h3>
+<p>Match CSV or TSV column headers by name. All values in matched columns are redacted.</p>
+<div class="pb"><pre><span class="k">custom:</span>
+  - <span class="k">label:</span> <span class="v">INTERNAL_ID</span>
+    <span class="k">columns:</span>
+      - <span class="v">"employee_id"</span>
+      - <span class="v">"staff_id"</span>
+      - <span class="v">"badge_number"</span></pre></div>
+<div class="t"><div class="t-bar"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span><span class="t-title">Result</span></div>
+<pre>id,employee_id,dept       id,employee_id,dept
+1,EMP-001,eng        &rarr;   1,<span class="g">[INTERNAL_ID]</span>,eng
+2,EMP-002,sales           2,<span class="g">[INTERNAL_ID]</span>,sales</pre></div>
+
+<p style="margin-top:48px;padding-top:24px;border-top:1px solid var(--border);color:var(--text-muted);font-size:14px">
+  PawsOff v0.5.12 &mdash; Everything stays on your machine.<br>
+  <a href="https://pawsoff.mdkt.dev">Home</a> &middot;
+  <a href="https://github.com/developerannaliese/pawsoff">GitHub</a> &middot;
+  <a href="https://www.npmjs.com/package/pawsoff">npm</a>
+</p>
+
+</main>
+</div>
+</body>
+</html>
