@@ -27,7 +27,7 @@ nav{position:sticky;top:0;z-index:100;backdrop-filter:blur(20px);-webkit-backdro
 .nav-links a{color:var(--text-muted);text-decoration:none;transition:color .15s}
 .nav-links a:hover{color:var(--text)}
 .nav-links a.active{color:var(--text)}
-.docs-layout{max-width:1080px;margin:0 auto;padding:40px 28px 100px;display:grid;grid-template-columns:220px 1fr;gap:48px}
+.docs-layout{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:40px 28px 100px;display:grid;grid-template-columns:220px 1fr;gap:48px}
 .sidebar{position:sticky;top:80px;align-self:start;max-height:calc(100vh - 100px);overflow-y:auto}
 .sidebar h4{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin:24px 0 8px;font-weight:700}
 .sidebar h4:first-child{margin-top:0}
@@ -59,6 +59,17 @@ nav{position:sticky;top:0;z-index:100;backdrop-filter:blur(20px);-webkit-backdro
 .pb pre{font-size:13px;line-height:1.8;color:var(--text-muted)}
 .k{color:var(--green)}.v{color:var(--cyan)}.cm{color:#3d405e}
 
+
+.bg-ambient{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.bg-blob{position:absolute;border-radius:50%;filter:blur(120px);opacity:.5}
+.bg-blob-1{width:600px;height:600px;background:radial-gradient(circle,rgba(255,255,255,.04),transparent 70%);top:-10%;left:-5%;animation:drift1 25s ease-in-out infinite}
+.bg-blob-2{width:500px;height:500px;background:radial-gradient(circle,rgba(255,255,255,.03),transparent 70%);bottom:-15%;right:-5%;animation:drift2 30s ease-in-out infinite}
+.bg-blob-3{width:400px;height:400px;background:radial-gradient(circle,rgba(255,255,255,.02),transparent 70%);top:50%;left:40%;animation:drift3 20s ease-in-out infinite}
+@keyframes drift1{0%,100%{transform:translate(0,0)}50%{transform:translate(80px,60px)}}
+@keyframes drift2{0%,100%{transform:translate(0,0)}50%{transform:translate(-60px,-80px)}}
+@keyframes drift3{0%,100%{transform:translate(0,0)}50%{transform:translate(-40px,50px)}}
+.bg-grid{position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);background-size:60px 60px;mask-image:radial-gradient(ellipse 80% 60% at 50% 30%,black 20%,transparent 100%);-webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 30%,black 20%,transparent 100%)}
+
 @media(prefers-color-scheme:light){
   :root{--bg:#fff;--surface:#f8f8f8;--surface-2:#f0f0f0;--border:#e5e5e5;--border-hover:#ccc;--text:#111;--text-muted:#666;--accent:#111;--accent-light:#333;--cyan:#555;--green:#16a34a;--glow:rgba(0,0,0,0.02)}
   nav{background:rgba(255,255,255,.85)}
@@ -72,14 +83,18 @@ nav{position:sticky;top:0;z-index:100;backdrop-filter:blur(20px);-webkit-backdro
   .ft td:first-child{color:#16a34a}
   .sidebar a:hover,.sidebar a.active{color:#16a34a}
   .docs-main code{background:rgba(0,0,0,.05)}
+  .bg-ambient,.bg-grid{display:none}
 }
 
-@media(max-width:768px){.docs-layout{grid-template-columns:1fr;gap:0}.sidebar{position:static;max-height:none;border-bottom:1px solid var(--border);padding-bottom:24px;margin-bottom:32px}.docs-main h1{font-size:28px}.docs-main h2{font-size:20px}}
+@media(max-width:768px){.docs-layout{position:relative;z-index:1;grid-template-columns:1fr;gap:0}.sidebar{position:static;max-height:none;border-bottom:1px solid var(--border);padding-bottom:24px;margin-bottom:32px}.docs-main h1{font-size:28px}.docs-main h2{font-size:20px}}
 </style>
 </head>
 <body>
 
-<nav><div class="nav-inner">
+<div class="bg-ambient"><div class="bg-blob bg-blob-1"></div><div class="bg-blob bg-blob-2"></div><div class="bg-blob bg-blob-3"></div></div>
+<div class="bg-grid"></div>
+
+<nav style="position:relative;z-index:10"><div class="nav-inner">
   <a href="../" class="nav-logo">
     <svg viewBox="0 0 24 24" fill="none"><ellipse cx="8.5" cy="6" rx="2.2" ry="2.7" fill="currentColor"/><ellipse cx="15.5" cy="6" rx="2.2" ry="2.7" fill="currentColor"/><ellipse cx="5" cy="11.5" rx="1.9" ry="2.4" fill="currentColor"/><ellipse cx="19" cy="11.5" rx="1.9" ry="2.4" fill="currentColor"/><path d="M12 11c-3.5 0-6 2.5-6 5.2 0 2.8 2.2 5.3 6 5.3s6-2.5 6-5.3C18 13.5 15.5 11 12 11Z" fill="currentColor"/></svg>
     <span>PawsOff</span>
