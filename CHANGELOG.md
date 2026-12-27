@@ -4,6 +4,18 @@ All notable changes to PawsOff will be documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.5.15] — 2026-12-27
+
+### Added
+- TLS proxy e2e test suite — 10 tests covering CONNECT tunnel, TLS interception, Anthropic/OpenAI redaction, SSE streaming restoration, error handling, and passthrough
+- "How the proxy works" docs section — MITM architecture, request lifecycle, local CA, redacted endpoints, security notes
+- Per-repo setup docs — team onboarding, shared vs local files, multi-repo workflows
+
+### Fixed
+- Menubar: removed static PII type pill tags, simplified action labels
+- Hook paths in `.claude/settings.json` updated from stale aiguard-prototype path
+- Global `~/bin/pawsoff` shim updated to point to current project path
+
 ## [0.5.14] — 2026-12-27
 
 ### Fixed
