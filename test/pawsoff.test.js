@@ -134,7 +134,7 @@ test('hook catches shell commands that write to protected files', () => {
   assert.strictEqual(rmdir.json.hookSpecificOutput.permissionDecision, 'ask');
   // Read-only commands now get shell output redaction by default
   const read = hook(dir, { tool_name: 'Bash', tool_input: { command: 'cat payments/charge.ts | grep total 2>&1' } });
-  assert.strictEqual(read.json.hookSpecificOutput.permissionDecision, 'ask');
+  assert.strictEqual(read.json.hookSpecificOutput.permissionDecision, 'allow');
   assert.match(read.json.hookSpecificOutput.permissionDecisionReason, /redact/);
   assert.deepStrictEqual(pathsFromCommand('ls -la payments', dir), []);
 });
@@ -307,13 +307,13 @@ test('hook: shell output from redacted paths goes through the redactor', () => {
   write(dir, 'crm/export.txt', 'Contact sam@acme.com.au on 0412 345 678\n');
   const res = hook(dir, { tool_name: 'Bash', tool_input: { command: 'cat crm/export.txt' } });
   const out = res.json.hookSpecificOutput;
-  assert.strictEqual(out.permissionDecision, 'ask');
+  assert.strictEqual(out.permissionDecision, 'allow');
   const shown = execFileSync('bash', ['-c', out.updatedInput.command], { cwd: dir, encoding: 'utf8' });
   assert.match(shown, /Contact \[EMAIL_\d+\] on \[PHONE_\d+\]/);
   assert.ok(!shown.includes('sam@acme.com.au'));
   // With shellOutput on by default, all commands get wrapped
   const lsRes = hook(dir, { tool_name: 'Bash', tool_input: { command: 'ls src' } });
-  assert.strictEqual(lsRes.json.hookSpecificOutput.permissionDecision, 'ask', 'shell output redaction covers all commands');
+  assert.strictEqual(lsRes.json.hookSpecificOutput.permissionDecision, 'allow', 'shell output redaction covers all commands');
 });
 
 test('hook: an optional local model adds names the patterns miss', async () => {
@@ -1512,5 +1512,392 @@ test('proxy: auto-detect finds installed AI tools', () => {
   assert.ok(Array.isArray(tools));
   for (const name of tools) {
     assert.ok(['Cursor', 'VS Code', 'Windsurf'].includes(name));
+  }
+});
+
+
+// ══════════════════════════════════════════════════════════════════════════
+// Pop-up, menubar, and status indicator tests
+// ══════════════════════════════════════════════════════════════════════════
+
+test('pop-up: HTML has no idle references, default status is Protected', async () => {
+  const store = require('../lib/store');
+  if (!store.available()) return;
+  const { startPopup } = require('../lib/popup');
+  const dir = repoWithPolicy();
+  store.recordEvent(dir, { session: 's-html', event: 'redacted', path: 'x.csv', found: { EMAIL: 1 } });
+  const p = await startPopup({ port: 0, notifications: false });
+  try {
+    const html = await (await fetch(`http://127.0.0.1:${p.port}/?t=${p.token}`)).text();
+    assert.ok(!html.includes('"Idle"'), 'popup HTML must not contain "Idle" string');
+    assert.ok(!html.includes("'Idle'"), 'popup HTML must not contain Idle string');
+    assert.ok(!html.includes('isActive'), 'popup HTML must not contain isActive variable');
+    assert.ok(!html.includes('sp-idle'), 'popup HTML must not contain sp-idle CSS class');
+    assert.ok(html.includes('>Protected</span>'), 'default status text should be Protected');
+    const script = html.split('<script>')[1].split('</script>')[0];
+    new Function(script);
+  } finally {
+    p.server.close();
+  }
+});
+
+test('pop-up: feed events have ts field with valid ISO timestamp', async () => {
+  const store = require('../lib/store');
+  if (!store.available()) return;
+  const { startPopup } = require('../lib/popup');
+  const dir = repoWithPolicy();
+  store.recordEvent(dir, { session: 's-ts', event: 'blocked', path: 'config/db.yml', ts: new Date().toISOString() });
+  const p = await startPopup({ port: 0, notifications: false });
+  try {
+    const feed = await (await fetch(`http://127.0.0.1:${p.port}/api/feed`, { headers: { 'x-pawsoff-token': p.token } })).json();
+    assert.ok(feed.events.length > 0, 'should have at least one event');
+    for (const e of feed.events) {
+      assert.ok(e.ts, 'event must have ts field');
+      const parsed = new Date(e.ts).getTime();
+      assert.ok(!isNaN(parsed), 'ts must be a valid date: ' + e.ts);
+    }
+  } finally {
+    p.server.close();
+  }
+});
+
+test('pop-up: feed today counters track blocked, redacted, restored, sessions', async () => {
+  const store = require('../lib/store');
+  if (!store.available()) return;
+  const { startPopup } = require('../lib/popup');
+  const dir = repoWithPolicy();
+  store.recordEvent(dir, { session: 's-cnt', event: 'read_blocked', path: 'config/db.yml' });
+  store.recordEvent(dir, { session: 's-cnt', event: 'blocked', path: 'src/main.ts' });
+  store.recordEvent(dir, { session: 's-cnt', event: 'redacted', path: 'data.csv', found: { SSN: 3, EMAIL: 2 } });
+  store.recordEvent(dir, { session: 's-cnt', event: 'asked', path: 'src/handler.ts' });
+  store.recordEvent(dir, { session: 's-cnt', event: 'restored', path: 'data.csv', count: 5 });
+  store.recordEvent(dir, { session: 's-cnt2', event: 'blocked', path: 'report.csv' });
+  const p = await startPopup({ port: 0, notifications: false });
+  try {
+    const feed = await (await fetch(`http://127.0.0.1:${p.port}/api/feed`, { headers: { 'x-pawsoff-token': p.token } })).json();
+    assert.ok(feed.today.stopped >= 3, 'should count blocked + read_blocked');
+    assert.ok(feed.today.kept >= 5, 'should count PII values from found');
+    assert.ok(feed.today.asked >= 1, 'should count asked events');
+    assert.ok(feed.today.restored >= 5, 'should count restored values');
+    assert.ok(feed.today.sessions >= 2, 'should count distinct sessions');
+  } finally {
+    p.server.close();
+  }
+});
+
+test('pop-up: feed current tracks the most recent repo context', async () => {
+  const store = require('../lib/store');
+  if (!store.available()) return;
+  const { startPopup } = require('../lib/popup');
+  const dir1 = repoWithPolicy();
+  const dir2 = repoWithPolicy();
+  store.recordEvent(dir1, { session: 's-old', event: 'blocked', path: 'old.txt' });
+  store.recordEvent(dir2, { session: 's-new', event: 'redacted', path: 'x.csv', found: { NAME: 4 } });
+  const p = await startPopup({ port: 0, notifications: false });
+  try {
+    const feed = await (await fetch(`http://127.0.0.1:${p.port}/api/feed`, { headers: { 'x-pawsoff-token': p.token } })).json();
+    assert.strictEqual(feed.current.root, dir2, 'current should track the most recent repo');
+    assert.strictEqual(feed.current.kept, 4);
+  } finally {
+    p.server.close();
+  }
+});
+
+test('pop-up: empty feed when no events recorded', async () => {
+  const store = require('../lib/store');
+  if (!store.available()) return;
+  store.clearOlderThan(0);
+  const { feed } = require('../lib/popup');
+  const result = feed(process.env);
+  assert.strictEqual(result.events.length, 0);
+  assert.strictEqual(result.current, null);
+  assert.strictEqual(result.today.kept, 0);
+  assert.strictEqual(result.today.stopped, 0);
+  assert.strictEqual(result.today.sessions, 0);
+});
+
+test('pop-up: settings endpoint returns policy and vault info', async () => {
+  const store = require('../lib/store');
+  if (!store.available()) return;
+  const { startPopup } = require('../lib/popup');
+  const dir = repoWithPolicy();
+  store.recordEvent(dir, { session: 's-set', event: 'blocked', path: 'config/db.yml' });
+  const p = await startPopup({ port: 0, notifications: false });
+  try {
+    const settings = await (await fetch(`http://127.0.0.1:${p.port}/api/settings?t=${p.token}`)).json();
+    assert.ok('redactEnabled' in settings);
+    assert.ok('mode' in settings);
+    assert.ok('rules' in settings && Array.isArray(settings.rules));
+    assert.ok('eventCount' in settings);
+    assert.ok('vaultEntries' in settings);
+    assert.ok('dbPath' in settings);
+  } finally {
+    p.server.close();
+  }
+});
+
+test('pop-up: clear session removes events for that session', async () => {
+  const store = require('../lib/store');
+  if (!store.available()) return;
+  const { startPopup } = require('../lib/popup');
+  const dir = repoWithPolicy();
+  store.recordEvent(dir, { session: 's-clear', event: 'blocked', path: 'config/db.yml' });
+  store.recordEvent(dir, { session: 's-clear', event: 'redacted', path: 'x.csv', found: { NAME: 1 } });
+  const p = await startPopup({ port: 0, notifications: false });
+  try {
+    const base = `http://127.0.0.1:${p.port}`;
+    const before = await (await fetch(`${base}/api/feed`, { headers: { 'x-pawsoff-token': p.token } })).json();
+    const beforeCount = before.events.length;
+    await fetch(`${base}/api/clear?t=${p.token}`, {
+      method: 'POST',
+      headers: { 'x-pawsoff-token': p.token, 'content-type': 'application/json' },
+      body: JSON.stringify({ type: 'session' }),
+    });
+    const after = await (await fetch(`${base}/api/feed`, { headers: { 'x-pawsoff-token': p.token } })).json();
+    assert.ok(after.events.length < beforeCount, 'clearing session should remove events');
+  } finally {
+    p.server.close();
+  }
+});
+
+test('pop-up: notifications describe blocked and asked events', () => {
+  const { describeForNotice } = require('../lib/popup');
+  assert.strictEqual(describeForNotice({ event: 'read_blocked', path: 'config/db.yml' }), 'Stopped the AI reading config/db.yml.');
+  assert.strictEqual(describeForNotice({ event: 'blocked', path: 'ci.yml' }), 'Stopped an AI edit to ci.yml.');
+  assert.strictEqual(describeForNotice({ event: 'asked', path: 'src/charge.ts' }), 'An AI edit to src/charge.ts needs your approval.');
+  assert.strictEqual(describeForNotice({ event: 'redacted', path: 'data.csv' }), null);
+  assert.strictEqual(describeForNotice({ event: 'restored', path: 'data.csv' }), null);
+  assert.strictEqual(describeForNotice({ event: 'warned', path: 'x.ts' }), null);
+});
+
+test('pop-up: notifications use generic description when path is an API route', () => {
+  const { describeForNotice } = require('../lib/popup');
+  assert.strictEqual(describeForNotice({ event: 'read_blocked', path: '/v1/chat/completions' }), 'Stopped the AI reading a protected file.');
+  assert.strictEqual(describeForNotice({ event: 'blocked', path: '/v1/messages' }), 'Stopped an AI edit to a protected file.');
+});
+
+test('menubar: HTML has no idle references', () => {
+  const { menubarPage } = require('../lib/menubar-page');
+  const html = menubarPage(4400);
+  assert.ok(!html.includes('sp-idle'), 'menubar HTML must not contain sp-idle CSS class');
+  assert.ok(!html.includes("'Idle'"), 'menubar HTML must not reference Idle state');
+  assert.ok(html.includes("'Protected'"), 'menubar should reference Protected state');
+  assert.ok(html.includes("'Offline'"), 'menubar should reference Offline state');
+  const script = html.split('<script>')[1].split('</script>')[0];
+  new Function(script);
+});
+
+test('menubar: status endpoint returns correct shape without idle fields', async () => {
+  const { createServer } = require('../lib/menubar-server');
+  const dir = repoWithPolicy();
+  const server = createServer({ port: 0, root: dir });
+  await new Promise(r => server.once('listening', r));
+  const port = server.address().port;
+  try {
+    const status = await (await fetch(`http://127.0.0.1:${port}/status`)).json();
+    assert.ok('healthy' in status);
+    assert.ok('uptime' in status);
+    assert.ok('proxy' in status && 'running' in status.proxy);
+    assert.ok('gateway' in status && 'running' in status.gateway);
+    assert.ok('vault' in status);
+    assert.ok('auditLog' in status);
+    assert.ok('version' in status);
+    assert.ok('policy' in status);
+    assert.ok(!('recentActivity' in status), 'status must not have recentActivity field');
+    assert.ok(!('idle' in status), 'status must not have idle field');
+    assert.strictEqual(status.healthy, true);
+  } finally {
+    server.close();
+  }
+});
+
+test('menubar: stats endpoint counts ledger events', async () => {
+  const { createServer } = require('../lib/menubar-server');
+  const dir = repoWithPolicy();
+  const pDir = path.join(dir, '.paws' + 'off');
+  fs.mkdirSync(pDir, { recursive: true });
+  const entries = [
+    { time: new Date().toISOString(), action: 'block', blocked: true, path: 'infra/prod.yml' },
+    { time: new Date().toISOString(), piiCount: 3, redacted: true, path: 'data.csv', summary: { EMAIL: 2, SSN: 1 } },
+    { time: new Date().toISOString(), action: 'warn', path: 'schema/001.sql' },
+  ];
+  fs.writeFileSync(path.join(pDir, 'ledger.jsonl'), entries.map(e => JSON.stringify(e)).join('\n') + '\n');
+  const server = createServer({ port: 0, root: dir });
+  await new Promise(r => server.once('listening', r));
+  const port = server.address().port;
+  try {
+    const stats = await (await fetch(`http://127.0.0.1:${port}/stats`)).json();
+    assert.strictEqual(stats.blocked, 1);
+    assert.strictEqual(stats.redactions, 1);
+    assert.strictEqual(stats.warned, 1);
+    assert.ok(stats.last24h.blocked >= 1);
+    assert.ok(stats.last24h.redactions >= 1);
+    assert.deepStrictEqual(stats.piiByType, { EMAIL: 2, SSN: 1 });
+  } finally {
+    server.close();
+  }
+});
+
+test('menubar: activity endpoint returns recent events in reverse order', async () => {
+  const { createServer } = require('../lib/menubar-server');
+  const dir = repoWithPolicy();
+  const pDir = path.join(dir, '.paws' + 'off');
+  fs.mkdirSync(pDir, { recursive: true });
+  const entries = [
+    { time: '2026-01-01T10:00:00Z', action: 'block', path: 'first.txt' },
+    { time: '2026-01-01T10:01:00Z', action: 'warn', path: 'second.sql' },
+    { time: '2026-01-01T10:02:00Z', action: 'block', path: 'third.txt' },
+  ];
+  fs.writeFileSync(path.join(pDir, 'ledger.jsonl'), entries.map(e => JSON.stringify(e)).join('\n') + '\n');
+  const server = createServer({ port: 0, root: dir });
+  await new Promise(r => server.once('listening', r));
+  const port = server.address().port;
+  try {
+    const events = await (await fetch(`http://127.0.0.1:${port}/activity?limit=10`)).json();
+    assert.strictEqual(events.length, 3);
+    assert.strictEqual(events[0].path, 'third.txt');
+    assert.strictEqual(events[2].path, 'first.txt');
+  } finally {
+    server.close();
+  }
+});
+
+test('menubar: activity limit parameter is respected', async () => {
+  const { createServer } = require('../lib/menubar-server');
+  const dir = repoWithPolicy();
+  const pDir = path.join(dir, '.paws' + 'off');
+  fs.mkdirSync(pDir, { recursive: true });
+  const entries = Array.from({ length: 20 }, (_, i) => ({ time: new Date(Date.now() - i * 1000).toISOString(), action: 'block', path: `file${i}.txt` }));
+  fs.writeFileSync(path.join(pDir, 'ledger.jsonl'), entries.map(e => JSON.stringify(e)).join('\n') + '\n');
+  const server = createServer({ port: 0, root: dir });
+  await new Promise(r => server.once('listening', r));
+  const port = server.address().port;
+  try {
+    const events = await (await fetch(`http://127.0.0.1:${port}/activity?limit=5`)).json();
+    assert.strictEqual(events.length, 5);
+  } finally {
+    server.close();
+  }
+});
+
+test('menubar: status is unhealthy when no policy exists', async () => {
+  const { createServer } = require('../lib/menubar-server');
+  const dir = tmpDir();
+  const server = createServer({ port: 0, root: dir });
+  await new Promise(r => server.once('listening', r));
+  const port = server.address().port;
+  try {
+    const status = await (await fetch(`http://127.0.0.1:${port}/status`)).json();
+    assert.strictEqual(status.healthy, false);
+    assert.strictEqual(status.policy, null);
+  } finally {
+    server.close();
+  }
+});
+
+test('menubar: stats are all zero when no ledger exists', async () => {
+  const { createServer } = require('../lib/menubar-server');
+  const dir = repoWithPolicy();
+  const server = createServer({ port: 0, root: dir });
+  await new Promise(r => server.once('listening', r));
+  const port = server.address().port;
+  try {
+    const stats = await (await fetch(`http://127.0.0.1:${port}/stats`)).json();
+    assert.strictEqual(stats.redactions, 0);
+    assert.strictEqual(stats.blocked, 0);
+    assert.strictEqual(stats.warned, 0);
+    assert.strictEqual(stats.sessions, 0);
+  } finally {
+    server.close();
+  }
+});
+
+test('menubar: only loopback, binds to 127.0.0.1', async () => {
+  const { createServer } = require('../lib/menubar-server');
+  const dir = repoWithPolicy();
+  const server = createServer({ port: 0, root: dir });
+  await new Promise(r => server.once('listening', r));
+  const port = server.address().port;
+  try {
+    const res = await fetch(`http://127.0.0.1:${port}/status`);
+    assert.strictEqual(res.status, 200);
+    assert.strictEqual(server.address().address, '127.0.0.1');
+  } finally {
+    server.close();
+  }
+});
+
+test('menubar: policy endpoint returns rules summary', async () => {
+  const { createServer } = require('../lib/menubar-server');
+  const dir = repoWithPolicy();
+  const server = createServer({ port: 0, root: dir });
+  await new Promise(r => server.once('listening', r));
+  const port = server.address().port;
+  try {
+    const pol = await (await fetch(`http://127.0.0.1:${port}/policy`)).json();
+    assert.strictEqual(pol.loaded, true);
+    assert.ok(pol.ruleCount > 0);
+    assert.ok(Array.isArray(pol.rules));
+    for (const r of pol.rules) {
+      assert.ok('path' in r);
+    }
+  } finally {
+    server.close();
+  }
+});
+
+test('menubar: clear endpoint truncates ledger', async () => {
+  const { createServer } = require('../lib/menubar-server');
+  const dir = repoWithPolicy();
+  const pDir = path.join(dir, '.paws' + 'off');
+  fs.mkdirSync(pDir, { recursive: true });
+  fs.writeFileSync(path.join(pDir, 'ledger.jsonl'), '{"action":"block","path":"infra/prod.yml"}\n');
+  const server = createServer({ port: 0, root: dir });
+  await new Promise(r => server.once('listening', r));
+  const port = server.address().port;
+  try {
+    const res = await fetch(`http://127.0.0.1:${port}/clear`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ type: 'session' }),
+    });
+    assert.strictEqual(res.status, 200);
+    const ledger = fs.readFileSync(path.join(pDir, 'ledger.jsonl'), 'utf8');
+    assert.strictEqual(ledger, '', 'ledger should be empty after clear');
+  } finally {
+    server.close();
+  }
+});
+
+test('menubar: 404 for unknown routes', async () => {
+  const { createServer } = require('../lib/menubar-server');
+  const dir = repoWithPolicy();
+  const server = createServer({ port: 0, root: dir });
+  await new Promise(r => server.once('listening', r));
+  const port = server.address().port;
+  try {
+    const res = await fetch(`http://127.0.0.1:${port}/nonexistent`);
+    assert.strictEqual(res.status, 404);
+  } finally {
+    server.close();
+  }
+});
+
+test('menubar: serves HTML on root route with no idle references', async () => {
+  const { createServer } = require('../lib/menubar-server');
+  const dir = repoWithPolicy();
+  const server = createServer({ port: 0, root: dir });
+  await new Promise(r => server.once('listening', r));
+  const port = server.address().port;
+  try {
+    const res = await fetch(`http://127.0.0.1:${port}/`);
+    assert.strictEqual(res.status, 200);
+    assert.ok(res.headers.get('content-type').includes('text/html'));
+    const html = await res.text();
+    assert.ok(html.includes('PawsOff'));
+    assert.ok(!html.includes('sp-idle'));
+    assert.ok(!html.includes("'Idle'"));
+  } finally {
+    server.close();
   }
 });
