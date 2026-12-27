@@ -4,6 +4,11 @@ All notable changes to PawsOff will be documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.5.10] — 2026-12-27
+
+### Fixed
+- Custom CSV columns in redaction were silently skipped (type 'custom' not in ALL_TYPES)
+
 ## [0.5.9] — 2026-12-27
 
 ### Removed
