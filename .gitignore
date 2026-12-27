@@ -8,10 +8,15 @@ node_modules/
 .claude/
 test/stress.test.js
 
-# Large local-only files
+# Model training artifacts (keep only Modelfiles and README)
 model/pawsoff-detect.gguf
-model/training-data.jsonl
+model/training-data*.jsonl
+model/eval-data*.jsonl
+model/eval*.py
+model/finetune*.py
+model/finetune*.ipynb
 model/generate_hard_examples.py
+scripts/sync-extension.js
 package-lock.json
 
 # Enterprise (proprietary — separate repo)
