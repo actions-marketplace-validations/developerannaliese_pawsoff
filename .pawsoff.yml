@@ -43,7 +43,7 @@ redact:
   # mode: fake                         # realistic stand-ins (Olivia Walker, 0491 570 006) instead of [NAME_1]
   # types: [secret, card, medicare, tfn, abn, bank, email, phone, address, dob, name]
   # shell_output: true                 # also redact the output of every shell command
-  # local_model: "ollama:llama3.2"     # extra detection by a model running on this machine
+  local_model: "ollama:pawsoff-detect"  # fine-tuned model — catches names, addresses that patterns miss
   # allow_emails: ["yourcompany.com.au"]
 
 # Words that identify AI tools in commit trailers and bot accounts.

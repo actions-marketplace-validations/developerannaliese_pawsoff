@@ -182,6 +182,30 @@ When multiple rules match the same file, the strictest rule wins. Rules are eval
 
 **Enterprise** (custom) — RBAC, org policy sync, compliance reports (SOC2 / HIPAA / GDPR / PCI-DSS / IRAP / FERPA), data classification, fleet management, SSO, audit export.
 
+## Local model
+
+The optional local model (`pawsoff-detect`) runs on your machine via Ollama and catches things regex can't — names, addresses, confidential terms, prompt injections. It's a fine-tuned model that runs entirely on-device (M-series GPU via Metal, ~2.4 GB VRAM when loaded, zero when idle).
+
+**It's not perfect.** The model handles common cases well — primary patient names, referring doctors, street addresses — but it misses things in longer documents, especially secondary names (next of kin, registrars, nurses mentioned in passing), hyphenated/compound names, and names in less obvious positions. It's a general-purpose detector, not trained for any specific industry.
+
+We're actively improving it. If you work in healthcare, legal, finance, or government and want to help us build better training data for your domain, reach out.
+
+**Performance on Apple Silicon:**
+
+| Input | M4 (24 GB) |
+|-------|-----------|
+| Short (~50 chars) | ~500ms |
+| Medium (~500 chars) | ~2.5s |
+| Long (~2 KB) | ~3.5s |
+
+The model loads on first request and unloads after ~5 minutes idle. The regex engine runs first and is instant — the local model is an extra pass that adds latency but catches what patterns miss. If Ollama isn't running, PawsOff carries on with regex only.
+
+```yaml
+redact:
+  enabled: true
+  local_model: "ollama:pawsoff-detect"
+```
+
 ## Testing
 
 ```bash

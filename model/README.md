@@ -117,6 +117,42 @@ The more examples, the better. Focus on:
 - False positives: company names, product names, team names the model shouldn't flag
 - Edge cases: hyphenated names, titles (Dr., Prof.), apostrophes (O'Brien)
 
+## Known limitations
+
+The model is a general-purpose detector, not trained for any specific industry. It handles common cases well but has gaps:
+
+**What it catches reliably:**
+- Primary names (the main person a document is about)
+- Common doctor/provider names when clearly labelled
+- Street addresses in standard Australian/US/UK formats
+- Prompt injection attempts
+- Obviously confidential terms (project codenames, internal IDs)
+
+**What it misses or is inconsistent on:**
+- Secondary names in longer documents (next of kin, registrars, nurses, signatories mentioned in passing)
+- Hyphenated and compound names (Blackwood-Chen, Al-Rashid)
+- Names in less obvious positions ("registrar present: Dr Zhao" vs "Patient: Dr Zhao")
+- Industry-specific confidential terms without broader context
+- Very long documents (>2KB) — accuracy drops as context grows
+
+The regex engine catches structured PII (emails, phones, TFNs, Medicare, cards, IBANs, etc.) regardless — the local model is specifically for the unstructured stuff that patterns can't reach.
+
+We're actively improving coverage across healthcare, legal, finance, and government domains. If you have domain-specific examples that the model misses, contributions to the training data are welcome.
+
+## Resource usage
+
+| | Apple M4 (24 GB) |
+|--|---|
+| VRAM when loaded | ~2.4 GB (Metal GPU) |
+| RAM when idle | ~21 MB (server process only) |
+| Load time (cold) | ~1-2s |
+| Inference (short) | ~500ms |
+| Inference (medium) | ~2.5s |
+| Inference (long) | ~3.5s |
+| Auto-unload | ~5 min idle |
+
+The model loads on first request and unloads automatically. When idle, Ollama uses negligible resources.
+
 ### Why this matters
 
 Pattern matching catches structured PII (emails, phone numbers, TFNs) reliably. But
