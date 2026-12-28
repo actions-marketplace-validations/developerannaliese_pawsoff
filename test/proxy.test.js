@@ -144,18 +144,20 @@ function httpOverTLS(tlsSock, { method, hostname, path: reqPath, headers, body }
     tlsSock.write(lines.join('\r\n'));
     if (body) tlsSock.write(body);
 
-    let raw = '';
+    let rawBuf = Buffer.alloc(0);
     let noClTimer = null;
     tlsSock.on('data', (chunk) => {
-      raw += chunk.toString();
+      rawBuf = Buffer.concat([rawBuf, chunk]);
+      const raw = rawBuf.toString();
       const headerEnd = raw.indexOf('\r\n\r\n');
       if (headerEnd === -1) return;
       const headerPart = raw.slice(0, headerEnd);
       const clMatch = headerPart.match(/content-length:\s*(\d+)/i);
       if (clMatch) {
         const cl = parseInt(clMatch[1], 10);
-        const bodyStart = headerEnd + 4;
-        if (raw.length - bodyStart >= cl) {
+        // Compare byte lengths, not string lengths (multi-byte UTF-8 safe).
+        const bodyBytes = rawBuf.length - (headerEnd + 4);
+        if (bodyBytes >= cl) {
           parseAndResolve();
         }
       } else if (!noClTimer) {
@@ -171,6 +173,7 @@ function httpOverTLS(tlsSock, { method, hostname, path: reqPath, headers, body }
       if (resolved) return;
       resolved = true;
       if (noClTimer) clearTimeout(noClTimer);
+      const raw = rawBuf.toString();
       const headerEnd = raw.indexOf('\r\n\r\n');
       if (headerEnd === -1) return reject(new Error('No headers received'));
       const headerStr = raw.slice(0, headerEnd);
