@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<title>Terms of Service &mdash; PawsOff</title>
+<meta name="description" content="Terms of Service for the PawsOff website, CLI tool, and browser extension.">
+<meta property="og:title" content="Terms of Service &mdash; PawsOff">
+<meta property="og:description" content="Terms of Service for the PawsOff website, CLI tool, and browser extension.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pawsoff.mdkt.dev/terms">
+<link rel="canonical" href="https://pawsoff.mdkt.dev/terms">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #000; --surface: #0a0a0a; --surface-2: #111;
+  --border: #1a1a1a; --border-hover: #333;
+  --text: #f5f5f5; --text-muted: #777;
+  --accent: #fff; --accent-light: #ccc;
+  --cyan: #999; --green: #4ade80;
+  --glow: rgba(255,255,255,0.04);
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font:16px/1.6 'Montserrat',-apple-system,BlinkMacSystemFont,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--accent-light);text-decoration:none}
+a:hover{color:var(--cyan)}
+code,pre{font-family:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,monospace}
+
+.bg-ambient{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.bg-blob{position:absolute;border-radius:50%;filter:blur(120px);opacity:.5}
+.bg-blob-1{width:600px;height:600px;background:radial-gradient(circle,rgba(255,255,255,.04),transparent 70%);top:-10%;left:-5%;animation:drift1 25s ease-in-out infinite}
+.bg-blob-2{width:500px;height:500px;background:radial-gradient(circle,rgba(255,255,255,.03),transparent 70%);bottom:-15%;right:-5%;animation:drift2 30s ease-in-out infinite}
+.bg-blob-3{width:400px;height:400px;background:radial-gradient(circle,rgba(255,255,255,.02),transparent 70%);top:50%;left:40%;animation:drift3 20s ease-in-out infinite}
+@keyframes drift1{0%,100%{transform:translate(0,0)}50%{transform:translate(80px,60px)}}
+@keyframes drift2{0%,100%{transform:translate(0,0)}50%{transform:translate(-60px,-80px)}}
+@keyframes drift3{0%,100%{transform:translate(0,0)}50%{transform:translate(-40px,50px)}}
+
+.bg-grid{position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);background-size:60px 60px;mask-image:radial-gradient(ellipse 80% 60% at 50% 30%,black 20%,transparent 100%);-webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 30%,black 20%,transparent 100%)}
+
+.wrap{position:relative;z-index:1}
+.container{max-width:1080px;margin:0 auto;padding:0 28px}
+
+nav{position:sticky;top:0;z-index:100;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);background:rgba(0,0,0,.8);border-bottom:1px solid var(--border)}
+.nav-inner{max-width:1080px;margin:0 auto;padding:16px 28px;display:flex;align-items:center;gap:12px}
+.nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.nav-logo svg{width:26px;height:26px}
+.nav-logo span{font-size:18px;font-weight:800;letter-spacing:-.02em;color:var(--text)}
+.nav-links{margin-left:auto;display:flex;gap:28px;font-size:14px;font-weight:500}
+.nav-links a{color:var(--text-muted);text-decoration:none;transition:color .15s}
+.nav-links a:hover{color:var(--text)}
+
+.legal{padding:80px 0 100px}
+.legal-header{margin-bottom:48px}
+.legal-header h1{font-size:40px;font-weight:900;letter-spacing:-.04em;line-height:1.1;margin-bottom:12px}
+.legal-header .updated{font-size:14px;color:var(--text-muted)}
+
+.legal-body h2{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:48px 0 16px;color:var(--accent)}
+.legal-body h2:first-child{margin-top:0}
+.legal-body p{font-size:16px;color:var(--text-muted);line-height:1.7;margin-bottom:16px;max-width:720px}
+.legal-body ul,.legal-body ol{margin:0 0 16px 24px;max-width:720px}
+.legal-body li{font-size:16px;color:var(--text-muted);line-height:1.7;margin-bottom:8px}
+.legal-body code{font-size:14px;color:var(--accent-light);background:rgba(255,255,255,.06);padding:2px 6px;border-radius:4px}
+.legal-body a{color:var(--accent-light);text-decoration:underline;text-underline-offset:2px}
+.legal-body a:hover{color:var(--text)}
+.legal-body strong{color:var(--text);font-weight:600}
+
+footer{border-top:1px solid var(--border);margin-top:40px}
+.footer-inner{max-width:1080px;margin:0 auto;padding:36px 28px;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--text-muted);flex-wrap:wrap;gap:12px}
+footer a{color:var(--text-muted);transition:color .15s}
+footer a:hover{color:var(--text)}
+
+@media(max-width:768px){
+  .legal{padding:50px 0 60px}
+  .legal-header h1{font-size:28px}
+  .legal-body h2{font-size:19px;margin:36px 0 12px}
+  .nav-inner{padding:12px 20px}.nav-links{gap:16px;font-size:13px}
+  .container{padding:0 20px}
+  .footer-inner{flex-direction:column;text-align:center}
+  .bg-blob-1{width:300px;height:300px}.bg-blob-2{width:250px;height:250px}.bg-blob-3{display:none}
+}
+
+@media(prefers-color-scheme:light){
+  :root{
+    --bg:#fff;--surface:#f5f5f5;--surface-2:#eee;
+    --border:#e0e0e0;--border-hover:#ccc;
+    --text:#111;--text-muted:#666;
+    --accent:#111;--accent-light:#444;
+    --cyan:#666;--green:#16a34a;
+    --glow:rgba(0,0,0,0.04);
+  }
+  nav{background:rgba(255,255,255,.85);border-bottom-color:#e0e0e0}
+  .bg-blob-1{background:radial-gradient(circle,rgba(0,0,0,.03),transparent 70%)}
+  .bg-blob-2{background:radial-gradient(circle,rgba(0,0,0,.02),transparent 70%)}
+  .bg-blob-3{background:radial-gradient(circle,rgba(0,0,0,.015),transparent 70%)}
+  .bg-grid{background-image:linear-gradient(rgba(0,0,0,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.03) 1px,transparent 1px)}
+  .legal-body code{color:#2563eb;background:rgba(37,99,235,.06)}
+  footer{border-top-color:#e0e0e0}
+}
+</style>
+</head>
+<body>
+<div class="bg-ambient"><div class="bg-blob bg-blob-1"></div><div class="bg-blob bg-blob-2"></div><div class="bg-blob bg-blob-3"></div></div>
+<div class="bg-grid"></div>
+<div class="wrap">
+
+<nav><div class="nav-inner">
+  <a class="nav-logo" href="/"><svg viewBox="0 0 24 24" fill="none"><ellipse cx="8.5" cy="6" rx="2.2" ry="2.7" fill="currentColor"/><ellipse cx="15.5" cy="6" rx="2.2" ry="2.7" fill="currentColor"/><ellipse cx="5" cy="11.5" rx="1.9" ry="2.4" fill="currentColor"/><ellipse cx="19" cy="11.5" rx="1.9" ry="2.4" fill="currentColor"/><path d="M12 11c-3.5 0-6 2.5-6 5.2 0 2.8 2.2 5.3 6 5.3s6-2.5 6-5.3C18 13.5 15.5 11 12 11Z" fill="currentColor"/></svg><span>PawsOff</span></a>
+  <span class="nav-links">
+    <a href="/#pricing">Pricing</a>
+    <a href="/docs/">Docs</a>
+    <a href="https://github.com/developerannaliese/pawsoff">GitHub</a>
+  </span>
+</div></nav>
+
+<section class="legal"><div class="container">
+  <div class="legal-header">
+    <h1>Terms of Service</h1>
+    <p class="updated">Last updated: 28 December 2026</p>
+  </div>
+
+  <div class="legal-body">
+
+    <h2>1. Who we are and what these terms cover</h2>
+    <p>PawsOff is a personal project by Annie Jones (<a href="mailto:annaliese@mdkt.dev">annaliese@mdkt.dev</a>). It is not a registered company. When these terms say &ldquo;PawsOff&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;, or &ldquo;our&rdquo;, they mean Annie Jones operating the PawsOff project.</p>
+    <p>These Terms of Service (&ldquo;Terms&rdquo;) govern your use of:</p>
+    <ul>
+      <li>The PawsOff website at <a href="https://pawsoff.mdkt.dev">pawsoff.mdkt.dev</a></li>
+      <li>The free PawsOff CLI tool (the <code>pawsoff</code> npm package)</li>
+      <li>The PawsOff browser extension for Chrome</li>
+    </ul>
+    <p>By accessing the website or using any of the free PawsOff tools, you agree to these Terms. If you do not agree, please stop using them.</p>
+
+    <h2>2. Free CLI tool</h2>
+    <p>The PawsOff CLI (<code>pawsoff</code> on npm) is open-source software released under the <a href="https://opensource.org/licenses/MIT">MIT License</a>. The full licence text is included in the package repository.</p>
+    <p>The CLI is provided <strong>&ldquo;as is&rdquo;</strong>, without warranty of any kind, express or implied, including but not limited to the warranties of merchantability, fitness for a particular purpose, and non-infringement. In no event shall the authors or copyright holders be liable for any claim, damages, or other liability, whether in an action of contract, tort, or otherwise, arising from, out of, or in connection with the software or the use or other dealings in the software.</p>
+    <p>In plain English: the CLI is free, it has zero dependencies, and it runs entirely on your machine. We do our best to make it reliable, but you use it at your own risk.</p>
+
+    <h2>3. Browser extension</h2>
+    <p>The PawsOff Chrome browser extension is also released under the <a href="https://opensource.org/licenses/MIT">MIT License</a> and is subject to the same &ldquo;as is&rdquo; terms and limitation of liability described in Section 2 above.</p>
+    <p>The extension runs locally in your browser. It does not transmit your data to any external server operated by PawsOff.</p>
+
+    <h2>4. Enterprise product</h2>
+    <p>The PawsOff enterprise product (<code>@pawsoff/enterprise</code>) is a separate, paid product licensed on a per-seat annual basis. It is <strong>not</strong> covered by these Terms.</p>
+    <p>Use of the enterprise product is governed by a separate Enterprise Agreement. If you are an enterprise customer or are evaluating the enterprise product, please refer to your <a href="mailto:annaliese@mdkt.dev">Enterprise Agreement</a> or contact us for details.</p>
+
+    <h2>5. Acceptable use</h2>
+    <p>You may use PawsOff for any lawful purpose. You agree not to:</p>
+    <ul>
+      <li><strong>Facilitate data theft.</strong> PawsOff is a data protection tool. Do not use it (or any part of it) to collect, exfiltrate, or misuse other people&rsquo;s personal data.</li>
+      <li><strong>Reverse-engineer enterprise licensing.</strong> Do not attempt to bypass, disable, circumvent, or reverse-engineer the licence verification or access controls in the enterprise product.</li>
+      <li><strong>Misrepresent affiliation.</strong> Do not imply that you are affiliated with, endorsed by, or acting on behalf of PawsOff or Annie Jones unless you have written permission to do so.</li>
+      <li><strong>Interfere with the service.</strong> Do not attempt to disrupt, overload, or interfere with the PawsOff website or any infrastructure supporting it.</li>
+    </ul>
+
+    <h2>6. Intellectual property</h2>
+    <p>The source code for the free CLI and browser extension is licensed under the MIT License. You may use, copy, modify, and distribute it in accordance with that licence.</p>
+    <p>The name &ldquo;PawsOff&rdquo;, the PawsOff logo, and associated branding are common-law trademarks of Annie Jones. You may refer to PawsOff by name (for example, in blog posts, reviews, or integration documentation), but you may not use the PawsOff name or logo in a way that suggests your product or service is officially part of, endorsed by, or affiliated with PawsOff without prior written permission.</p>
+    <p>The website content (text, design, and graphics, excluding open-source code) is copyright &copy; Annie Jones. All rights reserved.</p>
+
+    <h2>7. Limitation of liability and disclaimer</h2>
+    <p><strong>PII detection is best-effort.</strong> PawsOff uses pattern matching and optional local AI models to identify personal data. No detection system is perfect. PawsOff may miss some personal data, produce false positives, or fail to detect certain data formats. It is not a guaranteed compliance solution.</p>
+    <p><strong>You are responsible for your own compliance.</strong> PawsOff is a tool to help you protect personal data, but it does not replace your obligation to comply with applicable privacy laws and regulations (such as the Australian Privacy Act, GDPR, CCPA, or any other legislation that applies to you). You should review the output of PawsOff and satisfy yourself that your data is adequately protected before sharing it with AI tools or any third party.</p>
+    <p>To the maximum extent permitted by law:</p>
+    <ul>
+      <li>PawsOff is provided &ldquo;as is&rdquo; and &ldquo;as available&rdquo; without warranties of any kind.</li>
+      <li>We do not warrant that PawsOff will be uninterrupted, error-free, or free of harmful components.</li>
+      <li>In no event will Annie Jones or the PawsOff project be liable for any indirect, incidental, special, consequential, or punitive damages, or any loss of profits, data, or goodwill, arising out of or in connection with your use of PawsOff.</li>
+      <li>Our total aggregate liability for any claim arising from these Terms or your use of PawsOff is limited to the amount you paid us in the twelve months before the claim arose (which, for the free tools, is zero).</li>
+    </ul>
+
+    <h2>8. Changes to these terms</h2>
+    <p>We may update these Terms from time to time. When we do, we will update the &ldquo;Last updated&rdquo; date at the top of this page. We may also note material changes on the PawsOff website or GitHub repository.</p>
+    <p>Your continued use of PawsOff after any changes to these Terms constitutes your acceptance of the updated Terms. If you do not agree with the changes, you should stop using PawsOff.</p>
+
+    <h2>9. Governing law</h2>
+    <p>These Terms are governed by and construed in accordance with the laws of Australia. Any disputes arising under or in connection with these Terms shall be subject to the exclusive jurisdiction of the courts of Australia.</p>
+
+    <h2>10. Contact</h2>
+    <p>If you have any questions about these Terms, please get in touch:</p>
+    <p><a href="mailto:annaliese@mdkt.dev">annaliese@mdkt.dev</a></p>
+
+  </div>
+</div></section>
+
+<footer><div class="footer-inner">
+  <span>&copy; 2026 PawsOff. Free for individuals. Enterprise available for organisations.</span>
+  <span>
+    <a href="https://github.com/developerannaliese/pawsoff">GitHub</a> &middot;
+    <a href="privacy.html">Privacy</a> &middot;
+    <a href="terms.html">Terms</a> &middot;
+    <a href="https://github.com/developerannaliese/pawsoff/discussions">Feedback</a>
+  </span>
+</div></footer>
+
+</div>
+</body>
+</html>

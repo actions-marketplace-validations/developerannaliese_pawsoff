@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<title>Privacy Policy &mdash; PawsOff</title>
+<meta name="description" content="PawsOff privacy policy. No tracking, no analytics, no accounts. Everything runs locally on your machine.">
+<meta property="og:title" content="Privacy Policy &mdash; PawsOff">
+<meta property="og:description" content="PawsOff privacy policy. No tracking, no analytics, no accounts. Everything runs locally.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pawsoff.mdkt.dev/privacy">
+<link rel="canonical" href="https://pawsoff.mdkt.dev/privacy">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #000; --surface: #0a0a0a; --surface-2: #111;
+  --border: #1a1a1a; --border-hover: #333;
+  --text: #f5f5f5; --text-muted: #777;
+  --accent: #fff; --accent-light: #ccc;
+  --cyan: #999; --green: #4ade80;
+  --glow: rgba(255,255,255,0.04);
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font:16px/1.6 'Montserrat',-apple-system,BlinkMacSystemFont,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--accent-light);text-decoration:none}
+a:hover{color:var(--cyan)}
+code,pre{font-family:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,monospace}
+
+.bg-ambient{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.bg-blob{position:absolute;border-radius:50%;filter:blur(120px);opacity:.5}
+.bg-blob-1{width:600px;height:600px;background:radial-gradient(circle,rgba(255,255,255,.04),transparent 70%);top:-10%;left:-5%;animation:drift1 25s ease-in-out infinite}
+.bg-blob-2{width:500px;height:500px;background:radial-gradient(circle,rgba(255,255,255,.03),transparent 70%);bottom:-15%;right:-5%;animation:drift2 30s ease-in-out infinite}
+.bg-blob-3{width:400px;height:400px;background:radial-gradient(circle,rgba(255,255,255,.02),transparent 70%);top:50%;left:40%;animation:drift3 20s ease-in-out infinite}
+@keyframes drift1{0%,100%{transform:translate(0,0)}50%{transform:translate(80px,60px)}}
+@keyframes drift2{0%,100%{transform:translate(0,0)}50%{transform:translate(-60px,-80px)}}
+@keyframes drift3{0%,100%{transform:translate(0,0)}50%{transform:translate(-40px,50px)}}
+
+.bg-grid{position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);background-size:60px 60px;mask-image:radial-gradient(ellipse 80% 60% at 50% 30%,black 20%,transparent 100%);-webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 30%,black 20%,transparent 100%)}
+
+.wrap{position:relative;z-index:1}
+.container{max-width:1080px;margin:0 auto;padding:0 28px}
+
+nav{position:sticky;top:0;z-index:100;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);background:rgba(0,0,0,.8);border-bottom:1px solid var(--border)}
+.nav-inner{max-width:1080px;margin:0 auto;padding:16px 28px;display:flex;align-items:center;gap:12px}
+.nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.nav-logo svg{width:26px;height:26px}
+.nav-logo span{font-size:18px;font-weight:800;letter-spacing:-.02em;color:var(--text)}
+.nav-links{margin-left:auto;display:flex;gap:28px;font-size:14px;font-weight:500}
+.nav-links a{color:var(--text-muted);text-decoration:none;transition:color .15s}
+.nav-links a:hover{color:var(--text)}
+
+footer{border-top:1px solid var(--border);margin-top:40px}
+.footer-inner{max-width:1080px;margin:0 auto;padding:36px 28px;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--text-muted);flex-wrap:wrap;gap:12px}
+footer a{color:var(--text-muted);transition:color .15s}
+footer a:hover{color:var(--text)}
+
+.privacy-hero{padding:100px 0 60px}
+.privacy-hero h1{font-size:48px;font-weight:900;letter-spacing:-.04em;line-height:1.1;color:#fff}
+.privacy-hero p{margin-top:16px;font-size:16px;color:var(--text-muted);line-height:1.6}
+
+.privacy-section{padding:0 0 60px}
+.privacy-section h2{font-size:24px;font-weight:800;letter-spacing:-.02em;margin-bottom:16px;color:var(--text)}
+.privacy-section h3{font-size:18px;font-weight:700;margin:24px 0 10px;color:var(--text)}
+.privacy-section p{font-size:16px;color:var(--text-muted);line-height:1.7;margin-bottom:14px;max-width:720px}
+.privacy-section ul{list-style:none;padding:0;margin:0 0 20px}
+.privacy-section ul li{font-size:15px;color:var(--text-muted);line-height:1.7;padding-left:24px;position:relative;margin-bottom:6px}
+.privacy-section ul li::before{content:"\2013";position:absolute;left:0;color:var(--cyan);font-weight:700}
+.privacy-section code{font-size:14px;color:var(--accent-light);background:rgba(255,255,255,.06);padding:2px 7px;border-radius:4px}
+
+.privacy-divider{border:none;border-top:1px solid var(--border);margin:0 0 60px}
+
+.privacy-table{width:100%;border-collapse:collapse;margin:16px 0 20px;font-size:14px}
+.privacy-table th,.privacy-table td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--border)}
+.privacy-table th{color:var(--text);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+.privacy-table td{color:var(--text-muted)}
+.privacy-table code{font-size:13px;color:var(--accent-light);background:rgba(255,255,255,.06);padding:2px 6px;border-radius:4px}
+
+.privacy-summary{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:28px 32px;margin-bottom:48px}
+.privacy-summary p{font-size:17px;color:var(--text);line-height:1.7;margin:0;font-weight:500}
+
+@media(max-width:768px){
+  .privacy-hero{padding:60px 0 40px}
+  .privacy-hero h1{font-size:30px}
+  .container{padding:0 20px}
+  .nav-inner{padding:12px 20px}
+  .nav-links{gap:16px;font-size:13px}
+  .privacy-section h2{font-size:20px}
+  .privacy-table{font-size:13px}
+  .privacy-table th,.privacy-table td{padding:8px 10px}
+  .footer-inner{flex-direction:column;text-align:center}
+  .bg-blob-1{width:300px;height:300px}.bg-blob-2{width:250px;height:250px}.bg-blob-3{display:none}
+}
+
+@media(prefers-color-scheme:light){
+  :root{
+    --bg:#fff;--surface:#f5f5f5;--surface-2:#eee;
+    --border:#e0e0e0;--border-hover:#ccc;
+    --text:#111;--text-muted:#666;
+    --accent:#111;--accent-light:#444;
+    --cyan:#666;--green:#16a34a;
+    --glow:rgba(0,0,0,0.04);
+  }
+  nav{background:rgba(255,255,255,.85);border-bottom-color:#e0e0e0}
+  .bg-blob-1{background:radial-gradient(circle,rgba(0,0,0,.03),transparent 70%)}
+  .bg-blob-2{background:radial-gradient(circle,rgba(0,0,0,.02),transparent 70%)}
+  .bg-blob-3{background:radial-gradient(circle,rgba(0,0,0,.015),transparent 70%)}
+  .bg-grid{background-image:linear-gradient(rgba(0,0,0,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.03) 1px,transparent 1px)}
+  .privacy-hero h1{color:#111}
+  .privacy-summary{background:#fafafa;border-color:#e0e0e0}
+  .privacy-table th{color:#111}
+  footer{border-top-color:#e0e0e0}
+}
+</style>
+</head>
+<body>
+<div class="bg-ambient"><div class="bg-blob bg-blob-1"></div><div class="bg-blob bg-blob-2"></div><div class="bg-blob bg-blob-3"></div></div>
+<div class="bg-grid"></div>
+<div class="wrap">
+
+<nav><div class="nav-inner">
+  <a class="nav-logo" href="/"><svg viewBox="0 0 24 24" fill="none"><ellipse cx="8.5" cy="6" rx="2.2" ry="2.7" fill="currentColor"/><ellipse cx="15.5" cy="6" rx="2.2" ry="2.7" fill="currentColor"/><ellipse cx="5" cy="11.5" rx="1.9" ry="2.4" fill="currentColor"/><ellipse cx="19" cy="11.5" rx="1.9" ry="2.4" fill="currentColor"/><path d="M12 11c-3.5 0-6 2.5-6 5.2 0 2.8 2.2 5.3 6 5.3s6-2.5 6-5.3C18 13.5 15.5 11 12 11Z" fill="currentColor"/></svg><span>PawsOff</span></a>
+  <span class="nav-links">
+    <a href="/#pricing">Pricing</a>
+    <a href="/docs/">Docs</a>
+    <a href="https://github.com/developerannaliese/pawsoff">GitHub</a>
+  </span>
+</div></nav>
+
+<section class="privacy-hero"><div class="container">
+  <h1>Privacy Policy</h1>
+  <p>Last updated: December 28, 2026</p>
+</div></section>
+
+<div class="container">
+
+<div class="privacy-summary">
+  <p>Everything stays on your machine. We store nothing and receive nothing. PawsOff has no accounts, no telemetry, no crash reporting, and no update checks.</p>
+</div>
+
+<section class="privacy-section">
+  <h2>Who we are</h2>
+  <p>PawsOff is an open-source AI data protection tool suite maintained by Annie Jones. We are not a registered company. When this policy says &ldquo;we&rdquo; or &ldquo;us,&rdquo; it refers to the PawsOff project and its maintainers.</p>
+  <p>PawsOff consists of three products:</p>
+  <ul>
+    <li><strong>PawsOff CLI</strong> &mdash; a free, open-source command-line tool (<code>npm install -g pawsoff</code>), MIT-licensed, zero dependencies</li>
+    <li><strong>PawsOff Browser Extension</strong> (<code>pawsoff-browser</code>) &mdash; a free Chrome extension, MIT-licensed</li>
+    <li><strong>PawsOff Enterprise</strong> (<code>@pawsoff/enterprise</code>) &mdash; a paid, per-seat, annually licensed product for organisations, fully self-hosted</li>
+  </ul>
+</section>
+
+<hr class="privacy-divider">
+
+<section class="privacy-section">
+  <h2>1. This website (pawsoff.mdkt.dev)</h2>
+  <p>This is a static site. It runs no server-side code.</p>
+  <ul>
+    <li>No cookies are set</li>
+    <li>No analytics or tracking scripts are loaded</li>
+    <li>No personal data is collected, stored, or transmitted</li>
+    <li>No third-party tracking pixels, beacons, or fingerprinting</li>
+  </ul>
+  <p>The site is served over HTTPS. Your browser may send standard HTTP headers (such as your IP address) to the hosting provider as part of normal web traffic. We do not log or process this information.</p>
+</section>
+
+<hr class="privacy-divider">
+
+<section class="privacy-section">
+  <h2>2. PawsOff CLI (free, open source)</h2>
+  <p>The CLI runs entirely on your machine. It does not phone home, create accounts, check for updates, or send telemetry of any kind.</p>
+
+  <h3>What is stored locally</h3>
+  <table class="privacy-table">
+    <thead><tr><th>What</th><th>Where</th><th>Contains</th></tr></thead>
+    <tbody>
+      <tr><td>Local database</td><td><code>~/.pawsoff/pawsoff.db</code></td><td>Encrypted vault (AES-256-GCM): each real value stored alongside the stand-in the AI saw. Activity counts, value types, file names, session IDs, timestamps. Never raw values.</td></tr>
+      <tr><td>Encryption key</td><td><code>~/.pawsoff/key</code></td><td>32 random bytes generated on first run. Never sent anywhere. Can also be set via <code>PAWSOFF_KEY</code>.</td></tr>
+      <tr><td>Redacted file cache</td><td><code>~/.pawsoff/cache/</code></td><td>Stand-in versions of files so the AI tool can open them.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>What is stored in your repo</h3>
+  <table class="privacy-table">
+    <thead><tr><th>What</th><th>Contains</th></tr></thead>
+    <tbody>
+      <tr><td>Policy file</td><td>Your policy configuration. No personal data.</td></tr>
+      <tr><td>Ledger file</td><td>Hash-chained edit log: which tool and session touched which protected file, and value counts. Never contains actual values. Used by the PR compliance check.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Network connections</h3>
+  <p>PawsOff opens exactly these connections, and a test fails if another is added:</p>
+  <table class="privacy-table">
+    <thead><tr><th>Destination</th><th>When</th><th>What is sent</th></tr></thead>
+    <tbody>
+      <tr><td>Your AI provider (e.g. <code>api.anthropic.com</code>)</td><td>When you run your AI tool through the PawsOff gateway or proxy</td><td>What the AI tool would have sent anyway, but with personal and confidential values replaced by stand-ins</td></tr>
+      <tr><td><code>api.github.com</code></td><td>PR compliance check, inside GitHub Actions only</td><td>GitHub&rsquo;s own API calls about that pull request</td></tr>
+      <tr><td>Local AI model on <code>127.0.0.1</code></td><td>Only if <code>local_model</code> is set in your config</td><td>Text to check for personal data. Any address that is not the local machine is refused.</td></tr>
+      <tr><td><code>127.0.0.1</code> (localhost)</td><td>While the dashboard, popup, or agent is running</td><td>Nothing leaves the machine. Each requires a one-time token and only responds to localhost.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>What the AI provider still sees</h3>
+  <p>Your AI tool still sends your code and prompts to its provider, as it always has. PawsOff changes what is in those requests: real names, emails, phone numbers, tax file numbers, account numbers, secrets, and similar values become stand-ins first. Files marked as blocked are not sent at all.</p>
+  <p>Detection is thorough but not perfect. Labelled, tabled, and previously seen values are caught reliably. Names written loosely in prose benefit from the optional local model. You can use <code>PAWSOFF_GATEWAY_DUMP=sent.jsonl</code> to inspect exactly what left your machine in any session.</p>
+
+  <h3>Deleting everything</h3>
+  <p>Delete the <code>~/.pawsoff</code> directory. Once removed, stand-ins already present in AI conversations can never be mapped back to real values.</p>
+</section>
+
+<hr class="privacy-divider">
+
+<section class="privacy-section">
+  <h2>3. PawsOff Browser Extension</h2>
+  <p>The browser extension runs entirely within your browser. It does not send data to any server we operate.</p>
+  <ul>
+    <li>All PII detection and replacement happens in-browser before you send a message to an AI chatbot</li>
+    <li>The AI chatbot (ChatGPT, Claude, Gemini, etc.) only ever sees the fake stand-in data, not your real information</li>
+    <li>No data is sent to PawsOff servers or any third party</li>
+    <li>No accounts, no sign-in, no telemetry, no analytics</li>
+    <li>If you enable the optional local AI model (Ollama), those requests go to <code>127.0.0.1</code> only &mdash; never to an external server</li>
+    <li>The extension stores its mapping data in your browser&rsquo;s local storage. This never leaves your device.</li>
+  </ul>
+</section>
+
+<hr class="privacy-divider">
+
+<section class="privacy-section">
+  <h2>4. PawsOff Enterprise</h2>
+  <p>PawsOff Enterprise is a self-hosted product. There is no SaaS component. All data stays within your organisation&rsquo;s own network.</p>
+  <ul>
+    <li>The admin console runs on your infrastructure &mdash; we do not host it</li>
+    <li>Org-wide policies, RBAC configurations, and compliance reports are stored on your servers</li>
+    <li>Audit logs and exports remain within your environment</li>
+    <li>Fleet management and heartbeat data stays within your infrastructure &mdash; it is not sent to us</li>
+    <li>SSO integration connects to your identity provider directly, not through us</li>
+  </ul>
+
+  <h3>Licensing</h3>
+  <p>Enterprise uses a per-seat annual licence. The licence is a signed file verified offline using Ed25519 public-key cryptography. Licence validation does not require a network connection and does not phone home. No usage data, seat counts, or telemetry is transmitted to us as part of licence verification.</p>
+</section>
+
+<hr class="privacy-divider">
+
+<section class="privacy-section">
+  <h2>5. Data we collect</h2>
+  <p>None. To be specific:</p>
+  <ul>
+    <li>We do not collect personal data</li>
+    <li>We do not use cookies</li>
+    <li>We do not run analytics</li>
+    <li>We do not track usage</li>
+    <li>We do not send telemetry</li>
+    <li>We do not operate crash reporting</li>
+    <li>We do not require accounts</li>
+    <li>We do not sell, share, or transfer any data because we do not have any</li>
+  </ul>
+</section>
+
+<hr class="privacy-divider">
+
+<section class="privacy-section">
+  <h2>6. Third parties</h2>
+  <p>PawsOff does not share data with third parties because it does not collect data in the first place. The only external network calls are those you initiate yourself:</p>
+  <ul>
+    <li>Calls to your chosen AI provider (with redacted data) when you use the gateway or proxy</li>
+    <li>Calls to the GitHub API during PR compliance checks (within GitHub Actions)</li>
+  </ul>
+  <p>Both of these happen only when you explicitly run those features. PawsOff never makes network calls on its own.</p>
+</section>
+
+<hr class="privacy-divider">
+
+<section class="privacy-section">
+  <h2>7. Children&rsquo;s privacy</h2>
+  <p>PawsOff is a developer tool. We do not knowingly collect any information from anyone, including children. Since no data is collected, there is no children&rsquo;s data to protect, but we state this explicitly for completeness.</p>
+</section>
+
+<hr class="privacy-divider">
+
+<section class="privacy-section">
+  <h2>8. Changes to this policy</h2>
+  <p>If we change this policy, we will update the date at the top of this page. Because PawsOff collects no data, changes are likely to be clarifications rather than material changes to data practices.</p>
+</section>
+
+<hr class="privacy-divider">
+
+<section class="privacy-section" style="padding-bottom:80px">
+  <h2>9. Contact</h2>
+  <p>If you have questions about this policy or about how PawsOff handles data, contact Annie Jones at <a href="mailto:annaliese@mdkt.dev">annaliese@mdkt.dev</a>.</p>
+</section>
+
+</div>
+
+<footer><div class="footer-inner">
+  <span>&copy; 2026 PawsOff. Free for individuals. Enterprise available for organisations.</span>
+  <span>
+    <a href="https://github.com/developerannaliese/pawsoff">GitHub</a> &middot;
+    <a href="privacy.html">Privacy</a> &middot;
+    <a href="terms.html">Terms</a> &middot;
+    <a href="https://github.com/developerannaliese/pawsoff/discussions">Feedback</a>
+  </span>
+</div></footer>
+
+</div>
+</body>
+</html>
