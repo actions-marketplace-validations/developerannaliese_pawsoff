@@ -23,10 +23,6 @@ package-lock.json
 # Enterprise (proprietary — separate repo)
 _enterprise/
 
-# Local dev directories
-anniewatch-python/
-anniewatch-rs/
-
 # Screenshots (local only)
 *.png
 !menubar/icon.png
