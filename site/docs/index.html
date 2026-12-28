@@ -398,6 +398,7 @@ id,full_name,email,phone
 <li>The proxy binds to <code>127.0.0.1</code> only &mdash; not reachable from other machines on your network</li>
 <li>The CA private key is stored with <code>0600</code> permissions (owner read/write only)</li>
 <li>Real values never leave the machine &mdash; only stand-ins are sent to the API</li>
+<li>The full proxy path is <a href="https://github.com/developerannaliese/pawsoff/blob/main/test/proxy.test.js">e2e tested</a> &mdash; CONNECT tunnels, TLS interception, redaction, SSE streaming restoration, and error handling</li>
 </ul>
 
 <h2 id="audit">pawsoff audit</h2>

@@ -185,9 +185,11 @@ When multiple rules match the same file, the strictest rule wins. Rules are eval
 ## Testing
 
 ```bash
-node --test test/*.test.js    # 478 tests
+node --test test/*.test.js    # 604 tests
 bash examples/run-demo.sh     # automated feature demo
 ```
+
+Includes e2e tests for the TLS proxy (CONNECT tunnels, TLS interception, Anthropic/OpenAI redaction, SSE streaming restoration).
 
 ## Privacy
 
