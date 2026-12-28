@@ -185,7 +185,7 @@ When multiple rules match the same file, the strictest rule wins. Rules are eval
 ## Testing
 
 ```bash
-node --test test/*.test.js    # 604 tests
+node --test test/*.test.js    # 621 tests
 bash examples/run-demo.sh     # automated feature demo
 ```
 

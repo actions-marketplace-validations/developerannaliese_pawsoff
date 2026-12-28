@@ -4,6 +4,11 @@ All notable changes to PawsOff will be documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.5.17] — 2026-12-28
+
+### Added
+- Proxy integration + edge case test suite (17 tests) — unicode PII, 500KB payloads, 8-way concurrent requests, PII in all message locations, API error forwarding, rapid start/stop, connection drops, VS Code auto-config, dashboard toggle cycling
+
 ## [0.5.16] — 2026-12-27
 
 ### Fixed
